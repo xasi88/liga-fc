@@ -1,16 +1,16 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные пока пробные (js/proba.js). В этапе 2: вход через Telegram и база.
 
-import { makeProba } from "../proba.js?v=529ae597";
-import { buildLiga } from "../calc/liga.js?v=529ae597";
-import { bar, nav, title } from "./vid.js?v=529ae597";
-import { bindKlub, klub, kluby } from "./klub.js?v=529ae597";
-import { tablicy } from "./tablicy.js?v=529ae597";
-import { lch, turnir, turniry } from "./turniry.js?v=529ae597";
-import { achivki, igrok } from "./profil.js?v=529ae597";
-import { sravnit } from "./sravnenie.js?v=529ae597";
-import { bindStoris, storis } from "./storis.js?v=529ae597";
-import { proverkaAchivok } from "./proverka.js?v=529ae597";
+import { makeProba } from "../proba.js?v=e2037e09";
+import { buildLiga } from "../calc/liga.js?v=e2037e09";
+import { bar, nav, title } from "./vid.js?v=e2037e09";
+import { bindKlub, klub, kluby } from "./klub.js?v=e2037e09";
+import { tablicy } from "./tablicy.js?v=e2037e09";
+import { lch, turnir, turniry } from "./turniry.js?v=e2037e09";
+import { achivki, igrok } from "./profil.js?v=e2037e09";
+import { sravnit } from "./sravnenie.js?v=e2037e09";
+import { bindStoris, storis } from "./storis.js?v=e2037e09";
+import { proverkaAchivok } from "./proverka.js?v=e2037e09";
 
 const L = buildLiga(makeProba());
 const app = document.getElementById("app");

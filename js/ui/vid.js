@@ -12,7 +12,7 @@ const P = {
   back: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
-  vs: '<path d="M4 7l8 10 8-10"/><path d="M4 7h4M16 7h4"/>',
+  vs: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   // Ачивки
   flag: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>',

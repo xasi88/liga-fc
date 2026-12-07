@@ -1,10 +1,10 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=529ae597";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=529ae597";
-import { eloChangeSince } from "../calc/elo.js?v=529ae597";
-import { STAGE_NAMES } from "../calc/turnir.js?v=529ae597";
-import { VERSII } from "../version.js?v=529ae597";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=e2037e09";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=e2037e09";
+import { eloChangeSince } from "../calc/elo.js?v=e2037e09";
+import { STAGE_NAMES } from "../calc/turnir.js?v=e2037e09";
+import { VERSII } from "../version.js?v=e2037e09";
 
 const kv = (rows) => `<div class="kv">${rows.map(([k, v]) => `<span>${esc(k)}</span><b>${v}</b>`).join("")}</div>`;
 const blk = (name, body, open) => `<details class="blk" ${open ? "open" : ""}><summary>${name}${icon("down")}</summary>${body}</details>`;

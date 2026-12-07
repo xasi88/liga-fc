@@ -1,10 +1,10 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных пока пробный (js/proba.js), в этапе 2 база. Формат тот же.
 
-import { computeElo } from "./elo.js?v=529ae597";
-import { playerStats } from "./igrok.js?v=529ae597";
-import { achievements } from "./achivki.js?v=529ae597";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=529ae597";
+import { computeElo } from "./elo.js?v=e2037e09";
+import { playerStats } from "./igrok.js?v=e2037e09";
+import { achievements } from "./achivki.js?v=e2037e09";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=e2037e09";
 
 export function buildLiga(db) {
   const playersById = new Map(db.players.map((p) => [p.id, p]));
@@ -17,7 +17,7 @@ export function buildLiga(db) {
     .filter((p) => elo.has(p.id))
     .map((p) => ({ id: p.id, elo: elo.get(p.id).elo, p: elo.get(p.id).history.length }))
     .sort((a, b) => b.elo - a.elo || (a.id < b.id ? -1 : 1));
-  eloTable.forEach((r, i) => { r.place = i + 1; });
+  eloTable.forEach((r, i) => { r.place = i && r.elo === eloTable[i - 1].elo ? eloTable[i - 1].place : i + 1; });
   const eloRank = new Map(eloTable.map((r) => [r.id, r.place]));
 
   const ctx = { tours: db.tours, matches: db.matches, clubs: db.clubs, elo, eloRank, playersById };
@@ -29,7 +29,8 @@ export function buildLiga(db) {
   for (const t of [...db.tours].filter((x) => x.kind === "battle").sort((a, b) => (a.date < b.date ? -1 : 1))) {
     const res = battleResult(tourMatches(t.id, db.matches));
     if (!res.winner) continue;
-    if (res.winner === t.guest && playersById.get(t.guest).club !== t.club) conquest.set(t.club, { by: t.guest, byClub: playersById.get(t.guest).club, date: t.date, tour: t.id });
+    const byClub = t.guestClub || playersById.get(t.guest).club;
+    if (res.winner === t.guest && byClub !== t.club) conquest.set(t.club, { by: t.guest, byClub, date: t.date, tour: t.id });
     else conquest.delete(t.club);
   }
 

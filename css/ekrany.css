@@ -63,6 +63,7 @@
 .m .sc{font:italic 800 22px/1 var(--font-head);min-width:56px;text-align:center}
 .m .sc small{display:block;font:600 11px var(--font-body);color:var(--text-2);font-style:normal}
 .m .wn{color:var(--act)}
+.tw{flex:none;white-space:nowrap;display:flex;align-items:center;gap:4px}
 .stage{font:italic 800 20px/1 var(--font-head);text-transform:uppercase;margin:var(--s4) 0 var(--s2)}
 .gtbl .r{grid-template-columns:24px minmax(0,1fr) 40px 40px}
 

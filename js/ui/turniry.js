@@ -1,19 +1,19 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=529ae597";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=529ae597";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=529ae597";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=e2037e09";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=e2037e09";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=e2037e09";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
 function tourRow(L, t) {
   const done = L.finished(t.id) || t.kind === "battle";
-  let right = t.open ? `<span class="live">Запись открыта</span>` : "";
+  let right = t.open ? `<span class="live tw">Запись открыта</span>` : "";
   if (done && t.kind !== "battle") {
     const w = podium(L.matchesOf(t.id))[1];
-    right = `<span class="g">${icon("cup", 18)} ${esc(L.player(w).name)}</span>`;
+    right = `<span class="g tw">${icon("cup", 18)} ${esc(L.player(w).name)}</span>`;
   }
-  if (t.kind === "battle") right = `<span class="g">${icon("castle", 18)} ${esc(L.player(battleResult(L.matchesOf(t.id)).winner).name)}</span>`;
+  if (t.kind === "battle") right = `<span class="g tw">${icon("castle", 18)} ${esc(L.player(battleResult(L.matchesOf(t.id)).winner).name)}</span>`;
   return `<a class="pan" href="#/turnir/${t.id}" style="display:block"><div class="lbl" style="margin-bottom:4px">${KIND[t.kind]} · ${esc(L.club(t.club).name)} · ${dateShort(t.date)}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px"><b style="font:italic 800 22px/1 var(--font-head);text-transform:uppercase">${esc(t.name)}</b>${right}</div></a>`;
 }
@@ -74,7 +74,7 @@ function bitva(L, t) {
   const res = battleResult(ms);
   const w = (id) => res.wins.get(id) || 0;
   let h = bar("#/turniry") + title("Битва чемпионов", `Зал ${L.club(t.club).name}, ${dateLong(t.date)}. Серия до 3 побед.`);
-  h += `<div class="pan"><div class="match"><div class="pl"><b>${esc(L.player(t.guest).name)}</b><span>${esc(L.club(L.player(t.guest).club).name)}, гость</span></div>
+  h += `<div class="pan"><div class="match"><div class="pl"><b>${esc(L.player(t.guest).name)}</b><span>чемпион зала ${esc(L.club(t.guestClub || L.player(t.guest).club).name)}</span></div>
     <div class="score num">${w(t.guest)}:${w(t.home)}</div><div class="pl"><b>${esc(L.player(t.home).name)}</b><span>чемпион зала</span></div></div></div>`;
   if (res.winner) {
     h += `<a class="pan goldp" href="#/igrok/${res.winner}">${icon("castle", 44)}<div><div class="lbl">${res.winner === t.guest ? "Покорил зал" : "Отстоял зал"}</div><b>${esc(L.player(res.winner).name)}</b></div></a>`;

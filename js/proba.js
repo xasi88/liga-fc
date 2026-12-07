@@ -139,11 +139,11 @@ export function makeProba() {
   play(cl, top[0], top[1], "f", null, true);
 
   // Битва чемпионов: чемпион Арены едет в Jumma. Серия до 3 побед.
-  const clubOf = (id) => players.find((p) => p.id === id).club;
-  const guest = [7, 6, 5, 4, 3, 2, 1].map((i) => finalOf(`t-arena-o${i}`)).find((id) => clubOf(id) !== "jumma");
-  let host = finalOf("t-jumma-o7");
-  if (host === guest) host = finalOf("t-jumma-o6");
-  const bt = { id: "t-bitva-1", name: "Битва чемпионов", club: "jumma", kind: "battle", season: "2026-zima", date: "2026-12-03", home: host, guest };
+  // В битве встречаются два чемпиона залов: чемпион Jumma и чемпион другого зала (последний турнир осени).
+  const host = finalOf("t-jumma-o7");
+  const guestClub = ["pult", "arena"].find((c) => finalOf(`t-${c}-o7`) !== host);
+  const guest = finalOf(`t-${guestClub}-o7`);
+  const bt = { id: "t-bitva-1", name: "Битва чемпионов", club: "jumma", kind: "battle", season: "2026-zima", date: "2026-12-03", home: host, guest, guestClub };
   tours.push(bt);
   const wins = { [host]: 0, [guest]: 0 };
   while (wins[host] < 3 && wins[guest] < 3) wins[win(play(bt, guest, host, "b", null, true))]++;

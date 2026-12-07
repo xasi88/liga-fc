@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=529ae597";
+import { byTime, goals, loser, result, winner } from "./match.js?v=e2037e09";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -107,7 +107,8 @@ export function clubSeasonTable(clubId, season, tours, matches) {
     return { id: r.id, tours: r.all.length, pts: best.reduce((s, x) => s + x, 0) };
   });
   list.sort((x, y) => y.pts - x.pts || y.tours - x.tours || (x.id < y.id ? -1 : 1));
-  list.forEach((r, i) => { r.place = i + 1; });
+  // Равные очки: одно место на всех (1, 2, 2, 4).
+  list.forEach((r, i) => { r.place = i && r.pts === list[i - 1].pts ? list[i - 1].place : i + 1; });
   return list;
 }
 
