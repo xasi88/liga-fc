@@ -1,0 +1,61 @@
+// Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
+// Источник данных пока пробный (js/proba.js), в этапе 2 база. Формат тот же.
+
+import { computeElo } from "./elo.js?v=529ae597";
+import { playerStats } from "./igrok.js?v=529ae597";
+import { achievements } from "./achivki.js?v=529ae597";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=529ae597";
+
+export function buildLiga(db) {
+  const playersById = new Map(db.players.map((p) => [p.id, p]));
+  const clubsById = new Map(db.clubs.map((c) => [c.id, c]));
+  const toursById = new Map(db.tours.map((t) => [t.id, t]));
+  const elo = computeElo(db.matches);
+
+  // Общая таблица лиги: все игроки с матчами, по Эло.
+  const eloTable = db.players
+    .filter((p) => elo.has(p.id))
+    .map((p) => ({ id: p.id, elo: elo.get(p.id).elo, p: elo.get(p.id).history.length }))
+    .sort((a, b) => b.elo - a.elo || (a.id < b.id ? -1 : 1));
+  eloTable.forEach((r, i) => { r.place = i + 1; });
+  const eloRank = new Map(eloTable.map((r) => [r.id, r.place]));
+
+  const ctx = { tours: db.tours, matches: db.matches, clubs: db.clubs, elo, eloRank, playersById };
+  const statsCache = new Map();
+  const achCache = new Map();
+
+  // Флаг над залом: последняя Битва чемпионов в этом зале, которую выиграл гость.
+  const conquest = new Map();
+  for (const t of [...db.tours].filter((x) => x.kind === "battle").sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    const res = battleResult(tourMatches(t.id, db.matches));
+    if (!res.winner) continue;
+    if (res.winner === t.guest && playersById.get(t.guest).club !== t.club) conquest.set(t.club, { by: t.guest, byClub: playersById.get(t.guest).club, date: t.date, tour: t.id });
+    else conquest.delete(t.club);
+  }
+
+  const currentSeason = db.seasons[db.seasons.length - 1].id;
+
+  return {
+    db, playersById, clubsById, toursById, elo, eloTable, eloRank, conquest, currentSeason,
+    me: db.me,
+    player: (id) => playersById.get(id),
+    club: (id) => clubsById.get(id),
+    tour: (id) => toursById.get(id),
+    matchesOf: (tid) => tourMatches(tid, db.matches),
+    finished: (tid) => isFinished(tourMatches(tid, db.matches)),
+    stats(id) {
+      if (!statsCache.has(id)) statsCache.set(id, playerStats(id, ctx));
+      return statsCache.get(id);
+    },
+    ach(id) {
+      if (!achCache.has(id)) achCache.set(id, achievements(id, db.tours, db.matches));
+      return achCache.get(id);
+    },
+    clubTable: (clubId, season) => clubSeasonTable(clubId, season, db.tours, db.matches),
+    champion: (clubId) => clubChampion(clubId, db.tours, db.matches),
+    // Ближайший открытый турнир клуба.
+    nextTour: (clubId) => db.tours.filter((t) => t.club === clubId && t.open).sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null,
+    // Сезоны, в которых у клуба есть законченные турниры, новые сначала.
+    seasonsOf: (clubId) => db.seasons.filter((s) => db.tours.some((t) => t.club === clubId && t.season === s.id && t.kind === "club" && isFinished(tourMatches(t.id, db.matches)))).reverse(),
+  };
+}

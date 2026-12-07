@@ -1,0 +1,75 @@
+/* Лига FC: переменные брендбука «Стадион со своим лицом».
+   Один файл на бота, мини-приложение и админку.
+   Правила: docs/Брендбук.md. Значение меняется здесь и в брендбуке вместе. */
+
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@0,600;0,800;1,800&family=Fira+Sans:wght@400;500;600&display=swap");
+
+:root {
+  /* Фон: ночной стадион */
+  --bg: #061019;
+  --bg-2: #0B2530;
+  --light: rgba(198, 244, 50, .10);   /* свет прожектора, чуть салатовый */
+
+  /* Панели */
+  --panel: rgba(12, 28, 40, .80);
+  --panel-2: rgba(28, 52, 70, .74);
+  --panel-solid: #16303F;             /* сплошная панель: под рамкой моей строки и внутри значка ачивки */
+  --line: rgba(160, 200, 230, .16);
+
+  /* Текст */
+  --text: #FFFFFF;
+  --text-2: #9DB3C4;
+
+  /* Действие: наш цвет, один на всё приложение */
+  --act: #C6F432;
+  --act-press: #A9D61E;
+  --on-act: #061019;
+  --focus: #FFFFFF;          /* рамка выбранной строки */
+
+  /* Итог матча */
+  --win: #C6F432;
+  --draw: #9DB3C4;
+  --loss: #FF4D5E;
+
+  /* Награды */
+  --gold: #E8C25A;
+  --gold-light: #F6DC8C;
+  --gold-dark: #8A6A1F;
+  --on-gold: #1A1406;
+  --silver: #C8D3DC;
+  --bronze: #C9844A;
+
+  /* Шрифты */
+  --font-head: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Fira Sans", system-ui, sans-serif;
+
+  --fs-rating: 64px;
+  --fs-score: 56px;
+  --fs-h1: 32px;
+  --fs-h2: 22px;
+  --fs-body: 16px;
+  --fs-small: 13px;
+
+  /* Отступы: шаг 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+
+  /* Скошенный угол */
+  --cut: 14px;
+  --cut-sm: 8px;
+  --clip: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --clip-sm: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+
+  /* Касание */
+  --tap: 44px;
+  --btn-h: 52px;
+  --nav-h: 72px;
+
+  /* Движение */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 140ms;
+  --t-base: 280ms;
+  --t-slow: 650ms;
+}
+
+.num { font-variant-numeric: tabular-nums; }

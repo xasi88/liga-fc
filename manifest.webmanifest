@@ -1,0 +1,11 @@
+{
+  "id": "/liga-fc/",
+  "name": "Лига FC",
+  "short_name": "Лига FC",
+  "lang": "ru",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#061019",
+  "theme_color": "#061019",
+  "icons": [{ "src": "brand/znak.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

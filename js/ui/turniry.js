@@ -1,0 +1,102 @@
+// Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
+
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=529ae597";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=529ae597";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=529ae597";
+
+const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
+
+function tourRow(L, t) {
+  const done = L.finished(t.id) || t.kind === "battle";
+  let right = t.open ? `<span class="live">Запись открыта</span>` : "";
+  if (done && t.kind !== "battle") {
+    const w = podium(L.matchesOf(t.id))[1];
+    right = `<span class="g">${icon("cup", 18)} ${esc(L.player(w).name)}</span>`;
+  }
+  if (t.kind === "battle") right = `<span class="g">${icon("castle", 18)} ${esc(L.player(battleResult(L.matchesOf(t.id)).winner).name)}</span>`;
+  return `<a class="pan" href="#/turnir/${t.id}" style="display:block"><div class="lbl" style="margin-bottom:4px">${KIND[t.kind]} · ${esc(L.club(t.club).name)} · ${dateShort(t.date)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px"><b style="font:italic 800 22px/1 var(--font-head);text-transform:uppercase">${esc(t.name)}</b>${right}</div></a>`;
+}
+
+export function turniry(L) {
+  const tours = [...L.db.tours].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const open = tours.filter((t) => t.open).reverse();
+  const big = tours.filter((t) => t.kind === "cl" || t.kind === "battle" || t.kind === "league");
+  const club = tours.filter((t) => t.kind === "club" && !t.open);
+  let h = bar() + title("Турниры", "Турниры клубов и лиги");
+  h += `<a class="btn b2" href="#/lch" style="margin-bottom:var(--s4)">${icon("ring")}Лига чемпионов</a>`;
+  if (open.length) h += '<div class="stage">Скоро</div>' + open.map((t) => tourRow(L, t)).join("");
+  h += '<div class="stage">Лига</div>' + big.map((t) => tourRow(L, t)).join("");
+  h += '<div class="stage">Клубы</div>' + club.slice(0, 12).map((t) => tourRow(L, t)).join("");
+  if (club.length > 12) h += `<p class="sub">Показаны 12 последних из ${club.length}. Все турниры клуба: в таблице клуба.</p>`;
+  return h;
+}
+
+function matchRow(L, m) {
+  const w = winner(m);
+  const pen = m.ga === m.gb && m.pw ? "<small>пен.</small>" : "";
+  return `<div class="m"><a class="a ${w === m.a ? "wn" : ""}" href="#/igrok/${m.a}">${esc(L.player(m.a).name)}</a>
+    <span class="sc num">${m.ga}:${m.gb}${pen}</span><a class="b ${w === m.b ? "wn" : ""}" href="#/igrok/${m.b}">${esc(L.player(m.b).name)}</a></div>`;
+}
+
+export function turnir(L, id) {
+  const t = L.tour(id);
+  if (!t) return turniry(L);
+  if (t.kind === "battle") return bitva(L, t);
+  const ms = L.matchesOf(id);
+  let h = bar("#/turniry") + title(t.name, `${KIND[t.kind]}, ${L.club(t.club).name}, ${dateLong(t.date)}`);
+  if (!ms.length) {
+    return h + `<div class="pan"><div class="lbl">Запись</div><p>Записано ${t.signed || 0} из 8. Начало ${dateLong(t.date)} в ${esc(t.time || "")}.</p>
+      <div class="btns"><a class="btn b1" href="#/klub/${t.club}">Записаться в клубе</a></div></div>`;
+  }
+  const pod = podium(ms);
+  if (pod[1]) {
+    h += `<div class="pan">${[1, 2, 3].filter((k) => pod[k]).map((k) =>
+      `<div class="m" style="grid-template-columns:32px 1fr"><span class="p ${placeClass(k)}" style="font:800 20px var(--font-head)">${k}</span><a href="#/igrok/${pod[k]}">${esc(L.player(pod[k]).name)}</a></div>`).join("")}</div>`;
+  }
+  for (const st of ["f", "3rd", "sf", "qf"]) {
+    const list = ms.filter((m) => m.stage === st);
+    if (list.length) h += `<div class="stage">${STAGES[st]}</div><div class="pan">${list.map((m) => matchRow(L, m)).join("")}</div>`;
+  }
+  const gr = groups(ms);
+  for (const g of Object.keys(gr)) {
+    h += `<div class="stage">Группа ${g}</div><div class="list gtbl"><div class="r h"><span>#</span><span>Игрок</span><span class="t">Разн.</span><span class="t">Очки</span></div>` +
+      gr[g].map((r, i) => `<a class="r ${r.id === L.me ? "me" : ""}" href="#/igrok/${r.id}"><span class="p">${i + 1}</span><span class="nm">${esc(L.player(r.id).name)}</span>
+        <span class="t">${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</span><span class="o">${r.pts}</span></a>`).join("") + "</div>";
+    h += `<details class="blk" style="margin-top:var(--s2)"><summary>Матчи группы ${g}${icon("down")}</summary><div style="padding:0 var(--s4) var(--s3)">` +
+      ms.filter((m) => m.stage === "group" && m.g === g).map((m) => matchRow(L, m)).join("") + "</div></details>";
+  }
+  return h;
+}
+
+function bitva(L, t) {
+  const ms = L.matchesOf(t.id);
+  const res = battleResult(ms);
+  const w = (id) => res.wins.get(id) || 0;
+  let h = bar("#/turniry") + title("Битва чемпионов", `Зал ${L.club(t.club).name}, ${dateLong(t.date)}. Серия до 3 побед.`);
+  h += `<div class="pan"><div class="match"><div class="pl"><b>${esc(L.player(t.guest).name)}</b><span>${esc(L.club(L.player(t.guest).club).name)}, гость</span></div>
+    <div class="score num">${w(t.guest)}:${w(t.home)}</div><div class="pl"><b>${esc(L.player(t.home).name)}</b><span>чемпион зала</span></div></div></div>`;
+  if (res.winner) {
+    h += `<a class="pan goldp" href="#/igrok/${res.winner}">${icon("castle", 44)}<div><div class="lbl">${res.winner === t.guest ? "Покорил зал" : "Отстоял зал"}</div><b>${esc(L.player(res.winner).name)}</b></div></a>`;
+  }
+  h += `<div class="stage">Матчи серии</div><div class="pan">${ms.map((m) => matchRow(L, m)).join("")}</div>`;
+  return h + '<p class="sub">Ничьих нет: дополнительное время и пенальти. Матчи серии идут в рейтинг Эло, в таблицу клуба не идут.</p>';
+}
+
+export function lch(L) {
+  const cl = L.db.tours.filter((t) => t.kind === "cl").sort((a, b) => (a.date < b.date ? 1 : -1));
+  let h = bar("#/turniry") + title("Лига чемпионов", "Чемпионы всех залов в конце сезона. Хозяин финала каждый сезон новый.");
+  h += '<div class="pan"><div class="lbl">Сейчас чемпионы залов</div>' + L.db.clubs.map((c) => {
+    const ch = L.champion(c.id);
+    return `<div class="m" style="grid-template-columns:1fr auto"><span>${esc(c.name)}</span>${ch ? `<a class="g" href="#/igrok/${ch.id}">${esc(L.player(ch.id).name)}</a>` : "<span>нет</span>"}</div>`;
+  }).join("") + "</div>";
+  for (const t of cl) {
+    const ms = L.matchesOf(t.id);
+    const pl = placements(ms);
+    const win = [...pl].find(([, s]) => s === "win");
+    h += `<a class="pan goldp" href="#/turnir/${t.id}">${icon("ring", 44)}<div><div class="lbl">${esc(t.name)}, ${dateLong(t.date)}, хозяин ${esc(L.club(t.club).name)}</div>
+      <b>${win ? esc(L.player(win[0]).name) : ""}</b></div></a>`;
+  }
+  return h + `<p class="sub">${STAGE_NAMES.win} Лиги чемпионов получает ачивку «Король лиги».</p>`;
+}
+

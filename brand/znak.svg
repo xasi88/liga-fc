@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Лига FC</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B2530"/>
+      <stop offset="1" stop-color="#061019"/>
+    </linearGradient>
+  </defs>
+  <path d="M72 28 H440 L484 72 V358 L256 492 L28 358 V72 Z" fill="url(#g)" stroke="#C6F432" stroke-width="16" stroke-linejoin="round"/>
+  <g fill="#C6F432" transform="translate(40 -10) skewX(-10)">
+    <rect x="88" y="146" width="52" height="220" rx="4"/>
+    <rect x="88" y="146" width="128" height="50" rx="4"/>
+    <rect x="88" y="232" width="108" height="46" rx="4"/>
+    <path d="M426 190 A110 110 0 1 0 426 322 L382.8 289.6 A56 56 0 1 1 382.8 222.4 Z"/>
+  </g>
+</svg>
