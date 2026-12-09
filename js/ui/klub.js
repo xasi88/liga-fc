@@ -1,14 +1,14 @@
 // Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=e2037e09";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=5190af27";
+import { SOST } from "../sostoyanie.js?v=5190af27";
 
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 
 export function kluby(L) {
   const rows = L.db.clubs.map((c) => {
     const ch = L.champion(c.id);
-    return `<a class="pan" href="#/klub/${c.id}"><div class="club-list"><span style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px">
-      <span><b>${esc(c.name)}</b><small>${esc(c.town)}${ch ? " · чемпион " + esc(L.player(ch.id).name) : ""}</small></span>${icon("next")}</span></div></a>`;
+    return `<a class="pan club-list" href="#/klub/${c.id}"><span><b>${esc(c.name)}</b><small>${esc(c.town)}${ch ? " · чемпион " + esc(L.player(ch.id).name) : ""}</small></span>${icon("next")}</a>`;
   }).join("");
   return bar() + title("Клубы лиги", `${L.db.clubs.length} игротеки. Карта с метками будет во второй версии.`) + rows;
 }
@@ -55,6 +55,7 @@ export function row(L, r) {
 
 export function bindKlub(root) {
   const b = root.querySelector('[data-act="zapis"]');
-  if (b) b.addEventListener("click", () => toast("Запись откроется со входом через Telegram во второй версии"));
+  if (b) b.addEventListener("click", () => toast(
+    SOST.rezhim === "server" ? "Запись в турнир: скоро. Пока сообщите организатору" : "Запись откроется со входом через Telegram во второй версии"));
 }
 

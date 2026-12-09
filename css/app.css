@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .lbl{font:600 14px var(--font-head);text-transform:uppercase;color:var(--text-2);margin-bottom:var(--s2)}
 .num{font-variant-numeric:tabular-nums}
 
-.pan{background:var(--panel);clip-path:var(--clip);padding:var(--s4);margin-bottom:var(--s3);animation:slide var(--t-base) var(--ease-out) both}
+.pan{display:block;background:var(--panel);clip-path:var(--clip);padding:var(--s4);margin-bottom:var(--s3);animation:slide var(--t-base) var(--ease-out) both}
 .goldp{background:linear-gradient(135deg,var(--gold-light),var(--gold) 45%,var(--gold-dark));color:var(--on-gold);display:flex;align-items:center;gap:var(--s4)}
 .goldp .lbl{color:#3A2C08;margin:0}
 .goldp b{display:block;font:italic 800 28px/1 var(--font-head);text-transform:uppercase}

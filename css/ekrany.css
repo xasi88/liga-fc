@@ -48,7 +48,7 @@
 .kv b{font:800 18px var(--font-head);text-align:right;font-variant-numeric:tabular-nums}
 
 /* Клуб */
-.club-list a{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:64px}
+.pan.club-list{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:76px}
 .club-list b{display:block;font:italic 800 24px/1 var(--font-head);text-transform:uppercase}
 .club-list small{color:var(--text-2)}
 .flag{display:flex;align-items:center;gap:var(--s3)}
