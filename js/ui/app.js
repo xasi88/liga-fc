@@ -1,20 +1,22 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=01cebeb8";
-import { buildLiga } from "../calc/liga.js?v=01cebeb8";
-import { bar, nav, title } from "./vid.js?v=01cebeb8";
-import { bindKlub, klub, kluby } from "./klub.js?v=01cebeb8";
-import { tablicy } from "./tablicy.js?v=01cebeb8";
-import { lch, turnir, turniry } from "./turniry.js?v=01cebeb8";
-import { achivki, igrok } from "./profil.js?v=01cebeb8";
-import { sravnit } from "./sravnenie.js?v=01cebeb8";
-import { bindStoris, storis } from "./storis.js?v=01cebeb8";
-import { proverkaAchivok } from "./proverka.js?v=01cebeb8";
-import { SOST } from "../sostoyanie.js?v=01cebeb8";
-import { ktoVoshel } from "../vhod.js?v=01cebeb8";
-import { obnovit, vDb, zapas } from "../baza.js?v=01cebeb8";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=01cebeb8";
+import { makeProba } from "../proba.js?v=8ca7aa1d";
+import { buildLiga } from "../calc/liga.js?v=8ca7aa1d";
+import { bar, nav, title } from "./vid.js?v=8ca7aa1d";
+import { bindKlub, klub, kluby } from "./klub.js?v=8ca7aa1d";
+import { tablicy } from "./tablicy.js?v=8ca7aa1d";
+import { lch, turnir, turniry } from "./turniry.js?v=8ca7aa1d";
+import { achivki, igrok } from "./profil.js?v=8ca7aa1d";
+import { sravnit } from "./sravnenie.js?v=8ca7aa1d";
+import { bindStoris, storis } from "./storis.js?v=8ca7aa1d";
+import { proverkaAchivok } from "./proverka.js?v=8ca7aa1d";
+import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
+import { ktoVoshel } from "../vhod.js?v=8ca7aa1d";
+import { obnovit, vDb, zapas } from "../baza.js?v=8ca7aa1d";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=8ca7aa1d";
+import { bindPult, pult } from "./pult.js?v=8ca7aa1d";
+import { bindSchet, schet } from "./schet.js?v=8ca7aa1d";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -22,6 +24,11 @@ const menu = document.getElementById("nav");
 // Пробные данные только по ?proba. Иначе сразу запас с телефона, потом свежая база.
 const PROBA = new URLSearchParams(location.search).has("proba");
 SOST.rezhim = PROBA ? "proba" : "baza";
+// Пробный режим для снимков пульта и счёта: ?proba&rol=admin (записать в пробном режиме ничего нельзя).
+if (PROBA) {
+  const r = new URLSearchParams(location.search).get("rol");
+  if (["org", "admin", "sudya"].includes(r)) { SOST.rol = r; SOST.klub = r === "org" ? null : "jumma"; }
+}
 let Z = PROBA ? null : zapas();
 let gotovo = PROBA || Object.keys(Z.clubs).length > 0;
 let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
@@ -30,7 +37,7 @@ let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-function route() {
+function route(ev, sam = false) {
   const parts = (location.hash.replace(/^#\/?/, "") || "klub").split("/").map(decodeURIComponent);
   const [r, a, b, c] = parts;
   const myClub = L.myClub;
@@ -54,14 +61,36 @@ function route() {
     case "sravnit": tab = "profil"; html = sravnit(L, a, b); break;
     case "storis": tab = "profil"; html = storis(L, a); break;
     case "proverka": tab = "profil"; html = proverkaAchivok(L, +a || 0); break;
+    case "pult": tab = "profil"; html = pult(L); break;
+    case "schet": tab = "profil"; html = schet(L, a); break;
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';
   }
   app.innerHTML = html;
   menu.innerHTML = nav(tab);
-  window.scrollTo(0, 0);
+  if (!sam) window.scrollTo(0, 0);
+  app.onclick = null;
   bindKlub(app);
+  if (r === "pult") bindPult(app, CTX);
+  if (r === "schet") bindSchet(app, CTX, a);
   if (r === "storis") bindStoris(app, L, a);
 }
+
+// Для экранов с записью (пульт, счёт): свежая модель, запас базы, догрузка после записи.
+const CTX = {
+  get L() { return L; },
+  get Z() { return Z; },
+  pokazat: () => route(null, true),
+  async obnovit() {
+    try {
+      const { z } = await obnovit(Z);
+      Z = z;
+      L = buildLiga(vDb(Z, SOST.igrok));
+    } catch (e) {
+      SOST.oshibka = "база недоступна (" + e.message + ")";
+    }
+    route(null, true);
+  },
+};
 
 window.addEventListener("hashchange", route);
 route();
@@ -70,7 +99,7 @@ route();
 async function zapusk() {
   if (PROBA) return;
   await ktoVoshel();
-  if (SOST.priglashenie || SOST.igrok) {
+  if (SOST.priglashenie || SOST.igrok || SOST.rol !== "gost") {
     L = buildLiga(vDb(Z, SOST.igrok));
     route();
   }

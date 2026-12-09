@@ -1,8 +1,10 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=01cebeb8";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=01cebeb8";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=01cebeb8";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=8ca7aa1d";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=8ca7aa1d";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=8ca7aa1d";
+import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
+import { mozhet } from "../deystviya.js?v=8ca7aa1d";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -46,6 +48,10 @@ export function turnir(L, id) {
   if (t.kind === "battle") return bitva(L, t);
   const ms = L.matchesOf(id);
   let h = bar("#/turniry") + title(t.name, `${KIND[t.kind]}, ${L.club(t.club).name}, ${dateLong(t.date)}`);
+  // Админ, судья и организатор: переход к вводу счёта.
+  const st = { rol: SOST.rol, klub: SOST.klub };
+  if (mozhet(st, "schet", t) || mozhet(st, "otkryt", t)) h += `<a class="btn b1" href="#/schet/${t.id}" style="margin-bottom:var(--s4)">Счёт турнира</a>`;
+  if (!ms.length && !t.open) return h + '<div class="empty">Матчей пока нет.</div>';
   if (!ms.length) {
     return h + `<div class="pan"><div class="lbl">Запись</div><p>Записано ${t.signed || 0} из 8. Начало ${dateLong(t.date)} в ${esc(t.time || "")}.</p>
       <div class="btns"><a class="btn b1" href="#/klub/${t.club}">Записаться в клубе</a></div></div>`;

@@ -1,7 +1,7 @@
 // Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=01cebeb8";
-import { SOST } from "../sostoyanie.js?v=01cebeb8";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=8ca7aa1d";
+import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
 
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 

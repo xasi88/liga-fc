@@ -1,0 +1,117 @@
+// Действия ролей (шаг 3): приглашения, клубы, турниры, игроки, счёт.
+// Здесь только решение «кто что может» и сборка записей для базы. Экраны: js/ui/pult.js и js/ui/schet.js.
+// Те же права проверяют правила базы (firestore.rules): экран только прячет лишние кнопки.
+//
+// Спецификация, «Роли» и «Правила игры», п. 6:
+//   организатор: всё, во всех клубах, счёт и после закрытия турнира;
+//   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
+//   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
+
+import { STAGES } from "./calc/match.js?v=8ca7aa1d";
+
+export const SUTKI = 24 * 3600 * 1000;
+export const BOT = "ligafc2026bot";
+
+// Короткий случайный код: для приглашений 16 знаков, для документов 10.
+export function kod(n = 16) {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const b = new Uint8Array(n);
+  globalThis.crypto.getRandomValues(b);
+  return Array.from(b, (x) => abc[x % abc.length]).join("");
+}
+// Код документа: сначала время, чтобы по коду шёл порядок записи.
+export const novyiId = (p) => p + Date.now().toString(36) + kod(5);
+
+// Ссылка-приглашение. В Telegram открывает мини-приложение сразу с кодом (нужно «Main Mini App» у бота).
+// Запасная ссылка ?inv= открывает лигу в браузере: годится для проверки, роль привяжется к браузеру.
+export const ssylka = (k) => `https://t.me/${BOT}?startapp=inv_${k}`;
+export const ssylkaSait = (k) => `https://xasi88.github.io/liga-fc/?inv=${k}`;
+
+// Кто что может. s: { rol, klub }. tour: турнир (для счёта).
+export function mozhet(s, chto, tour) {
+  const org = s.rol === "org";
+  const admin = s.rol === "admin" && !!s.klub;
+  const svoi = tour && tour.club === s.klub && tour.kind === "club";
+  const otkryt = tour && !tour.closed;
+  switch (chto) {
+    case "pult": return org || admin || (s.rol === "sudya" && !!s.klub);
+    case "klub": case "priglasit-admin": return org;
+    case "priglasit-sudya": case "turnir": case "igrok": return org || admin;
+    case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
+    case "podtverdit": case "pravit": case "zakryt": return !!tour && (org || (admin && svoi && otkryt));
+    case "otkryt": return !!tour && org && !!tour.closed;
+    default: return false;
+  }
+}
+
+// Проверка матча до записи. Возвращает текст ошибки или null.
+export function proverkaMatcha(m) {
+  if (!STAGES[m.stage] || m.stage === "b") return "Выберите этап.";
+  if (m.stage === "group" && !/^[A-H]$/.test(m.g || "")) return "Выберите группу.";
+  if (!m.a || !m.b) return "Выберите обоих игроков.";
+  if (m.a === m.b) return "Игрок не может играть сам с собой.";
+  for (const x of [m.ga, m.gb]) if (!Number.isInteger(x) || x < 0 || x > 99) return "Счёт: целые числа от 0 до 99.";
+  if (m.stage !== "group" && m.ga === m.gb && m.pw !== m.a && m.pw !== m.b) return "Ничья в плей-офф: выберите, кто победил по пенальти.";
+  return null;
+}
+
+// Матч в том виде, как он лежит в турнире: без пустых полей.
+export function chistyiMatch(m) {
+  const x = { id: m.id || novyiId("m"), stage: m.stage, a: m.a, b: m.b, ga: m.ga, gb: m.gb };
+  if (m.stage === "group") x.g = m.g;
+  if (m.stage !== "group" && m.ga === m.gb) x.pw = m.pw;
+  return x;
+}
+
+// Записи для базы (js/fb.js, zapis). me: uid вошедшего.
+
+export function opsPriglashenie(role, club, me, k = kod(), now = Date.now()) {
+  const data = { role, used: false, until: new Date(now + SUTKI), ot: me };
+  if (club) data.club = club;
+  return [{ path: "invites/" + k, data, est: false }];
+}
+
+export function opsKlub(id, name, town, order) {
+  return [{ path: "clubs/" + id, data: { name, town, order }, est: false }];
+}
+
+export function opsIgrok(id, name, club) {
+  return [{ path: "players/" + id, data: { name, club }, est: false }];
+}
+
+export function opsTurnir(id, { name, club, season, date }) {
+  return [{ path: "tours/" + id, data: { name, club, season, date, kind: "club", m: [] }, est: false }];
+}
+
+// Счёт. Судья: в «ждёт подтверждения» (scores). Админ и организатор: сразу в турнир.
+export function opsSchet(s, me, tour, m) {
+  const x = chistyiMatch(m);
+  // Код записи судьи = код матча: после подтверждения матч в турнире получит тот же код.
+  const { id, ...bezId } = x;
+  if (s.rol === "sudya") return [{ path: "scores/" + id, data: { ...bezId, tour: tour.id, club: tour.club, ot: me }, est: false }];
+  return [{ path: "tours/" + tour.id, dob: { m: [x] } }];
+}
+
+// Админ подтверждает счёт судьи: матч в турнир, запись судьи убрать.
+export function opsPodtverdit(score) {
+  const { tour, club, ot, upd, del, _t, ...rest } = score;
+  return [
+    { path: "tours/" + tour, dob: { m: [chistyiMatch(rest)] } },
+    { path: "scores/" + score.id, data: { del: true }, chast: true },
+  ];
+}
+
+export function opsOtklonit(score) {
+  return [{ path: "scores/" + score.id, data: { del: true }, chast: true }];
+}
+
+// Изменить или убрать подтверждённый матч: весь список матчей турнира заново.
+// t: время записи турнира, с которым его читали (_t). Кто-то успел изменить турнир: запись отклонится.
+export function opsSpisok(tourRaw, mId, novyi) {
+  const m = (tourRaw.m || []).flatMap((x) => (x.id !== mId ? [x] : novyi ? [chistyiMatch({ ...novyi, id: mId })] : []));
+  return [{ path: "tours/" + tourRaw.id, data: { m }, chast: true, t: tourRaw._t }];
+}
+
+export function opsZakryt(tourId, closed = true) {
+  return [{ path: "tours/" + tourId, data: { closed }, chast: true }];
+}

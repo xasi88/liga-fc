@@ -1,10 +1,10 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=01cebeb8";
-import { playerStats } from "./igrok.js?v=01cebeb8";
-import { achievements } from "./achivki.js?v=01cebeb8";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=01cebeb8";
+import { computeElo } from "./elo.js?v=8ca7aa1d";
+import { playerStats } from "./igrok.js?v=8ca7aa1d";
+import { achievements } from "./achivki.js?v=8ca7aa1d";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=8ca7aa1d";
 
 export function buildLiga(db) {
   const playersById = new Map(db.players.map((p) => [p.id, p]));

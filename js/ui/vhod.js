@@ -1,10 +1,11 @@
 // Экраны без игрока: загрузка базы и профиль человека, у которого ещё нет карточки игрока
 // (организатор, админ, судья, гость).
 
-import { bar, esc, icon, title } from "./vid.js?v=01cebeb8";
-import { ROLI } from "./profil.js?v=01cebeb8";
-import { SOST } from "../sostoyanie.js?v=01cebeb8";
-import { VERSII } from "../version.js?v=01cebeb8";
+import { bar, esc, icon, title } from "./vid.js?v=8ca7aa1d";
+import { ROLI } from "./profil.js?v=8ca7aa1d";
+import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
+import { VERSII } from "../version.js?v=8ca7aa1d";
+import { mozhet } from "../deystviya.js?v=8ca7aa1d";
 
 const p = (t) => `<p class="sub" style="margin-top:var(--s4)">${t}</p>`;
 
@@ -25,11 +26,12 @@ function priglashenie() {
 export function bezIgroka(L) {
   const u = SOST.polzovatel;
   let h = bar() + priglashenie() + title(u && u.name ? u.name : "Профиль", "Роль: " + (ROLI[SOST.rol] || "гость"));
-  if (SOST.rol === "org") h += p("Вы организатор лиги: видите и правите всё. Экран организатора появится в следующей версии.");
+  if (SOST.rol === "org") h += p("Вы организатор лиги: видите и правите всё.");
   else if (SOST.rol === "admin" || SOST.rol === "sudya") {
     const c = SOST.klub && L.club(SOST.klub);
-    h += p(`Ваш клуб: ${esc(c ? c.name : "не найден")}. Экран турниров и счёта появится в следующей версии.`);
+    h += p(`Ваш клуб: ${esc(c ? c.name : "не найден")}.`);
   } else h += p("Чтобы играть в лиге, скажите админу своего клуба: он добавит вас и пришлёт ссылку.");
+  if (mozhet({ rol: SOST.rol, klub: SOST.klub }, "pult")) h += '<div class="btns"><a class="btn b1" href="#/pult">Пульт: турниры и счёт</a></div>';
   if (!u) h += p("Лига открыта не в Telegram. Откройте её через бота Лиги FC, чтобы войти.");
   h += `<details class="blk"><summary>Что нового, версия ${VERSII[0].v}${icon("down")}</summary><ul class="vers" style="padding:0 var(--s4) var(--s4)">${VERSII[0].items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
   return h;

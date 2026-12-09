@@ -155,5 +155,7 @@ export function makeProba() {
     runTour(t, pick(c.id, 8));
     tours.push({ id: `t-${c.id}-z2`, name: `Кубок ${c.name}, декабрь`, club: c.id, kind: "club", season: "2026-zima", date: addDays("2026-12-13", clubDay[c.id]), time: "18:00", open: true, signed: 3 + clubDay[c.id] });
   }
-  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, me: ME };
+  // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
+  const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
+  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, me: ME };
 }

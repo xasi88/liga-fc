@@ -2,36 +2,43 @@
 // Сначала приложение показывает запас из localStorage (мгновенно, без сети),
 // потом догружает только изменённое: так дневной лимит бесплатного Firebase не кончается.
 //
-// Коллекции: clubs, players, tours, seasons. Матчи лежат внутри турнира (поле m),
+// Коллекции: clubs, players, tours, seasons, scores. Матчи лежат внутри турнира (поле m),
 // так одно открытие читает десятки документов, а не тысячи матчей.
+// scores: счёт, который внёс судья и ещё не подтвердил админ. В расчёты не идёт.
 // Удалённое помечено полем del: true, чтобы запас на телефоне тоже его убрал.
 
-import { izmeneniya, LS } from "./fb.js?v=01cebeb8";
+import { izmeneniya, LS } from "./fb.js?v=8ca7aa1d";
 
-const ZAPAS = "liga-fc-baza";
-export const KOLLEKCII = ["clubs", "players", "tours", "seasons"];
+// Запас v2 (шаг 3): у документов есть _t, время записи. Старый запас без _t не берём.
+const ZAPAS = "liga-fc-baza2";
+export const KOLLEKCII = ["clubs", "players", "tours", "seasons", "scores"];
 
 function pustoi() {
-  return { since: "", clubs: {}, players: {}, tours: {}, seasons: {} };
+  return { since: {}, clubs: {}, players: {}, tours: {}, seasons: {}, scores: {} };
 }
 
 export function zapas() {
   try {
-    return JSON.parse(LS ? LS.getItem(ZAPAS) : "null") || pustoi();
+    return { ...pustoi(), ...JSON.parse(LS ? LS.getItem(ZAPAS) : "null") };
   } catch {
     return pustoi();
   }
 }
 
 // Догрузить изменения в запас. Возвращает запас и сколько документов пришло.
+// Время последнего изменения своё у каждой коллекции: не прочиталась одна, другие не теряют своё.
+// scores (счёт, ждёт админа) не обязателен: без него лига всё равно открывается.
 export async function obnovit(z = zapas()) {
-  const prishlo = await Promise.all(KOLLEKCII.map((c) => izmeneniya(c, z.since)));
+  if (typeof z.since !== "object") z.since = {};
+  const prishlo = await Promise.all(KOLLEKCII.map((c) =>
+    izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores") return []; throw e; })));
   let n = 0;
   prishlo.forEach((docs, i) => {
-    const col = z[KOLLEKCII[i]];
+    const c = KOLLEKCII[i];
+    const col = (z[c] = z[c] || {});
     for (const d of docs) {
       n++;
-      if (d.upd && (!z.since || Date.parse(d.upd) >= Date.parse(z.since))) z.since = d.upd;
+      if (d.upd && (!z.since[c] || Date.parse(d.upd) >= Date.parse(z.since[c]))) z.since[c] = d.upd;
       if (d.del) delete col[d.id];
       else col[d.id] = d;
     }
@@ -42,9 +49,9 @@ export async function obnovit(z = zapas()) {
 
 const poDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1);
 
-// Запас в формат расчётов (js/calc/liga.js): { clubs, players, tours, matches, seasons, me }.
+// Запас в формат расчётов (js/calc/liga.js): { clubs, players, tours, matches, seasons, pending, me }.
 export function vDb(z, me = null) {
-  const bez = ({ upd, del, m, ...x }) => x;
+  const bez = ({ upd, del, m, _t, ...x }) => x;
   const tours = Object.values(z.tours).sort(poDate);
   const matches = [];
   for (const t of tours) {
@@ -57,6 +64,8 @@ export function vDb(z, me = null) {
     tours: tours.map(bez),
     matches,
     seasons: Object.values(z.seasons).map(bez).sort((a, b) => (a.from < b.from ? -1 : 1)),
+    // Счёт ждёт подтверждения админа: виден на экране счёта, в таблицы не идёт.
+    pending: Object.values(z.scores || {}).map(bez).sort((a, b) => (a.id < b.id ? -1 : 1)),
     me,
   };
 }

@@ -1,0 +1,142 @@
+// Экран «Пульт» (шаг 3): организатор, админ клуба и судья.
+// Организатор: клубы, приглашения админов и судей, турниры и игроки любого клуба.
+// Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
+// Права: js/deystviya.js (экран) и firestore.rules (база).
+
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=8ca7aa1d";
+import { ROLI } from "./profil.js?v=8ca7aa1d";
+import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
+import { uid, zapis } from "../fb.js?v=8ca7aa1d";
+import { kod, mozhet, novyiId, opsIgrok, opsKlub, opsPriglashenie, opsTurnir, ssylka, ssylkaSait } from "../deystviya.js?v=8ca7aa1d";
+
+export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
+export const vybor = (name, opts, val) =>
+  `<select name="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+// Клубы, где вошедший может действовать: организатор во всех, остальные в своём.
+const moiKluby = (L) => (SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub));
+const klubPole = (L) => {
+  const k = moiKluby(L);
+  return k.length > 1 ? fld("Клуб", vybor("club", k.map((c) => [c.id, c.name]), SOST.klub || k[0].id)) : `<input type="hidden" name="club" value="${esc(k[0] ? k[0].id : "")}">`;
+};
+
+function turniryKluba(L) {
+  const sudya = SOST.rol === "sudya";
+  const list = L.db.tours
+    .filter((t) => t.kind === "club" && (SOST.rol === "org" || t.club === SOST.klub) && !(sudya && t.closed))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, 12);
+  if (!list.length) return '<div class="empty">Турниров пока нет.</div>';
+  return list.map((t) => {
+    const zhdut = (L.db.pending || []).filter((s) => s.tour === t.id).length;
+    const status = t.closed ? "закрыт" : zhdut ? `ждут подтверждения: ${zhdut}` : "открыт";
+    return `<a class="pan ryad" href="#/schet/${esc(t.id)}"><div><div class="lbl" style="margin:0">${esc(L.club(t.club) ? L.club(t.club).name : "")} · ${dateShort(t.date)} · ${status}</div>
+      <b class="ttl">${esc(t.name)}</b></div>${icon("next")}</a>`;
+  }).join("");
+}
+
+export function pult(L) {
+  const s = { rol: SOST.rol, klub: SOST.klub };
+  if (!mozhet(s, "pult")) return bar("#/profil") + title("Пульт") + '<div class="empty">Пульт есть у организатора, админа и судьи клуба.</div>';
+  const c = SOST.klub && L.club(SOST.klub);
+  let h = bar("#/profil") + title("Пульт", SOST.rol === "org" ? "Организатор лиги" : `${ROLI[SOST.rol].replace(/^./, (x) => x.toUpperCase())}, ${c ? c.name : "клуб не найден"}`);
+
+  if (mozhet(s, "turnir")) {
+    const net = !L.currentSeason ? '<p class="sub">Сезона ещё нет: его задаёт организатор.</p>' : "";
+    h += `<details class="blk"><summary>Новый турнир${icon("down")}</summary><form class="forma" data-forma="turnir">${net}
+      ${fld("Название", '<input name="name" maxlength="40" required placeholder="Кубок недели">')}
+      ${fld("Дата", `<input name="date" type="date" required value="${segodnya()}">`)}${klubPole(L)}
+      <button class="btn b1" type="submit">Создать турнир</button></form></details>`;
+  }
+  if (mozhet(s, "igrok")) {
+    h += `<details class="blk"><summary>Новый игрок${icon("down")}</summary><form class="forma" data-forma="igrok">
+      ${fld("Имя и фамилия", '<input name="name" maxlength="40" required placeholder="Ахмед Исаев">')}${klubPole(L)}
+      <p class="sub">Игрок без Telegram: матчи и очки копятся, профиль он заберёт позже.</p>
+      <button class="btn b1" type="submit">Добавить игрока</button></form></details>`;
+  }
+  if (mozhet(s, "priglasit-sudya")) {
+    const roli = mozhet(s, "priglasit-admin") ? [["admin", "Админ клуба"], ["sudya", "Судья клуба"]] : [["sudya", "Судья клуба"]];
+    h += `<details class="blk"><summary>Пригласить${icon("down")}</summary><form class="forma" data-forma="priglasit">
+      ${fld("Роль", vybor("role", roli, roli[0][0]))}${klubPole(L)}
+      <p class="sub">Ссылка одноразовая и живёт сутки. Отправьте её человеку в Telegram.</p>
+      <button class="btn b1" type="submit">Создать ссылку</button><div class="itog"></div></form></details>`;
+  }
+  if (mozhet(s, "klub")) {
+    h += `<details class="blk"><summary>Новый клуб${icon("down")}</summary><form class="forma" data-forma="klub">
+      ${fld("Название", '<input name="name" maxlength="30" required placeholder="Jumma">')}
+      ${fld("Село или город", '<input name="town" maxlength="30" required placeholder="Валерик">')}
+      <button class="btn b1" type="submit">Добавить клуб</button></form></details>`;
+  }
+  // Свёрнутые действия сверху, список турниров ниже: так «Пригласить» не уходит вниз.
+  return h + '<div class="stage">Турниры и счёт</div>' + turniryKluba(L);
+}
+
+const pokazSsylku = (k) => {
+  const url = ssylka(k);
+  const share = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("Приглашение в Лигу FC");
+  return `<div class="pan goldp" style="display:block;margin-top:var(--s3)"><div class="lbl">Ссылка готова</div>
+    <input class="ssylka" readonly value="${esc(url)}">
+    <div class="btns"><a class="btn b2" href="${esc(share)}" data-tg="1">Отправить в Telegram</a>
+    <button class="btn b2" type="button" data-copy="${esc(url)}">Скопировать</button></div>
+    <p class="sub" style="color:#3A2C08;margin:var(--s2) 0 0">Не открывается в Telegram: ${esc(ssylkaSait(k))}</p></div>`;
+};
+
+// Ошибка базы простыми словами.
+export function oshibkaTekst(e) {
+  const t = String(e && e.message || e);
+  if (/PERMISSION|permission/.test(t)) return "Нет прав на это действие.";
+  if (/FAILED_PRECONDITION|precondition|ALREADY_EXISTS/.test(t)) return "Данные успели измениться. Обновили, повторите.";
+  if (/fetch|network|Failed/.test(t)) return "Нет связи. Проверьте интернет.";
+  return "Не получилось: " + t;
+}
+
+// ctx: { L, obnovit } от app.js. obnovit: догрузить базу и перерисовать экран.
+export function bindPult(root, ctx) {
+  root.querySelectorAll("form[data-forma]").forEach((f) => f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const L = ctx.L;
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      const vid = f.dataset.forma;
+      const name = (d.name || "").trim();
+      if (vid === "priglasit") {
+        const k = kod();
+        await zapis(opsPriglashenie(d.role, d.club, uid(), k));
+        f.querySelector(".itog").innerHTML = pokazSsylku(k);
+        toast("Ссылка создана");
+      } else if (vid === "turnir") {
+        if (!L.currentSeason) throw new Error("Сезона ещё нет.");
+        await zapis(opsTurnir(novyiId("t"), { name, club: d.club, season: L.currentSeason, date: d.date }));
+        toast("Турнир создан");
+        await ctx.obnovit();
+      } else if (vid === "igrok") {
+        await zapis(opsIgrok(novyiId("p"), name, d.club));
+        toast("Игрок добавлен");
+        await ctx.obnovit();
+      } else if (vid === "klub") {
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || novyiId("c");
+        await zapis(opsKlub(L.club(id) ? novyiId("c") : id, name, (d.town || "").trim(), L.db.clubs.length + 1));
+        toast("Клуб добавлен");
+        await ctx.obnovit();
+      }
+    } catch (e) {
+      toast(oshibkaTekst(e));
+    }
+    btn.disabled = false;
+  }));
+  root.onclick = (ev) => {
+    const cp = ev.target.closest("[data-copy]");
+    if (cp) {
+      navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Скопировано"), () => toast("Выделите ссылку и скопируйте"));
+    }
+    const tgL = ev.target.closest("a[data-tg]");
+    const tg = globalThis.Telegram && Telegram.WebApp;
+    if (tgL && tg && tg.openTelegramLink && tg.initData) {
+      ev.preventDefault();
+      tg.openTelegramLink(tgL.href);
+    }
+  };
+}

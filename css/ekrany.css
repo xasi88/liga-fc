@@ -88,3 +88,21 @@
 .story-img{display:block;width:100%;max-width:360px;margin:0 auto var(--s3);aspect-ratio:9/16;clip-path:var(--clip)}
 
 .vers li{margin:0 0 var(--s1) var(--s5);color:var(--text-2)}
+
+/* Пульт и счёт (шаг 3): поля ввода, строки с кнопками */
+.forma{padding:0 var(--s4) var(--s4)}
+.forma.pan{padding:var(--s4)}
+.fld{display:grid;gap:var(--s1);margin-bottom:var(--s3);min-width:0}
+.fld span{font:600 14px var(--font-head);text-transform:uppercase;color:var(--text-2)}
+.fld input,.fld select,.ssylka{width:100%;min-width:0;min-height:var(--tap);padding:0 var(--s3);background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:0;clip-path:var(--clip-sm);font:500 16px var(--font-body);color-scheme:dark}
+.fld input:focus,.fld select:focus{outline:0;border-color:var(--act)}
+.fld select option{background:var(--panel-solid)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.ssylka{background:rgba(255,255,255,.6);color:var(--on-gold);border-color:transparent}
+.ryad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2);align-items:center;min-height:52px;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.ryad:last-child{border-bottom:0}
+a.pan.ryad{padding:var(--s3) var(--s4);border:0}
+.ryad .ttl{font:italic 800 20px/1.1 var(--font-head);text-transform:uppercase;overflow-wrap:anywhere}
+.kn{display:flex;gap:var(--s2)}
+.kn .btn{width:auto;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s3);font-size:15px}
+.btn:disabled{opacity:.5}

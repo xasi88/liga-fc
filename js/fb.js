@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=01cebeb8";
+import { FIREBASE } from "./firebase-config.js?v=8ca7aa1d";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -87,7 +87,9 @@ export async function izmeneniya(col, since) {
   if (since) q.where = { fieldFilter: { field: { fieldPath: "upd" }, op: "GREATER_THAN", value: { timestampValue: since } } };
   const token = auth && auth.until > Date.now() ? auth.idToken : null;
   const res = await post(`${BASE}:runQuery?key=${KEY}`, { structuredQuery: q }, token);
-  return res.filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), ...polya(r.document.fields) }));
+  // _t: время последней записи документа. По нему правка целого списка матчей проверяет,
+  // что за это время турнир не менял никто другой.
+  return res.filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), ...polya(r.document.fields), _t: r.document.updateTime }));
 }
 
 // Один документ или null.
@@ -101,18 +103,27 @@ export async function doc(path) {
 }
 
 // Запись нескольких документов разом: всё или ничего.
-// ops: [{ path, data, est: true|false|undefined }]. est false: документа не должно быть, true: должен быть.
+// ops: [{ path, data, est, t, chast, dob }]:
+//   est false: документа не должно быть, true: должен быть;
+//   t: время записи документа (_t), с которым мы его читали: изменён кем-то ещё, запись отклоняется;
+//   chast: true: записать только поля из data, остальные не трогать;
+//   dob: { поле: [значения] }: добавить в конец списка, не переписывая его (матч в турнир).
 // Каждому документу ставится upd = время сервера.
-export async function zapis(ops) {
-  if (!auth) throw new Error("нет входа");
+export function zapisi(ops) {
   const name = (p) => `projects/${FIREBASE.projectId}/databases/(default)/documents/${p}`;
-  const writes = ops.map((o) => {
-    const w = {
-      update: { name: name(o.path), fields: vFs(o.data).mapValue.fields },
-      updateTransforms: [{ fieldPath: "upd", setToServerValue: "REQUEST_TIME" }],
-    };
-    if (o.est !== undefined) w.currentDocument = { exists: o.est };
+  return ops.map((o) => {
+    const fields = o.data ? vFs(o.data).mapValue.fields : {};
+    const w = { update: { name: name(o.path), fields }, updateTransforms: [] };
+    if (o.chast || o.dob) w.updateMask = { fieldPaths: Object.keys(fields) };
+    for (const [f, vals] of Object.entries(o.dob || {})) w.updateTransforms.push({ fieldPath: f, appendMissingElements: { values: vals.map(vFs) } });
+    w.updateTransforms.push({ fieldPath: "upd", setToServerValue: "REQUEST_TIME" });
+    if (o.t) w.currentDocument = { updateTime: o.t };
+    else if (o.est !== undefined) w.currentDocument = { exists: o.est };
     return w;
   });
-  return post(`${BASE}:commit?key=${KEY}`, { writes }, auth.idToken);
+}
+
+export async function zapis(ops) {
+  if (!auth) throw new Error("нет входа");
+  return post(`${BASE}:commit?key=${KEY}`, { writes: zapisi(ops) }, auth.idToken);
 }
