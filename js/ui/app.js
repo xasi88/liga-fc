@@ -1,20 +1,30 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
-// Данные пока пробные (js/proba.js). В этапе 2: вход через Telegram и база.
+// Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=352d52f3";
-import { buildLiga } from "../calc/liga.js?v=352d52f3";
-import { bar, nav, title } from "./vid.js?v=352d52f3";
-import { bindKlub, klub, kluby } from "./klub.js?v=352d52f3";
-import { tablicy } from "./tablicy.js?v=352d52f3";
-import { lch, turnir, turniry } from "./turniry.js?v=352d52f3";
-import { achivki, igrok } from "./profil.js?v=352d52f3";
-import { sravnit } from "./sravnenie.js?v=352d52f3";
-import { bindStoris, storis } from "./storis.js?v=352d52f3";
-import { proverkaAchivok } from "./proverka.js?v=352d52f3";
+import { makeProba } from "../proba.js?v=01cebeb8";
+import { buildLiga } from "../calc/liga.js?v=01cebeb8";
+import { bar, nav, title } from "./vid.js?v=01cebeb8";
+import { bindKlub, klub, kluby } from "./klub.js?v=01cebeb8";
+import { tablicy } from "./tablicy.js?v=01cebeb8";
+import { lch, turnir, turniry } from "./turniry.js?v=01cebeb8";
+import { achivki, igrok } from "./profil.js?v=01cebeb8";
+import { sravnit } from "./sravnenie.js?v=01cebeb8";
+import { bindStoris, storis } from "./storis.js?v=01cebeb8";
+import { proverkaAchivok } from "./proverka.js?v=01cebeb8";
+import { SOST } from "../sostoyanie.js?v=01cebeb8";
+import { ktoVoshel } from "../vhod.js?v=01cebeb8";
+import { obnovit, vDb, zapas } from "../baza.js?v=01cebeb8";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=01cebeb8";
 
-const L = buildLiga(makeProba());
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
+
+// Пробные данные только по ?proba. Иначе сразу запас с телефона, потом свежая база.
+const PROBA = new URLSearchParams(location.search).has("proba");
+SOST.rezhim = PROBA ? "proba" : "baza";
+let Z = PROBA ? null : zapas();
+let gotovo = PROBA || Object.keys(Z.clubs).length > 0;
+let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
 
 // Внутри Telegram: развернуть на весь экран. Вне Telegram ничего не делает.
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -23,8 +33,14 @@ if (tg) { tg.ready(); tg.expand(); }
 function route() {
   const parts = (location.hash.replace(/^#\/?/, "") || "klub").split("/").map(decodeURIComponent);
   const [r, a, b, c] = parts;
-  const myClub = L.player(L.me).club;
+  const myClub = L.myClub;
   let tab = "klub", html;
+  if (!myClub) {
+    html = ekranVhoda(gotovo);
+    app.innerHTML = html;
+    menu.innerHTML = nav(tab);
+    return;
+  }
   switch (r) {
     case "klub": html = klub(L, a || myClub); break;
     case "kluby": html = kluby(L); break;
@@ -32,7 +48,7 @@ function route() {
     case "turniry": tab = "turniry"; html = turniry(L); break;
     case "turnir": tab = "turniry"; html = turnir(L, a); break;
     case "lch": tab = "turniry"; html = lch(L); break;
-    case "profil": tab = "profil"; html = igrok(L, L.me); break;
+    case "profil": tab = "profil"; html = L.me ? igrok(L, L.me) : bezIgroka(L); break;
     case "igrok": tab = a === L.me ? "profil" : "tablicy"; html = igrok(L, a, a === L.me ? null : "javascript:history.back()"); break;
     case "achivki": tab = "profil"; html = achivki(L, a); break;
     case "sravnit": tab = "profil"; html = sravnit(L, a, b); break;
@@ -49,3 +65,27 @@ function route() {
 
 window.addEventListener("hashchange", route);
 route();
+
+// Кто вошёл (роль по приглашению) и свежая база. Пока идёт сеть, человек видит запас.
+async function zapusk() {
+  if (PROBA) return;
+  await ktoVoshel();
+  if (SOST.priglashenie || SOST.igrok) {
+    L = buildLiga(vDb(Z, SOST.igrok));
+    route();
+  }
+  try {
+    const { z, n } = await obnovit(Z);
+    Z = z;
+    if (n || !gotovo) {
+      gotovo = true;
+      L = buildLiga(vDb(Z, SOST.igrok));
+      route();
+    }
+  } catch (e) {
+    SOST.oshibka = "база недоступна (" + e.message + ")";
+    gotovo = true;
+    route();
+  }
+}
+zapusk();

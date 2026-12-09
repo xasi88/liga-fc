@@ -1,6 +1,7 @@
 // Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=352d52f3";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=01cebeb8";
+import { SOST } from "../sostoyanie.js?v=01cebeb8";
 
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 
@@ -42,6 +43,7 @@ export function klub(L, id) {
       HEAD + tbl.map((r) => row(L, { ...r, club: id })).join("") +
       `</div><a class="btn b3" href="#/tablicy/klub/${id}/${season.id}">Вся таблица</a></div>`;
   }
+  if (!ch && !fl && !nt && !tbl.length) h += '<div class="empty">В клубе ещё не было турниров. Первый турнир появится здесь.</div>';
   return h;
 }
 
@@ -54,6 +56,7 @@ export function row(L, r) {
 
 export function bindKlub(root) {
   const b = root.querySelector('[data-act="zapis"]');
-  if (b) b.addEventListener("click", () => toast("Запись откроется со входом через Telegram во второй версии"));
+  if (b) b.addEventListener("click", () => toast(
+    SOST.rezhim === "proba" ? "Это пробные данные: запись здесь не работает" : "Запись в турнир: скоро. Пока сообщите админу клуба"));
 }
 

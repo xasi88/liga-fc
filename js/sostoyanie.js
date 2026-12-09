@@ -1,0 +1,13 @@
+// Состояние приложения: откуда данные и кто вошёл.
+// Данные: база Firebase (js/baza.js). Пробные данные (js/proba.js) только по адресу ?proba:
+// для снимков экранов и показа, как выглядит заполненная лига.
+
+export const SOST = {
+  rezhim: "baza",     // "baza" или "proba"
+  polzovatel: null,   // { tg, name, photo } из Telegram
+  igrok: null,        // id игрока в базе, если человек игрок
+  klub: null,         // клуб админа или судьи
+  rol: "gost",        // org, admin, sudya, igrok, gost
+  priglashenie: null, // "ok" или текст ошибки, если открыли по ссылке-приглашению
+  oshibka: null,      // почему вход или база недоступны
+};

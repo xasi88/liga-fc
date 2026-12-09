@@ -1,6 +1,8 @@
 // Общие кусочки экранов: значки, шапка, имена, даты. Вид по docs/Брендбук.md.
 // Значки свои: линия 2, скруглённые концы, 24 точки. Без звёзд и крестов (общий запрет).
 
+import { SOST } from "../sostoyanie.js?v=01cebeb8";
+
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const P = {
@@ -50,7 +52,9 @@ export function dateLong(iso) {
 // Шапка экрана: знак, «Лига FC», кнопка назад по желанию.
 export function bar(back) {
   const b = back ? `<a class="back" href="${back}" aria-label="Назад">${icon("back")}</a>` : "";
-  return `<div class="bar">${b}<img src="brand/znak.svg" alt="" width="28" height="28"><span>Лига FC</span><span class="proba">Пробные данные</span></div>`;
+  // Пометка «Пробные данные» только в пробном режиме: с настоящей базой её быть не должно.
+  const metka = SOST.rezhim !== "proba" ? "" : '<span class="proba">Пробные данные</span>';
+  return `<div class="bar">${b}<img src="brand/znak.svg" alt="" width="28" height="28"><span>Лига FC</span>${metka}</div>`;
 }
 
 export function title(h, sub) {

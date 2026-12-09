@@ -1,0 +1,118 @@
+// Firebase без библиотеки: вход и база через REST, как в Рамбургере (js/live.js).
+// Вход: анонимный аккаунт Firebase. Ключ обновления хранится в localStorage телефона:
+// по нему роль узнаёт этот же человек при следующем открытии.
+// Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
+
+import { FIREBASE } from "./firebase-config.js?v=01cebeb8";
+
+const KEY = FIREBASE.apiKey;
+const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
+const STORE = "liga-fc-auth";
+
+let auth = null; // { uid, idToken, refresh, until }
+
+// В Node 25 localStorage есть, но без файла не работает: тогда держим в памяти.
+const mem = new Map();
+export const LS = (() => { try { return typeof localStorage.getItem === "function" ? localStorage : null; } catch { return null; } })();
+const store = {
+  get: (k) => (LS ? LS.getItem(k) : mem.get(k) ?? null),
+  set: (k, v) => (LS ? LS.setItem(k, v) : mem.set(k, v)),
+};
+
+async function post(url, body, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status);
+  return j;
+}
+
+function keep(uid, idToken, refresh, sec) {
+  auth = { uid, idToken, refresh, until: Date.now() + (Number(sec) - 60) * 1000 };
+  store.set(STORE, JSON.stringify({ uid, refresh }));
+  return auth;
+}
+
+// Уже входил на этом телефоне: вернуть аккаунт. Не входил: null (новый аккаунт не создаём).
+export async function vhodBylo() {
+  if (auth && auth.until > Date.now()) return auth;
+  const s = JSON.parse(store.get(STORE) || "null");
+  if (!s || !s.refresh) return null;
+  const j = await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, { grant_type: "refresh_token", refresh_token: s.refresh });
+  return keep(j.user_id, j.id_token, j.refresh_token, j.expires_in);
+}
+
+// Вход с созданием аккаунта, если его ещё нет.
+export async function vhod() {
+  const a = await vhodBylo();
+  if (a) return a;
+  const j = await post(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`, { returnSecureToken: true });
+  return keep(j.localId, j.idToken, j.refreshToken, j.expiresIn);
+}
+
+export const uid = () => (auth ? auth.uid : null);
+
+// Значение Firestore в обычное и обратно.
+export function izFs(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(izFs);
+  if ("mapValue" in v) return polya(v.mapValue.fields);
+  return null;
+}
+export const polya = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, izFs(v)]));
+
+export function vFs(x) {
+  if (x === null || x === undefined) return { nullValue: null };
+  if (typeof x === "boolean") return { booleanValue: x };
+  if (typeof x === "number") return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (typeof x === "string") return { stringValue: x };
+  if (x instanceof Date) return { timestampValue: x.toISOString() };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(vFs) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => [k, vFs(v)])) } };
+}
+
+const idOf = (name) => name.slice(name.lastIndexOf("/") + 1);
+
+// Документы коллекции, изменённые позже since (строка времени ISO). since пустой: все.
+// Каждый документ получает поле upd при записи (время сервера), по нему и идёт догрузка.
+export async function izmeneniya(col, since) {
+  const q = { from: [{ collectionId: col }] };
+  if (since) q.where = { fieldFilter: { field: { fieldPath: "upd" }, op: "GREATER_THAN", value: { timestampValue: since } } };
+  const token = auth && auth.until > Date.now() ? auth.idToken : null;
+  const res = await post(`${BASE}:runQuery?key=${KEY}`, { structuredQuery: q }, token);
+  return res.filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), ...polya(r.document.fields) }));
+}
+
+// Один документ или null.
+export async function doc(path) {
+  const headers = auth ? { Authorization: "Bearer " + auth.idToken } : {};
+  const r = await fetch(`${BASE}/${path}?key=${KEY}`, { headers });
+  if (r.status === 404) return null;
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status);
+  return { id: idOf(j.name), ...polya(j.fields) };
+}
+
+// Запись нескольких документов разом: всё или ничего.
+// ops: [{ path, data, est: true|false|undefined }]. est false: документа не должно быть, true: должен быть.
+// Каждому документу ставится upd = время сервера.
+export async function zapis(ops) {
+  if (!auth) throw new Error("нет входа");
+  const name = (p) => `projects/${FIREBASE.projectId}/databases/(default)/documents/${p}`;
+  const writes = ops.map((o) => {
+    const w = {
+      update: { name: name(o.path), fields: vFs(o.data).mapValue.fields },
+      updateTransforms: [{ fieldPath: "upd", setToServerValue: "REQUEST_TIME" }],
+    };
+    if (o.est !== undefined) w.currentDocument = { exists: o.est };
+    return w;
+  });
+  return post(`${BASE}:commit?key=${KEY}`, { writes }, auth.idToken);
+}

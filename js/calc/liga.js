@@ -1,10 +1,10 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
-// Источник данных пока пробный (js/proba.js), в этапе 2 база. Формат тот же.
+// Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=352d52f3";
-import { playerStats } from "./igrok.js?v=352d52f3";
-import { achievements } from "./achivki.js?v=352d52f3";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=352d52f3";
+import { computeElo } from "./elo.js?v=01cebeb8";
+import { playerStats } from "./igrok.js?v=01cebeb8";
+import { achievements } from "./achivki.js?v=01cebeb8";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=01cebeb8";
 
 export function buildLiga(db) {
   const playersById = new Map(db.players.map((p) => [p.id, p]));
@@ -34,11 +34,14 @@ export function buildLiga(db) {
     else conquest.delete(t.club);
   }
 
-  const currentSeason = db.seasons[db.seasons.length - 1].id;
+  const currentSeason = db.seasons.length ? db.seasons[db.seasons.length - 1].id : null;
+  const mePlayer = db.me ? playersById.get(db.me) : null;
+  // Клуб «по умолчанию» для экранов: домашний клуб игрока, иначе первый клуб лиги.
+  const myClub = mePlayer ? mePlayer.club : db.clubs.length ? db.clubs[0].id : null;
 
   return {
     db, playersById, clubsById, toursById, elo, eloTable, eloRank, conquest, currentSeason,
-    me: db.me,
+    me: db.me, myClub,
     player: (id) => playersById.get(id),
     club: (id) => clubsById.get(id),
     tour: (id) => toursById.get(id),

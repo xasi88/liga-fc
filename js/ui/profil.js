@@ -1,10 +1,14 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=352d52f3";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=352d52f3";
-import { eloChangeSince } from "../calc/elo.js?v=352d52f3";
-import { STAGE_NAMES } from "../calc/turnir.js?v=352d52f3";
-import { VERSII } from "../version.js?v=352d52f3";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=01cebeb8";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=01cebeb8";
+import { eloChangeSince } from "../calc/elo.js?v=01cebeb8";
+import { STAGE_NAMES } from "../calc/turnir.js?v=01cebeb8";
+import { VERSII } from "../version.js?v=01cebeb8";
+import { SOST } from "../sostoyanie.js?v=01cebeb8";
+
+// Роли по спецификации: организатор, админ клуба, судья, игрок, гость.
+export const ROLI = { org: "организатор", admin: "админ клуба", sudya: "судья клуба", igrok: "игрок", gost: "гость" };
 
 const kv = (rows) => `<div class="kv">${rows.map(([k, v]) => `<span>${esc(k)}</span><b>${v}</b>`).join("")}</div>`;
 const blk = (name, body, open) => `<details class="blk" ${open ? "open" : ""}><summary>${name}${icon("down")}</summary>${body}</details>`;
@@ -54,7 +58,11 @@ export function igrok(L, id, back) {
   h += blk("Лига чемпионов", kv([["Участий", s.cl.n], ["Лучший этап", s.cl.best ? STAGE_NAMES[s.cl.best] : "нет"], ["Победы", s.cl.wins]]));
   h += blk("География", kv([["Залов, где играл", s.geo.clubs], ["Лучший зал", s.geo.best ? esc(L.club(s.geo.best).name) : "нет"]]));
   if (isMe) {
-    h += `<p class="sub" style="margin-top:var(--s4)">Это ваш профиль для пробы. Со входом через Telegram здесь будет ваш настоящий профиль.</p>`;
+    if (SOST.rezhim !== "proba") {
+      h += `<p class="sub" style="margin-top:var(--s4)">Вы вошли через Telegram${SOST.polzovatel ? ": " + esc(SOST.polzovatel.name) : ""}. Роль: ${ROLI[SOST.rol] || "игрок"}.</p>`;
+    } else {
+      h += `<p class="sub" style="margin-top:var(--s4)">Это ваш профиль для пробы. Со входом через Telegram здесь будет ваш настоящий профиль.</p>`;
+    }
     h += blk("Что нового, версия " + VERSII[0].v, `<ul class="vers" style="padding:0 var(--s4) var(--s4)">${VERSII[0].items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
   }
   return h;

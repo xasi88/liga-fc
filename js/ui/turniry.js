@@ -1,8 +1,8 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=352d52f3";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=352d52f3";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=352d52f3";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=01cebeb8";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=01cebeb8";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=01cebeb8";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -26,8 +26,9 @@ export function turniry(L) {
   let h = bar() + title("Турниры", "Турниры клубов и лиги");
   h += `<a class="btn b2" href="#/lch" style="margin-bottom:var(--s4)">${icon("ring")}Лига чемпионов</a>`;
   if (open.length) h += '<div class="stage">Скоро</div>' + open.map((t) => tourRow(L, t)).join("");
-  h += '<div class="stage">Лига</div>' + big.map((t) => tourRow(L, t)).join("");
-  h += '<div class="stage">Клубы</div>' + club.slice(0, 12).map((t) => tourRow(L, t)).join("");
+  if (big.length) h += '<div class="stage">Лига</div>' + big.map((t) => tourRow(L, t)).join("");
+  if (club.length) h += '<div class="stage">Клубы</div>' + club.slice(0, 12).map((t) => tourRow(L, t)).join("");
+  if (!tours.length) h += '<div class="empty">Турниров пока нет. Первый турнир появится здесь.</div>';
   if (club.length > 12) h += `<p class="sub">Показаны 12 последних из ${club.length}. Все турниры клуба: в таблице клуба.</p>`;
   return h;
 }

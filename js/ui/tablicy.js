@@ -1,8 +1,8 @@
 // Экран «Таблицы»: таблица клуба за сезон (6 лучших турниров) и общая таблица лиги по Эло.
 
-import { bar, esc, placeClass, title } from "./vid.js?v=352d52f3";
-import { HEAD, row } from "./klub.js?v=352d52f3";
-import { BEST_OF_SEASON } from "../calc/turnir.js?v=352d52f3";
+import { bar, esc, placeClass, title } from "./vid.js?v=01cebeb8";
+import { HEAD, row } from "./klub.js?v=01cebeb8";
+import { BEST_OF_SEASON } from "../calc/turnir.js?v=01cebeb8";
 
 function modeChips(mode, clubId) {
   return `<div class="chips"><a class="chip ${mode === "liga" ? "on" : ""}" href="#/tablicy/liga">Лига</a>` +
@@ -10,7 +10,7 @@ function modeChips(mode, clubId) {
 }
 
 export function tablicy(L, mode, clubId, seasonId) {
-  const myClub = L.player(L.me).club;
+  const myClub = L.myClub;
   if (mode !== "klub") return liga(L, myClub);
   const c = L.club(clubId) || L.club(myClub);
   const seasons = L.seasonsOf(c.id);
@@ -35,5 +35,6 @@ function liga(L, myClub) {
     return `<a class="r ${r.id === L.me ? "me" : ""}" href="#/igrok/${r.id}"><span class="p ${placeClass(r.place)}">${r.place}</span>
       <span class="nm">${esc(p.name)}<small>${esc(L.club(p.club).name)}</small></span><span class="t">${r.p}</span><span class="o">${r.elo}</span></a>`;
   }).join("");
+  if (!L.eloTable.length) h += '<div class="empty">Матчей пока нет. Таблица появится после первого турнира.</div>';
   return h + "</div>";
 }
