@@ -1,8 +1,8 @@
 // Статистика игрока, паутинка и общий рейтинг карточки. Всё считается из матчей.
 // Блоки карточки и веса рейтинга: спецификация, «Статистика и ачивки» (утверждено 2026-12-07).
 
-import { byTime, goals, plays, result, winner } from "./match.js?v=425c6f16";
-import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=425c6f16";
+import { byTime, goals, plays, result, winner } from "./match.js?v=76d003c6";
+import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=76d003c6";
 
 // Веса общего рейтинга (сумма 1).
 export const WEIGHTS = { res: 0.30, form: 0.20, atk: 0.15, def: 0.15, stab: 0.10, tours: 0.10 };
@@ -83,7 +83,6 @@ export function playerStats(pid, ctx) {
 
   // Турниры: места, очки, чемпион зала, Лига чемпионов, Битва чемпионов.
   const tr = { played: 0, p1: 0, p2: 0, p3: 0, finals: 0, sf: 0, qf: 0, best: null };
-  const champ = { n: 0, clubs: new Set() };
   const cl = { n: 0, best: null, wins: 0 };
   const battle = { p: 0, w: 0, trophies: [] };
   const tourPts = [];
@@ -115,7 +114,6 @@ export function playerStats(pid, ctx) {
     if (!tr.best || stageRank(st) > stageRank(tr.best)) tr.best = st;
     // Для паутинки очки турнира лиги приводим к шкале турнира клуба.
     tourPts.push(t.kind === "league" ? POINTS.league[st] / 2 : POINTS.club[st]);
-    if (t.kind === "club" && st === "win") { champ.n++; champ.clubs.add(t.club); }
   }
 
   let bestClub = null;
@@ -133,7 +131,8 @@ export function playerStats(pid, ctx) {
     goals: { gf, ga, diff: gf - ga, avg: my.length ? Math.round((gf / my.length) * 10) / 10 : 0, clean, big },
     series: streaks(rs),
     tours: tr,
-    champ: { n: champ.n, clubs: [...champ.clubs] },
+    // Флаги (2026-12-10): сезоны, где игрок закончил первым в таблице зала.
+    champ: { n: (ctx.tituly && ctx.tituly.get(pid) || []).length, clubs: [...new Set((ctx.tituly && ctx.tituly.get(pid) || []).map((x) => x.club))], list: ctx.tituly && ctx.tituly.get(pid) || [] },
     battle,
     cl,
     geo: { clubs: clubsPlayed.size, best: bestClub ? bestClub.club : null },

@@ -2,8 +2,8 @@
 // новый значок не добавляется (спецификация, «Как ачивки видны на экране»).
 // Считаются из матчей: новая ачивка здесь сразу учитывает все старые матчи.
 
-import { byTime, goals, plays, result } from "./match.js?v=425c6f16";
-import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=425c6f16";
+import { byTime, goals, plays, result } from "./match.js?v=76d003c6";
+import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=76d003c6";
 
 const B = "bronze", S = "silver", G = "gold";
 
@@ -18,7 +18,7 @@ export const ACHIVKI = [
   { id: "seriya", name: "Серия", desc: "Побед подряд: 3, 5, 10", icon: "bolt", metric: "streak", levels: [[3, B], [5, S], [10, G]] },
   { id: "suhar", name: "Сухарь", desc: "Сухие матчи: 5, 10, 25", icon: "shield", metric: "clean", levels: [[5, B], [10, S], [25, G]] },
   { id: "razgrom", name: "Разгром", desc: "Победы с разницей 5: 1, 3, 10", icon: "hammer", metric: "routs", levels: [[1, B], [3, S], [10, G]] },
-  { id: "chempion", name: "Чемпион зала", desc: "Победы в турнирах клуба: 1, 3, 5", icon: "crown", metric: "clubTitles", levels: [[1, B], [3, S], [5, G]] },
+  { id: "chempion", name: "Чемпион зала", desc: "Первое место в таблице зала за сезон: 1, 3, 5", icon: "crown", metric: "clubTitles", levels: [[1, B], [3, S], [5, G]] },
   { id: "pokoritel", name: "Покоритель", desc: "Победа в Битве чемпионов", icon: "castle", metric: "battles", levels: [[1, G]] },
   { id: "put", name: "Путешественник", desc: "Играл в залах: 2, 3, 5", icon: "pin", metric: "clubs", levels: [[2, B], [3, S], [5, G]] },
   { id: "lch", name: "Лига чемпионов", desc: "Участие в Лиге чемпионов", icon: "ring", metric: "cl", levels: [[1, S]] },
@@ -47,7 +47,8 @@ function events(pid, tours, matches) {
 }
 
 // Итог: [{ def, level (0 если нет), tier, date, value }]. Порядок как в ACHIVKI.
-export function achievements(pid, tours, matches) {
+// tituly: [{ club, season, date }] сезоны, где игрок закончил первым в таблице зала (js/calc/liga.js).
+export function achievements(pid, tours, matches, tituly = []) {
   const c = { tours: 0, titles: 0, finals: 0, matches: 0, goals: 0, streak: 0, clean: 0, routs: 0, clubTitles: 0, battles: 0, clubs: 0, cl: 0, clWins: 0 };
   let run = 0;
   const seen = new Set();
@@ -58,7 +59,8 @@ export function achievements(pid, tours, matches) {
       while (g.level < a.levels.length && c[a.metric] >= a.levels[g.level][0]) { g.level++; g.date = date; }
     }
   };
-  for (const e of events(pid, tours, matches)) {
+  const ev = [...events(pid, tours, matches), ...tituly.map((x) => ({ date: x.date, n: 1e12, type: "sezon" }))].sort(byTime);
+  for (const e of ev) {
     if (e.type === "m") {
       const [f, a] = goals(e.m, pid);
       const r = result(e.m, pid);
@@ -68,6 +70,8 @@ export function achievements(pid, tours, matches) {
       run = r === "w" ? run + 1 : 0;
       c.streak = Math.max(c.streak, run);
       seen.add(e.m.club); c.clubs = seen.size;
+    } else if (e.type === "sezon") {
+      c.clubTitles++;
     } else if (e.type === "battle") {
       if (e.won) c.battles++;
     } else if (e.t.kind === "cl") {
@@ -76,7 +80,7 @@ export function achievements(pid, tours, matches) {
     } else {
       c.tours++;
       if (e.st === "win" || e.st === "final") c.finals++;
-      if (e.st === "win") { c.titles++; if (e.t.kind === "club") c.clubTitles++; }
+      if (e.st === "win") c.titles++;
     }
     check(e.date);
   }

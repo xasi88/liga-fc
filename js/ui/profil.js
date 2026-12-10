@@ -1,11 +1,11 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=425c6f16";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=425c6f16";
-import { eloChangeSince } from "../calc/elo.js?v=425c6f16";
-import { STAGE_NAMES } from "../calc/turnir.js?v=425c6f16";
-import { VERSII } from "../version.js?v=425c6f16";
-import { SOST } from "../sostoyanie.js?v=425c6f16";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=76d003c6";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=76d003c6";
+import { eloChangeSince } from "../calc/elo.js?v=76d003c6";
+import { STAGE_NAMES } from "../calc/turnir.js?v=76d003c6";
+import { VERSII } from "../version.js?v=76d003c6";
+import { SOST } from "../sostoyanie.js?v=76d003c6";
 
 // Роли по спецификации: организатор, админ клуба, судья, игрок, гость.
 export const ROLI = { org: "организатор", admin: "админ клуба", sudya: "судья клуба", igrok: "игрок", gost: "гость" };
@@ -52,9 +52,11 @@ export function igrok(L, id, back) {
     ["Сыграно", t.played], ["1-е места", t.p1], ["2-е места", t.p2], ["3-и места", t.p3],
     ["Финалы", t.finals], ["Полуфиналы", t.sf], ["Четвертьфиналы", t.qf], ["Лучший результат", t.best ? STAGE_NAMES[t.best] : "нет"],
   ]));
-  h += blk("Чемпион зала", kv([["Сколько раз", s.champ.n], ["В клубах", s.champ.clubs.map((c) => esc(L.club(c).name)).join(", ") || "нет"]]));
+  // Флаги (2026-12-10): сезоны, где игрок закончил первым в таблице зала.
+  h += blk("Чемпион зала", kv([["Сколько раз", s.champ.n]]) +
+    s.champ.list.map((x) => `<div class="kv"><span>${icon("flag", 18)} ${esc((L.club(x.club) || { name: "" }).name)}</span><b>${esc(x.name)}</b></div>`).join(""));
   h += blk("Битва чемпионов", kv([["Сыграно серий", s.battle.p], ["Выиграно", s.battle.w]]) +
-    s.battle.trophies.map((tr) => `<div class="kv"><span>${icon("castle", 18)} Покорил зал ${esc(L.club(tr.club).name)}</span><b>${dateLong(tr.date)}</b></div>`).join(""));
+    s.battle.trophies.map((tr) => `<div class="kv"><span>${icon("castle", 18)} Победа в зале ${esc(L.club(tr.club).name)}</span><b>${dateLong(tr.date)}</b></div>`).join(""));
   h += blk("Лига чемпионов", kv([["Участий", s.cl.n], ["Лучший этап", s.cl.best ? STAGE_NAMES[s.cl.best] : "нет"], ["Победы", s.cl.wins]]));
   h += blk("География", kv([["Залов, где играл", s.geo.clubs], ["Лучший зал", s.geo.best ? esc(L.club(s.geo.best).name) : "нет"]]));
   if (isMe) {

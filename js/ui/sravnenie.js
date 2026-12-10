@@ -1,9 +1,9 @@
 // Сравнение двух игроков: личные встречи, блоки карточки рядом, паутинки друг на друге.
 
-import { bar, esc, icon, title } from "./vid.js?v=425c6f16";
-import { radar } from "./karta.js?v=425c6f16";
-import { headToHead } from "../calc/igrok.js?v=425c6f16";
-import { earned } from "../calc/achivki.js?v=425c6f16";
+import { bar, esc, icon, title } from "./vid.js?v=76d003c6";
+import { radar } from "./karta.js?v=76d003c6";
+import { headToHead } from "../calc/igrok.js?v=76d003c6";
+import { earned } from "../calc/achivki.js?v=76d003c6";
 
 export function sravnit(L, a, b) {
   if (!L.player(a)) return bar() + '<div class="empty">Игрок не найден</div>';
@@ -24,7 +24,7 @@ export function sravnit(L, a, b) {
     ["Забито за матч", A.goals.avg, B.goals.avg], ["Сухие матчи", A.goals.clean, B.goals.clean],
     ["Лучшая серия", A.series.bestWin, B.series.bestWin], ["Турниры", A.tours.played, B.tours.played],
     ["Титулы", A.tours.p1, B.tours.p1], ["Финалы", A.tours.finals, B.tours.finals],
-    ["Чемпион зала", A.champ.n, B.champ.n], ["Покорённые залы", A.battle.w, B.battle.w],
+    ["Чемпион зала", A.champ.n, B.champ.n], ["Победы в Битвах", A.battle.w, B.battle.w],
     ["Залов, где играл", A.geo.clubs, B.geo.clubs], ["Ачивки", earned(L.ach(a)).length, earned(L.ach(b)).length],
   ];
   h += `<div class="pan">${rows.map(([n, x, y, less]) => line(x, n, y, false, less)).join("")}</div>`;

@@ -1,8 +1,8 @@
 // Сезон в пульте организатора и предупреждение о залах без чемпиона.
 // Сезоны по календарю (0.4.5): js/calc/sezony.js.
 
-import { dateLong, esc, icon } from "./vid.js?v=425c6f16";
-import { sleduyushiy } from "../calc/sezony.js?v=425c6f16";
+import { dateLong, esc, icon } from "./vid.js?v=76d003c6";
+import { sleduyushiy } from "../calc/sezony.js?v=76d003c6";
 
 // Чемпионы залов: [{ club, id }] и залы без чемпиона.
 export function chempionyZalov(L) {
@@ -15,12 +15,12 @@ export function chempionyZalov(L) {
   return { est, net };
 }
 
-// Предупреждение: у этих залов нет чемпиона, в Лиге чемпионов их не будет.
+// Предупреждение: у этих залов нет таблицы, в Лиге чемпионов их не будет.
 export function bezChempiona(L) {
   const { net } = chempionyZalov(L);
   if (!net.length) return "";
   return `<div class="pan" style="display:block"><div class="lbl">Нет чемпиона: ${net.map((c) => esc(c.name)).join(", ")}</div>
-    <p class="sub" style="margin:var(--s2) 0 0">Чемпион зала появляется после законченного турнира клуба. Пока его нет, этот зал в Лиге чемпионов не участвует.</p></div>`;
+    <p class="sub" style="margin:var(--s2) 0 0">Чемпион зала: первый в таблице клуба за сезон. Таблица появляется после законченного турнира клуба. Пока её нет, этот зал в Лиге чемпионов не участвует.</p></div>`;
 }
 
 // Сезон в пульте организатора (0.4.5): только что идёт и когда следующий. Сезоны меняются сами по календарю.

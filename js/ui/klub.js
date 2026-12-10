@@ -1,8 +1,9 @@
-// Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
+// Экран «Клуб»: чемпион зала (первый в таблице сезона), топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=425c6f16";
-import { SOST } from "../sostoyanie.js?v=425c6f16";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=76d003c6";
+import { SOST } from "../sostoyanie.js?v=76d003c6";
 
+const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 
 export function kluby(L) {
@@ -17,7 +18,6 @@ export function klub(L, id) {
   const c = L.club(id);
   if (!c) return kluby(L);
   const ch = L.champion(id);
-  const fl = L.conquest.get(id);
   const nt = L.nextTour(id);
   const season = L.seasonsOf(id)[0];
   const tbl = season ? L.clubTable(id, season.id).slice(0, 10) : [];
@@ -27,11 +27,7 @@ export function klub(L, id) {
 
   if (ch) {
     h += `<a class="pan goldp" href="#/igrok/${ch.id}">${icon("cup", 44)}<div><div class="lbl">Чемпион зала</div><b>${esc(L.player(ch.id).name)}</b>
-      <div style="font-size:13px">${esc(ch.tour.name)}, ${dateLong(ch.tour.date)}</div></div></a>`;
-  }
-  if (fl) {
-    h += `<a class="pan flag" href="#/turnir/${fl.tour}">${icon("flag", 32)}<div><div class="lbl" style="margin:0">Зал покорён</div>
-      <div>${esc(L.player(fl.by).name)} из клуба ${esc(L.club(fl.byClub).name)}, ${dateLong(fl.date)}. Флаг стоит до следующей Битвы в этом зале.</div></div></a>`;
+      <div style="font-size:13px">1-е место в таблице, ${esc(sezonImya(L, ch.season))}, ${ch.pts} очков</div></div></a>`;
   }
   if (nt) {
     h += `<div class="pan"><div class="tour"><div><div class="lbl">Ближайший турнир</div><b>${esc(nt.name)}</b></div>
@@ -43,7 +39,7 @@ export function klub(L, id) {
       HEAD + tbl.map((r) => row(L, { ...r, club: id })).join("") +
       `</div><a class="btn b3" href="#/tablicy/klub/${id}/${season.id}">Вся таблица</a></div>`;
   }
-  if (!ch && !fl && !nt && !tbl.length) h += '<div class="empty">В клубе ещё не было турниров. Первый турнир появится здесь.</div>';
+  if (!ch && !nt && !tbl.length) h += '<div class="empty">В клубе ещё не было турниров. Первый турнир появится здесь.</div>';
   return h + igrokiKluba(L, id);
 }
 

@@ -1,11 +1,11 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=425c6f16";
-import { playerStats } from "./igrok.js?v=425c6f16";
-import { achievements } from "./achivki.js?v=425c6f16";
-import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=425c6f16";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=425c6f16";
+import { computeElo } from "./elo.js?v=76d003c6";
+import { playerStats } from "./igrok.js?v=76d003c6";
+import { achievements } from "./achivki.js?v=76d003c6";
+import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=76d003c6";
+import { clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=76d003c6";
 
 export function buildLiga(db, segodnya = segodnyaMestnoe()) {
   // Сезоны по календарю (0.4.5): сезон турнира по его дате, записанные в базе сезоны не нужны.
@@ -23,29 +23,34 @@ export function buildLiga(db, segodnya = segodnyaMestnoe()) {
   eloTable.forEach((r, i) => { r.place = i && r.elo === eloTable[i - 1].elo ? eloTable[i - 1].place : i + 1; });
   const eloRank = new Map(eloTable.map((r) => [r.id, r.place]));
 
-  const ctx = { tours: db.tours, matches: db.matches, clubs: db.clubs, elo, eloRank, playersById };
+  // Флаги в профиле (решение автора 2026-12-10): кто закончил сезон первым в таблице зала.
+  // Только законченные сезоны. Над залом флагов нет, Битва даёт только ачивку.
+  const tituly = new Map();
+  for (const s of db.seasons) {
+    if (s.to >= segodnya) continue;
+    for (const c of db.clubs) {
+      const tb = clubSeasonTable(c.id, s.id, db.tours, db.matches);
+      if (!tb.length) continue;
+      if (!tituly.has(tb[0].id)) tituly.set(tb[0].id, []);
+      tituly.get(tb[0].id).push({ club: c.id, season: s.id, name: s.name, date: s.to });
+    }
+  }
+
+  const ctx = { tours: db.tours, matches: db.matches, clubs: db.clubs, elo, eloRank, playersById, tituly };
   const statsCache = new Map();
   const achCache = new Map();
-
-  // Флаг над залом: последняя Битва чемпионов в этом зале, которую выиграл гость.
-  const conquest = new Map();
-  for (const t of [...db.tours].filter((x) => x.kind === "battle").sort((a, b) => (a.date < b.date ? -1 : 1))) {
-    const res = battleResult(tourMatches(t.id, db.matches));
-    if (!res.winner) continue;
-    const byClub = t.guestClub || playersById.get(t.guest).club;
-    if (res.winner === t.guest && byClub !== t.club) conquest.set(t.club, { by: t.guest, byClub, date: t.date, tour: t.id });
-    else conquest.delete(t.club);
-  }
 
   // Текущий сезон: по сегодняшней дате.
   const sezon = sezonPoDate(segodnya);
   const currentSeason = sezon.id;
+  // Сезоны от данного к старым (для чемпиона и тройки).
+  const sezonyNazad = (from) => db.seasons.filter((s) => s.from <= from).map((s) => s.id).reverse();
   const mePlayer = db.me ? playersById.get(db.me) : null;
   // Клуб «по умолчанию» для экранов: домашний клуб игрока, иначе первый клуб лиги.
   const myClub = mePlayer ? mePlayer.club : db.clubs.length ? db.clubs[0].id : null;
 
   return {
-    db, playersById, clubsById, toursById, elo, eloTable, eloRank, conquest, currentSeason, sezon,
+    db, playersById, clubsById, toursById, elo, eloTable, eloRank, tituly, currentSeason, sezon,
     me: db.me, myClub,
     player: (id) => playersById.get(id),
     club: (id) => clubsById.get(id),
@@ -57,11 +62,21 @@ export function buildLiga(db, segodnya = segodnyaMestnoe()) {
       return statsCache.get(id);
     },
     ach(id) {
-      if (!achCache.has(id)) achCache.set(id, achievements(id, db.tours, db.matches));
+      if (!achCache.has(id)) achCache.set(id, achievements(id, db.tours, db.matches, tituly.get(id) || []));
       return achCache.get(id);
     },
     clubTable: (clubId, season) => clubSeasonTable(clubId, season, db.tours, db.matches),
-    champion: (clubId) => clubChampion(clubId, db.tours, db.matches),
+    // Чемпион зала: первый в таблице текущего сезона, в начале сезона: прошлого.
+    champion: (clubId) => clubChampion(clubId, sezonyNazad(sezon.from), db.tours, db.matches),
+    // Лига чемпионов (решение автора 2026-12-10): 1-3 места таблицы каждого клуба.
+    // Сезон: сезон даты турнира; там ещё нет таблиц: прошлый сезон.
+    troyki(date) {
+      const sd = sezonPoDate(date);
+      const est = (s) => db.clubs.some((c) => clubSeasonTable(c.id, s, db.tours, db.matches).length);
+      const s = sezonyNazad(sd.from).find(est) || sd.id;
+      return { season: db.seasons.find((x) => x.id === s) || sezonPoDate(date),
+        kluby: db.clubs.map((c) => ({ club: c, ids: clubSeasonTable(c.id, s, db.tours, db.matches).slice(0, 3).map((r) => r.id) })) };
+    },
     // Все игроки клуба, и без матчей тоже (только что добавленные): по имени, Эло у тех, кто играл.
     clubPlayers: (clubId) => db.players.filter((p) => p.club === clubId)
       .map((p) => ({ id: p.id, name: p.name, elo: elo.has(p.id) ? elo.get(p.id).elo : null }))

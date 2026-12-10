@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=425c6f16";
+import { byTime, goals, loser, result, winner } from "./match.js?v=76d003c6";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -144,15 +144,14 @@ export function clubSeasonTable(clubId, season, tours, matches) {
   return list;
 }
 
-// Чемпион зала: победитель последнего законченного турнира клуба.
-export function clubChampion(clubId, tours, matches) {
-  const done = tours
-    .filter((t) => t.kind === "club" && t.club === clubId)
-    .map((t) => ({ t, ms: tourMatches(t.id, matches) }))
-    .filter((x) => isFinished(x.ms, x.t))
-    .sort((x, y) => (x.t.date < y.t.date ? 1 : -1));
-  if (!done.length) return null;
-  return { id: podium(done[0].ms, done[0].t)[1], tour: done[0].t };
+// Чемпион зала (решение автора 2026-12-10): первый в таблице клуба за сезон.
+// Победитель одного турнира: чемпион турнира. seasons: сезоны от новых к старым; первый сезон с таблицей.
+export function clubChampion(clubId, seasons, tours, matches) {
+  for (const s of seasons) {
+    const tb = clubSeasonTable(clubId, s, tours, matches);
+    if (tb.length) return { id: tb[0].id, pts: tb[0].pts, season: s };
+  }
+  return null;
 }
 
 // Итог серии Битвы чемпионов: до 3 побед. Ничьих нет: победа по счёту или по пенальти.
