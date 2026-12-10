@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=a1f5aaa8";
+import { FIREBASE } from "./firebase-config.js?v=5a15a310";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;

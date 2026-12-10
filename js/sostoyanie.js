@@ -10,4 +10,5 @@ export const SOST = {
   rol: "gost",        // org, admin, sudya, igrok, gost
   priglashenie: null, // "ok" или текст ошибки, если открыли по ссылке-приглашению
   oshibka: null,      // почему вход или база недоступны
+  kak: null,          // «Смотреть как» (js/kak.js): { byl: {rol, klub, igrok}, rol }, только у организатора
 };

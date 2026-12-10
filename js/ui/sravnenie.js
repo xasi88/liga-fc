@@ -1,9 +1,9 @@
 // Сравнение двух игроков: личные встречи, блоки карточки рядом, паутинки друг на друге.
 
-import { bar, esc, icon, title } from "./vid.js?v=a1f5aaa8";
-import { radar } from "./karta.js?v=a1f5aaa8";
-import { headToHead } from "../calc/igrok.js?v=a1f5aaa8";
-import { earned } from "../calc/achivki.js?v=a1f5aaa8";
+import { bar, esc, icon, title } from "./vid.js?v=5a15a310";
+import { radar } from "./karta.js?v=5a15a310";
+import { headToHead } from "../calc/igrok.js?v=5a15a310";
+import { earned } from "../calc/achivki.js?v=5a15a310";
 
 export function sravnit(L, a, b) {
   if (!L.player(a)) return bar() + '<div class="empty">Игрок не найден</div>';
@@ -28,7 +28,9 @@ export function sravnit(L, a, b) {
     ["Залов, где играл", A.geo.clubs, B.geo.clubs], ["Ачивки", earned(L.ach(a)).length, earned(L.ach(b)).length],
   ];
   h += `<div class="pan">${rows.map(([n, x, y, less]) => line(x, n, y, false, less)).join("")}</div>`;
-  h += `<div class="btns"><a class="btn b2" href="#/sravnit/${a}">${icon("vs", 20)}Выбрать другого</a></div>`;
+  // Картинка сравнения (0.5.4): экран #/storis/a/b, там «Поделиться».
+  h += `<div class="btns"><a class="btn b1" href="#/storis/${a}/${b}">${icon("share", 20)}Поделиться сравнением</a>
+    <a class="btn b2" href="#/sravnit/${a}">${icon("vs", 20)}Выбрать другого</a></div>`;
   return h;
 }
 

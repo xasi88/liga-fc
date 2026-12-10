@@ -1,24 +1,26 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=a1f5aaa8";
-import { buildLiga } from "../calc/liga.js?v=a1f5aaa8";
-import { bar, nav, title } from "./vid.js?v=a1f5aaa8";
-import { bindKlub, klub, kluby } from "./klub.js?v=a1f5aaa8";
-import { tablicy } from "./tablicy.js?v=a1f5aaa8";
-import { lch, turnir, turniry } from "./turniry.js?v=a1f5aaa8";
-import { achivki, igrok } from "./profil.js?v=a1f5aaa8";
-import { sravnit } from "./sravnenie.js?v=a1f5aaa8";
-import { bindStoris, storis } from "./storis.js?v=a1f5aaa8";
-import { proverkaAchivok } from "./proverka.js?v=a1f5aaa8";
-import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
-import { ktoVoshel } from "../vhod.js?v=a1f5aaa8";
-import { obnovit, vDb, zapas } from "../baza.js?v=a1f5aaa8";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=a1f5aaa8";
-import { bindPult, pult } from "./pult.js?v=a1f5aaa8";
-import { bindSchet, schet } from "./schet.js?v=a1f5aaa8";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=a1f5aaa8";
-import { bindZapis } from "./zapis.js?v=a1f5aaa8";
+import { makeProba } from "../proba.js?v=5a15a310";
+import { buildLiga } from "../calc/liga.js?v=5a15a310";
+import { bar, nav, title } from "./vid.js?v=5a15a310";
+import { bindKlub, klub, kluby } from "./klub.js?v=5a15a310";
+import { tablicy } from "./tablicy.js?v=5a15a310";
+import { lch, turnir, turniry } from "./turniry.js?v=5a15a310";
+import { achivki, igrok } from "./profil.js?v=5a15a310";
+import { sravnit } from "./sravnenie.js?v=5a15a310";
+import { bindStoris, storis } from "./storis.js?v=5a15a310";
+import { proverkaAchivok } from "./proverka.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { ktoVoshel } from "../vhod.js?v=5a15a310";
+import { obnovit, vDb, zapas } from "../baza.js?v=5a15a310";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=5a15a310";
+import { bindPult, pult } from "./pult.js?v=5a15a310";
+import { bindSchet, schet } from "./schet.js?v=5a15a310";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=5a15a310";
+import { bindZapis } from "./zapis.js?v=5a15a310";
+import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=5a15a310";
+import { vklyuchit, vosstanovit } from "../kak.js?v=5a15a310";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -31,11 +33,26 @@ if (PROBA) {
   const r = new URLSearchParams(location.search).get("rol");
   if (["org", "admin", "sudya"].includes(r)) { SOST.rol = r; SOST.klub = r === "org" ? null : "jumma"; }
   if (r === "igrok") SOST.rol = "igrok";
+  const den = new URLSearchParams(location.search).get("den");
+  if (/^\d{4}-\d\d-\d\d$/.test(den || "")) globalThis.LIGA_DEN = den;
 }
 let Z = PROBA ? null : zapas();
 let gotovo = PROBA || Object.keys(Z.clubs).length > 0;
-let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
+// Модель лиги. В пробном режиме «Смотреть как игрок» подменяет «меня» выбранным игроком.
+const sobrat = () => {
+  const d = PROBA ? makeProba() : vDb(Z, SOST.igrok);
+  if (PROBA && SOST.kak) d.me = SOST.igrok;
+  return buildLiga(d);
+};
+let L = sobrat();
 if (PROBA && SOST.rol === "igrok") SOST.igrok = L.me;
+// Пробный режим для снимков «Смотреть как»: ?proba&rol=org&kak=sudya:jumma или kak=igrok:p06.
+if (PROBA && SOST.rol === "org" && new URLSearchParams(location.search).get("kak")) {
+  const [kr, kx] = new URLSearchParams(location.search).get("kak").split(":");
+  const p = L.player(kx);
+  vklyuchit(kr, kx, kx, p ? p.club : null);
+  L = sobrat();
+}
 
 // Внутри Telegram: развернуть на весь экран. Вне Telegram ничего не делает.
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -62,7 +79,7 @@ function route(ev, sam = false) {
     return;
   }
   switch (r) {
-    case "klub": html = klub(L, a || myClub); break;
+    case "klub": html = klub(L, a || SOST.klub || myClub); break;
     case "kluby": html = kluby(L); break;
     case "tablicy": tab = "tablicy"; html = tablicy(L, a || "liga", b, c); break;
     case "turniry": tab = "turniry"; html = turniry(L); break;
@@ -72,9 +89,9 @@ function route(ev, sam = false) {
     case "igrok": tab = a === L.me ? "profil" : "tablicy"; html = igrok(L, a, a === L.me ? null : "javascript:history.back()"); break;
     case "achivki": tab = "profil"; html = achivki(L, a); break;
     case "sravnit": tab = "profil"; html = sravnit(L, a, b); break;
-    case "storis": tab = "profil"; html = storis(L, a); break;
+    case "storis": tab = "profil"; html = storis(L, a, b); break;
     case "proverka": tab = "profil"; html = proverkaAchivok(L, +a || 0); break;
-    case "pult": tab = "profil"; html = pult(L); break;
+    case "pult": tab = "profil"; html = pult(L, kakPulta(L)); break;
     case "schet": tab = "profil"; html = schet(L, a); break;
     case "novyi":
       if (a === "new" || a === "cl" || a === "battle") { sbrosNovyi(a === "new" ? null : a); history.replaceState(null, "", "#/novyi"); }
@@ -84,17 +101,18 @@ function route(ev, sam = false) {
       tab = "profil"; html = novyi(L); break;
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';
   }
-  app.innerHTML = html;
+  kakImyaPosle(L);
+  app.innerHTML = polosaKak() + html;
   menu.innerHTML = nav(tab);
   if (!sam) window.scrollTo(0, 0);
   app.onclick = null;
   bindKlub(app);
   bindZapis(app, CTX);
-  if (r === "pult") bindPult(app, CTX);
+  if (r === "pult") { bindPult(app, CTX); bindKak(app, CTX); }
   if (r === "schet") bindSchet(app, CTX, a);
   if (r === "novyi") bindNovyi(app, CTX);
   if (tgNazad) { if (app.querySelector(".bar .back")) tgNazad.show(); else tgNazad.hide(); }
-  if (r === "storis") bindStoris(app, L, a);
+  if (r === "storis") bindStoris(app, L, a, b);
 }
 
 // Для экранов с записью (пульт, счёт): свежая модель, запас базы, догрузка после записи.
@@ -102,11 +120,16 @@ const CTX = {
   get L() { return L; },
   get Z() { return Z; },
   pokazat: () => route(null, true),
+  // «Смотреть как» (0.5.4): роль сменилась, модель собрать заново и открыть экран.
+  perestroit(kuda) {
+    L = sobrat();
+    if (location.hash === kuda) route(); else location.hash = kuda;
+  },
   async obnovit() {
     try {
       const { z } = await obnovit(Z);
       Z = z;
-      L = buildLiga(vDb(Z, SOST.igrok));
+      L = sobrat();
     } catch (e) {
       SOST.oshibka = "база недоступна (" + e.message + ")";
     }
@@ -115,14 +138,16 @@ const CTX = {
 };
 
 window.addEventListener("hashchange", route);
+bindVyiti(CTX);
 route();
 
 // Кто вошёл (роль по приглашению) и свежая база. Пока идёт сеть, человек видит запас.
 async function zapusk() {
   if (PROBA) return;
   await ktoVoshel();
+  vosstanovit();
   if (SOST.priglashenie || SOST.igrok || SOST.rol !== "gost") {
-    L = buildLiga(vDb(Z, SOST.igrok));
+    L = sobrat();
     route();
   }
   try {
@@ -130,7 +155,7 @@ async function zapusk() {
     Z = z;
     if (n || !gotovo) {
       gotovo = true;
-      L = buildLiga(vDb(Z, SOST.igrok));
+      L = sobrat();
       route();
     }
   } catch (e) {

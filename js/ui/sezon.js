@@ -1,8 +1,16 @@
+// Окно Лиги чемпионов (0.5.4): последние 10 дней сезона. Кнопка «Провести» работает только в окне.
+export function oknoPanel(L, segodnya, knopka) {
+  const o = oknoLCh(L.sezon), da = vOkneLCh(segodnya);
+  const tekst = da ? `Идёт окно Лиги чемпионов: до ${dateLong(o.to)} включительно.` : `Лига чемпионов проводится в последние ${10} дней сезона: с ${dateLong(o.from)} по ${dateLong(o.to)}.`;
+  return `<div class="pan" style="display:block"><div class="lbl">Лига чемпионов</div><b>${da ? "Можно проводить" : "С " + dateLong(o.from)}</b>
+    <p class="sub" style="margin:var(--s2) 0">${tekst} Играют 1-е, 2-е и 3-е места таблицы каждого клуба за этот сезон.</p>${da && knopka ? knopka : ""}</div>`;
+}
+
 // Сезон в пульте организатора и предупреждение о залах без чемпиона.
 // Сезоны по календарю (0.4.5): js/calc/sezony.js.
 
-import { dateLong, esc, icon } from "./vid.js?v=a1f5aaa8";
-import { sleduyushiy } from "../calc/sezony.js?v=a1f5aaa8";
+import { dateLong, esc, icon } from "./vid.js?v=5a15a310";
+import { oknoLCh, sleduyushiy, vOkneLCh } from "../calc/sezony.js?v=5a15a310";
 
 // Чемпионы залов: [{ club, id }] и залы без чемпиона.
 export function chempionyZalov(L) {
@@ -24,10 +32,10 @@ export function bezChempiona(L) {
 }
 
 // Сезон в пульте организатора (0.4.5): только что идёт и когда следующий. Сезоны меняются сами по календарю.
-export function sezonPulta(L) {
+export function sezonPulta(L, segodnya) {
   const s = L.sezon, dalee = sleduyushiy(s);
   const { est } = chempionyZalov(L);
   return `<div class="stage">Сезон</div><div class="pan" style="display:block"><div class="lbl">Идёт сезон</div><b>${esc(s.name)}</b>
     <p class="sub" style="margin:var(--s2) 0">До ${dateLong(s.to)}. С ${dateLong(dalee.from)} начнётся ${esc(dalee.name.toLowerCase())}. Сезоны меняются сами, каждый турнир попадает в сезон по своей дате.</p>
-    ${new Set(est.map((x) => x.id)).size > 1 ? `<a class="btn b2" href="#/novyi/cl">${icon("ring")}Провести Лигу чемпионов</a>` : ""}</div>` + bezChempiona(L);
+    </div>` + oknoPanel(L, segodnya, new Set(est.map((x) => x.id)).size > 1 ? `<a class="btn b1" href="#/novyi/cl">${icon("ring")}Провести Лигу чемпионов</a>` : "") + bezChempiona(L);
 }

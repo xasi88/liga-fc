@@ -38,4 +38,18 @@ export function vseSezony(dates, segodnya) {
   return [...m.values()].sort((a, b) => (a.from < b.from ? -1 : 1));
 }
 
-export const segodnyaMestnoe = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+// Пробный режим (?proba&den=ГГГГ-ММ-ДД): своя дата «сегодня» для снимков окна Лиги чемпионов.
+export const segodnyaMestnoe = () => globalThis.LIGA_DEN || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+// Лига чемпионов (0.5.4, решение автора 2026-12-10): последние 10 дней сезона, до начала следующего.
+export const DNEY_LCH = 10;
+const sdvig = (date, n) => { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+// Окно Лиги чемпионов в сезоне s: { from, to } включительно.
+export const oknoLCh = (s) => ({ from: sdvig(s.to, 1 - DNEY_LCH), to: s.to });
+
+// Можно ли провести Лигу чемпионов в эту дату.
+export function vOkneLCh(date) {
+  const o = oknoLCh(sezonPoDate(date));
+  return date >= o.from && date <= o.to;
+}

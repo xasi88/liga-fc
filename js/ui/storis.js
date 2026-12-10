@@ -1,12 +1,16 @@
 // Картинка для сторис 9:16 (брендбук, раздел 9; спецификация, «Кнопка Поделиться карточкой»).
-// После свежей победы: заголовок победы и цифры этого турнира. Без победы: «Игрок Лиги FC» и цифры сезона.
-// Ачивок на картинке нет: её размер всегда один.
+// 0.5.4 (решение автора 2026-12-10): на карточке все главные цифры игрока. Эло и место в лиге,
+// матчи и процент побед, забито и пропущено, титулы, чемпион зала и флаги залов.
+// После свежей победы: заголовок победы и счёт финала. Без победы: «Игрок Лиги FC» и сезон.
+// Сравнение двух игроков картинкой: js/ui/sravnenie-k.js. Общее для картинок: js/ui/kartinka.js.
 
-import { bar, dateLong, icon, title, toast } from "./vid.js?v=a1f5aaa8";
-import { battleResult, placements } from "../calc/turnir.js?v=a1f5aaa8";
-import { goals, plays, result, winner } from "../calc/match.js?v=a1f5aaa8";
+import { bar, dateLong, icon, title } from "./vid.js?v=5a15a310";
+import { W, flag, holst, plitka, podval, pokazatKartinku, tok } from "./kartinka.js?v=5a15a310";
+import { drawSravnenie } from "./sravnenie-k.js?v=5a15a310";
+import { battleResult, placements } from "../calc/turnir.js?v=5a15a310";
+import { goals, plays, result, winner } from "../calc/match.js?v=5a15a310";
 
-const W = 1080, H = 1920, FRESH_DAYS = 7;
+const FRESH_DAYS = 7;
 
 // Что празднуем: последняя победа за 7 дней или сезон.
 export function storyData(L, id, today = new Date().toISOString().slice(0, 10)) {
@@ -40,7 +44,7 @@ export function storyData(L, id, today = new Date().toISOString().slice(0, 10)) 
     const last = x.ms.filter((m) => plays(m, id)).pop();
     const [f, a] = goals(last, id);
     const fin = x.t.kind === "battle" ? `Серия ${count(x.ms).w}:${x.ms.length - count(x.ms).w}` : `Финал ${f}:${a}`;
-    return { head: x.head, sub: `${x.t.name}, ${dateLong(x.t.date)}`, line: fin, nums: count(x.ms) };
+    return { win: true, head: x.head, sub: `${x.t.name}, ${dateLong(x.t.date)}`, line: fin, nums: count(x.ms) };
   }
   // Сезон идёт или последний закрытый. Сезона нет: все матчи. У нового сезона нет даты конца.
   const season = L.sezon;
@@ -48,113 +52,91 @@ export function storyData(L, id, today = new Date().toISOString().slice(0, 10)) 
   return { head: "Игрок Лиги FC", sub: season ? `Сезон ${season.name.toLowerCase()}` : "Все матчи", line: `Эло ${L.stats(id).main.elo}`, nums: count(ms) };
 }
 
-function tok(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// Цифры карточки: за всё время. Строка «Эло и место».
+export function cifry(L, id) {
+  const s = L.stats(id);
+  return {
+    elo: `ЭЛО ${s.main.elo}  ·  ${s.main.rank ? s.main.rank + "-Е МЕСТО В ЛИГЕ" : "БЕЗ МЕСТА"}`,
+    plitki: [[s.matches.p, "Матчи"], [s.matches.pct + "%", "Побед"], [s.tours.p1, "Титулы"],
+      [s.goals.gf, "Забито"], [s.goals.ga, "Пропущено"], [s.champ.n, "Чемпион зала"]],
+    // Флаги: каждый титул чемпиона зала, свежие сверху.
+    flagi: [...s.champ.list].reverse().map((x) => `${(L.club(x.club) || { name: "" }).name}, ${String(x.name).toLowerCase()}`),
+  };
 }
 
-function cut(ctx, x, y, w, h, c) {
-  ctx.beginPath();
-  ctx.moveTo(x + c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + c);
-  ctx.closePath();
-}
-
-function loadImg(src) {
-  return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+// Слова по строкам, не шире w.
+function stroki(c, t, w) {
+  const out = [];
+  for (const x of t.split(" ")) {
+    const t2 = out.length ? out[out.length - 1] + " " + x : x;
+    if (out.length && c.measureText(t2).width < w) out[out.length - 1] = t2; else out.push(x);
+  }
+  return out;
 }
 
 export async function drawStory(L, id) {
-  const head = tok("--font-head"), body = tok("--font-body");
-  await Promise.all([document.fonts.load(`italic 800 40px ${head}`), document.fonts.load(`600 40px ${body}`)]).catch(() => {});
-  const d = storyData(L, id);
+  const k = await holst();
+  const { c, head, body } = k;
+  const d = storyData(L, id), n = cifry(L, id);
   const s = L.stats(id), p = L.player(id);
-  const cv = document.createElement("canvas");
-  cv.width = W; cv.height = H;
-  const c = cv.getContext("2d");
-  let g = c.createLinearGradient(0, 0, W * 0.3, H);
-  g.addColorStop(0, tok("--bg-2")); g.addColorStop(0.6, tok("--bg"));
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  g = c.createRadialGradient(W / 2, -200, 50, W / 2, -200, 1200);
-  g.addColorStop(0, "rgba(198,244,50,.16)"); g.addColorStop(1, "rgba(198,244,50,0)");
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.save(); c.rotate(-0.44); c.fillStyle = "rgba(255,255,255,.018)";
-  for (let x = -2000; x < 3000; x += 276) c.fillRect(x, -1000, 138, 4000);
-  c.restore();
 
-  const logo = await loadImg("brand/znak.svg").catch(() => null);
-  c.textAlign = "center"; c.fillStyle = tok("--text");
-  c.font = `800 54px ${head}`;
-  if (logo) c.drawImage(logo, W / 2 - 190, 110, 96, 96);
-  c.fillText("ЛИГА FC", W / 2 + 50, 178);
-
-  c.fillStyle = tok("--act");
-  c.font = `italic 800 124px ${head}`;
-  const words = d.head.toUpperCase().split(" ");
-  const lines = [];
-  for (const w of words) {
-    const tryLine = lines.length ? lines[lines.length - 1] + " " + w : w;
-    if (lines.length && c.measureText(tryLine).width < W - 140) lines[lines.length - 1] = tryLine; else lines.push(w);
-  }
-  lines.slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 380 + i * 118));
-  let y = 380 + Math.min(lines.length, 3) * 118 - 40;
-  c.fillStyle = tok("--text-2"); c.font = `500 44px ${body}`;
-  c.fillText(d.sub, W / 2, y + 20);
+  c.textAlign = "center"; c.fillStyle = tok("--act"); c.font = `italic 800 104px ${head}`;
+  const lines = stroki(c, d.head.toUpperCase(), W - 140).slice(0, 2);
+  lines.forEach((l, i) => c.fillText(l, W / 2, 320 + i * 104));
+  let y = 320 + (lines.length - 1) * 104 + 66;
+  c.fillStyle = tok("--text-2"); c.font = `500 40px ${body}`;
+  c.fillText(d.sub, W / 2, y, W - 140);
+  if (d.win) { y += 54; c.fillStyle = tok("--text"); c.font = `800 46px ${head}`; c.fillText(d.line.toUpperCase(), W / 2, y); }
 
   // Золотая карточка, снизу сходится углом.
-  const cx = 150, cw = W - 300, cy = y + 90, ch = 560;
-  g = c.createLinearGradient(cx, cy, cx + cw, cy + ch);
+  const cx = 100, cw = W - 200, cy = y + 44, ch = 450;
+  let g = c.createLinearGradient(cx, cy, cx + cw, cy + ch);
   g.addColorStop(0, tok("--gold-light")); g.addColorStop(0.4, tok("--gold")); g.addColorStop(1, tok("--gold-dark"));
   c.fillStyle = g;
   c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + cw, cy); c.lineTo(cx + cw, cy + ch * 0.86); c.lineTo(cx + cw / 2, cy + ch); c.lineTo(cx, cy + ch * 0.86); c.closePath(); c.fill();
   c.fillStyle = tok("--on-gold"); c.textAlign = "left";
-  c.font = `italic 800 210px ${head}`;
-  c.fillText(String(s.rating), cx + 60, cy + 220);
+  c.font = `italic 800 190px ${head}`;
+  c.fillText(String(s.rating), cx + 56, cy + 196);
   const rw = c.measureText(String(s.rating)).width;
-  c.font = `800 46px ${head}`;
-  c.fillText("РЕЙТИНГ", cx + 90 + rw, cy + 160);
-  c.fillText(L.club(p.club).name.toUpperCase(), cx + 90 + rw, cy + 212);
-  c.font = `italic 800 96px ${head}`;
-  c.fillText(p.name.toUpperCase(), cx + 60, cy + 340, cw - 120);
-  c.font = `800 56px ${head}`;
-  c.fillText(d.line.toUpperCase(), cx + 60, cy + 420, cw - 120);
+  c.font = `800 44px ${head}`;
+  c.fillText("РЕЙТИНГ", cx + 86 + rw, cy + 132);
+  c.fillText((L.club(p.club) || { name: "" }).name.toUpperCase(), cx + 86 + rw, cy + 184, cw - 140 - rw);
+  c.font = `italic 800 84px ${head}`;
+  c.fillText(p.name.toUpperCase(), cx + 56, cy + 296, cw - 112);
+  c.font = `800 50px ${head}`;
+  c.fillText(n.elo, cx + 56, cy + 368, cw - 112);
 
-  // Три цифры.
-  const ny = cy + ch + 70, nw = (W - 300 - 40) / 3;
-  [[d.nums.w, "Побед"], [d.nums.gf, "Забито"], [d.nums.ga, "Пропущено"]].forEach(([v, n], i) => {
-    const x = 150 + i * (nw + 20);
-    c.fillStyle = "rgba(12,28,40,.85)"; cut(c, x, ny, nw, 230, 24); c.fill();
-    c.textAlign = "center"; c.fillStyle = tok("--text"); c.font = `italic 800 110px ${head}`;
-    c.fillText(String(v), x + nw / 2, ny + 130);
-    c.fillStyle = tok("--text-2"); c.font = `500 40px ${body}`;
-    c.fillText(n, x + nw / 2, ny + 190);
-  });
-  c.textAlign = "center"; c.fillStyle = tok("--text-2"); c.font = `600 42px ${head}`;
-  c.fillText("ТУРНИРЫ И ТАБЛИЦЫ: КАНАЛ ЛИГИ В TELEGRAM", W / 2, H - 120);
-  return cv;
+  // Шесть цифр: две строки по три.
+  const ty = cy + ch + 36, tw = (W - 200 - 40) / 3, th = 196;
+  n.plitki.forEach(([v, t], i) => plitka(k, 100 + (i % 3) * (tw + 20), ty + Math.floor(i / 3) * (th + 20), tw, th, v, t));
+
+  // Флаги чемпиона зала: до трёх строк, остальные числом.
+  let fy = ty + 2 * th + 20 + 76;
+  if (n.flagi.length) {
+    c.textAlign = "left";
+    n.flagi.slice(0, 3).forEach((t) => {
+      flag(c, 130, fy - 40, 48);
+      c.fillStyle = tok("--text"); c.font = `600 42px ${body}`;
+      c.fillText("Чемпион зала " + t, 200, fy, W - 300);
+      fy += 64;
+    });
+    if (n.flagi.length > 3) { c.fillStyle = tok("--text-2"); c.fillText(`и ещё ${n.flagi.length - 3}`, 200, fy, W - 300); }
+  }
+  podval(k);
+  return k.cv;
 }
 
-export function storis(L, id) {
-  if (!L.player(id)) return bar() + '<div class="empty">Игрок не найден</div>';
-  return bar(`#/igrok/${id}`) + title("Карточка для сторис", "Картинка 9:16 для Telegram и Instagram") +
-    `<img class="story-img" id="story" alt="Карточка для сторис">
+// a: игрок. b: второй игрок для картинки сравнения (#/storis/a/b).
+export function storis(L, a, b) {
+  if (!L.player(a) || (b && !L.player(b))) return bar() + '<div class="empty">Игрок не найден</div>';
+  return bar(b ? `#/sravnit/${a}/${b}` : `#/igrok/${a}`) + title(b ? "Сравнение картинкой" : "Карточка для сторис", "Картинка 9:16 для Telegram и Instagram") +
+    `<img class="story-img" id="story" alt="${b ? "Сравнение двух игроков" : "Карточка для сторис"}">
     <div class="btns"><button class="btn b1" data-act="share">${icon("share", 20)}Поделиться</button>
     <a class="btn b2" id="dl" download="liga-fc.png">Сохранить картинку</a></div>`;
 }
 
-export async function bindStoris(root, L, id) {
-  const img = root.querySelector("#story");
-  if (!img) return;
-  const cv = await drawStory(L, id);
-  const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
-  const url = URL.createObjectURL(blob);
-  img.src = url;
-  root.querySelector("#dl").href = url;
-  root.querySelector('[data-act="share"]').addEventListener("click", async () => {
-    const file = new File([blob], "liga-fc.png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Лига FC" }); } catch { /* человек закрыл окно */ }
-    } else {
-      toast("Нажмите «Сохранить картинку» и выложите её в сторис");
-    }
-  });
+export async function bindStoris(root, L, a, b) {
+  if (!root.querySelector("#story")) return;
+  const cv = b ? await drawSravnenie(L, a, b) : await drawStory(L, a);
+  await pokazatKartinku(root, cv, b ? "liga-fc-sravnenie.png" : "liga-fc.png");
 }
-

@@ -1,9 +1,9 @@
 // Экран «Клуб» (главный): чемпион зала (первый в таблице сезона), ближайший турнир, идут сейчас, последние события,
 // топ таблицы, игроки свёрнуто. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=a1f5aaa8";
-import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
-import { battleResult, podium } from "../calc/turnir.js?v=a1f5aaa8";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { battleResult, podium } from "../calc/turnir.js?v=5a15a310";
 
 const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';

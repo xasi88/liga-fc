@@ -3,12 +3,13 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=a1f5aaa8";
-import { ROLI } from "./profil.js?v=a1f5aaa8";
-import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
-import { uid, zapis } from "../fb.js?v=a1f5aaa8";
-import { sezonPulta } from "./sezon.js?v=a1f5aaa8";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=a1f5aaa8";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=5a15a310";
+import { ROLI } from "./profil.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { uid, zapis } from "../fb.js?v=5a15a310";
+import { sezonPulta } from "./sezon.js?v=5a15a310";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=5a15a310";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=5a15a310";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -58,7 +59,7 @@ function igrokiPulta(L, s) {
   return `<details class="blk"><summary>Игроки (${list.length})${icon("down")}</summary>${list.map(ryad).join("")}</details>`;
 }
 
-export function pult(L) {
+export function pult(L, kak = "") {
   const s = { rol: SOST.rol, klub: SOST.klub };
   if (!mozhet(s, "pult")) return bar("#/profil") + title("Пульт") + '<div class="empty">Пульт есть у организатора, админа и судьи клуба.</div>';
   const c = SOST.klub && L.club(SOST.klub);
@@ -94,7 +95,9 @@ export function pult(L) {
       <button class="btn b1" type="submit">Добавить клуб</button></form></details>`;
   }
   // Сезоны (0.4.3): только организатор.
-  if (SOST.rol === "org") h += sezonPulta(L);
+  if (SOST.rol === "org") h += sezonPulta(L, segodnyaMestnoe());
+  // «Смотреть как» (0.5.4): блок из js/ui/kak.js.
+  h += kak;
   // Свёрнутые действия сверху, список турниров ниже: так «Пригласить» не уходит вниз.
   return h + `<div class="stage">${SOST.rol === "sudya" ? "Внести счёт" : "Турниры и счёт"}</div>` + turniryKluba(L);
 }

@@ -1,11 +1,11 @@
 // Экраны без игрока: загрузка базы и профиль человека, у которого ещё нет карточки игрока
 // (организатор, админ, судья, гость).
 
-import { bar, esc, icon, title } from "./vid.js?v=a1f5aaa8";
-import { ROLI } from "./profil.js?v=a1f5aaa8";
-import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
-import { VERSII } from "../version.js?v=a1f5aaa8";
-import { mozhet } from "../deystviya.js?v=a1f5aaa8";
+import { bar, esc, icon, title } from "./vid.js?v=5a15a310";
+import { ROLI } from "./profil.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { VERSII } from "../version.js?v=5a15a310";
+import { mozhet } from "../deystviya.js?v=5a15a310";
 
 const p = (t) => `<p class="sub" style="margin-top:var(--s4)">${t}</p>`;
 

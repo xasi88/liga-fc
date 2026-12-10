@@ -1,13 +1,15 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=a1f5aaa8";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=a1f5aaa8";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=a1f5aaa8";
-import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
-import { mozhet } from "../deystviya.js?v=a1f5aaa8";
-import { pokazTurnira } from "./setka.js?v=a1f5aaa8";
-import { VIDY } from "../calc/setka.js?v=a1f5aaa8";
-import { zapisTurnira } from "./zapis.js?v=a1f5aaa8";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=5a15a310";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=5a15a310";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { mozhet } from "../deystviya.js?v=5a15a310";
+import { pokazTurnira } from "./setka.js?v=5a15a310";
+import { VIDY } from "../calc/setka.js?v=5a15a310";
+import { zapisTurnira } from "./zapis.js?v=5a15a310";
+import { oknoPanel } from "./sezon.js?v=5a15a310";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=5a15a310";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -111,14 +113,15 @@ function bitva(L, t) {
 
 export function lch(L) {
   const cl = L.db.tours.filter((t) => t.kind === "cl").sort((a, b) => (a.date < b.date ? 1 : -1));
-  let h = bar("#/turniry") + title("Лига чемпионов", "В конце каждого сезона: 1-е, 2-е и 3-е места таблицы каждого клуба. Хозяин финала каждый сезон новый.");
+  let h = bar("#/turniry") + title("Лига чемпионов", "В последние 10 дней каждого сезона: 1-е, 2-е и 3-е места таблицы каждого клуба. Хозяин финала каждый сезон новый.");
+  // Окно (0.5.4): кнопка «Провести» только у организатора и только в последние 10 дней сезона.
+  h += oknoPanel(L, segodnyaMestnoe(), SOST.rol === "org" ? `<a class="btn b1" href="#/novyi/cl">${icon("ring")}Провести Лигу чемпионов</a>` : "");
   // Участники (2026-12-10): тройка каждого клуба за сезон.
   const tr = L.troyki(L.sezon.from);
   h += `<div class="pan"><div class="lbl">Тройки клубов, ${esc(tr.season.name.toLowerCase())}</div>` + tr.kluby.map((k) =>
     `<div class="m" style="grid-template-columns:1fr auto"><span>${esc(k.club.name)}</span><span>${k.ids.length ? k.ids.map((id, i) => `${i + 1}. <a class="g" href="#/igrok/${esc(id)}">${esc((L.player(id) || { name: "?" }).name)}</a>`).join("<br>") : "нет таблицы"}</span></div>`).join("") + "</div>";
   // Организатор (0.4.2): провести Лигу чемпионов и назначить Битву чемпионов прямо отсюда.
-  if (SOST.rol === "org") h += `<div class="btns" style="margin-bottom:var(--s4)"><a class="btn b1" href="#/novyi/cl">${icon("ring")}Провести Лигу чемпионов</a>
-    <a class="btn b2" href="#/novyi/battle">${icon("castle")}Назначить Битву чемпионов</a></div>`;
+  if (SOST.rol === "org") h += `<div class="btns" style="margin-bottom:var(--s4)"><a class="btn b2" href="#/novyi/battle">${icon("castle")}Назначить Битву чемпионов</a></div>`;
   for (const t of cl) {
     const ms = L.matchesOf(t.id);
     const pl = placements(ms, t);

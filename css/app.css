@@ -74,3 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes grow{from{transform:scale(0)}}
 @keyframes beat{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* «Смотреть как» (0.5.4): полоса над экраном, пока организатор смотрит глазами другого. */
+.kak{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);padding:var(--s2) var(--s3);background:var(--panel-solid);border:1px solid var(--act);clip-path:var(--clip-sm);font-size:var(--fs-small)}
+.kak span{flex:1}.kak .btn{width:auto;min-height:44px;font-size:15px}
+.fld[hidden]{display:none}
