@@ -1,10 +1,10 @@
 // Экран «Смотреть как» (0.5.4): выбор в пульте организатора и полоса «Вы смотрите как ...» над каждым экраном.
 // Логика: js/kak.js.
 
-import { esc, icon, toast } from "./vid.js?v=135799e1";
-import { ROLI } from "./profil.js?v=135799e1";
-import { SOST } from "../sostoyanie.js?v=135799e1";
-import { nastoyashiyOrg, vklyuchit, vyiti } from "../kak.js?v=135799e1";
+import { esc, icon, toast } from "./vid.js?v=f2d06991";
+import { ROLI } from "./profil.js?v=f2d06991";
+import { SOST } from "../sostoyanie.js?v=f2d06991";
+import { nastoyashiyOrg, vklyuchit, vyiti } from "../kak.js?v=f2d06991";
 
 const opt = (v, t, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`;
 

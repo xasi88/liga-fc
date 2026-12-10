@@ -1,27 +1,30 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=135799e1";
-import { buildLiga } from "../calc/liga.js?v=135799e1";
-import { bar, nav, title } from "./vid.js?v=135799e1";
-import { bindKlub, klub, kluby } from "./klub.js?v=135799e1";
-import { tablicy } from "./tablicy.js?v=135799e1";
-import { lch, turnir, turniry } from "./turniry.js?v=135799e1";
-import { achivki, igrok } from "./profil.js?v=135799e1";
-import { sravnit } from "./sravnenie.js?v=135799e1";
-import { bindStoris, storis } from "./storis.js?v=135799e1";
-import { proverkaAchivok } from "./proverka.js?v=135799e1";
-import { SOST } from "../sostoyanie.js?v=135799e1";
-import { ktoVoshel } from "../vhod.js?v=135799e1";
-import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=135799e1";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=135799e1";
-import { bindPult, pult } from "./pult.js?v=135799e1";
-import { bindSchet, schet } from "./schet.js?v=135799e1";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=135799e1";
-import { bindZapis } from "./zapis.js?v=135799e1";
-import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=135799e1";
-import { vklyuchit, vosstanovit } from "../kak.js?v=135799e1";
-import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=135799e1";
+import { makeProba } from "../proba.js?v=f2d06991";
+import { buildLiga } from "../calc/liga.js?v=f2d06991";
+import { bar, nav, title } from "./vid.js?v=f2d06991";
+import { bindKlub, klub, kluby } from "./klub.js?v=f2d06991";
+import { tablicy } from "./tablicy.js?v=f2d06991";
+import { lch, turnir, turniry } from "./turniry.js?v=f2d06991";
+import { achivki, igrok } from "./profil.js?v=f2d06991";
+import { sravnit } from "./sravnenie.js?v=f2d06991";
+import { bindStoris, storis } from "./storis.js?v=f2d06991";
+import { proverkaAchivok } from "./proverka.js?v=f2d06991";
+import { SOST } from "../sostoyanie.js?v=f2d06991";
+import { ktoVoshel } from "../vhod.js?v=f2d06991";
+import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=f2d06991";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=f2d06991";
+import { bindPult, pult } from "./pult.js?v=f2d06991";
+import { bindSchet, schet } from "./schet.js?v=f2d06991";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=f2d06991";
+import { bindZapis } from "./zapis.js?v=f2d06991";
+import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=f2d06991";
+import { vklyuchit, vosstanovit } from "../kak.js?v=f2d06991";
+import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=f2d06991";
+import { bindUstroystvo, blokUstroystva, ekranPerenosa, itogPerenosa } from "./ustroystvo.js?v=f2d06991";
+import { ozhidanie, zabrat } from "../perenos.js?v=f2d06991";
+import { ustanovka } from "../ustanovka.js?v=f2d06991";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -88,6 +91,13 @@ function risovat(sam) {
   const [r, a, b, c] = parts;
   const myClub = L.myClub;
   let tab = "klub", html;
+  // Вход на устройстве (0.6.0): человек пришёл из приложения по ссылке бота, вопрос «Это вы?».
+  if (SOST.perenos) {
+    app.innerHTML = ekranPerenosa();
+    menu.innerHTML = nav("profil");
+    if (tgNazad) tgNazad.hide();
+    return;
+  }
   if (!myClub) {
     html = ekranVhoda(gotovo);
     app.innerHTML = html;
@@ -101,7 +111,7 @@ function risovat(sam) {
     case "turniry": tab = "turniry"; html = turniry(L); break;
     case "turnir": tab = "turniry"; html = turnir(L, a); break;
     case "lch": tab = "turniry"; html = lch(L); break;
-    case "profil": tab = "profil"; html = L.me ? igrok(L, L.me) : bezIgroka(L); break;
+    case "profil": tab = "profil"; html = (L.me ? igrok(L, L.me) : bezIgroka(L)) + blokUstroystva(); break;
     case "igrok": tab = a === L.me ? "profil" : "tablicy"; html = igrok(L, a, a === L.me ? null : "javascript:history.back()"); break;
     case "achivki": tab = "profil"; html = achivki(L, a); break;
     case "sravnit": tab = "profil"; html = sravnit(L, a, b); break;
@@ -118,7 +128,8 @@ function risovat(sam) {
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';
   }
   kakImyaPosle(L);
-  app.innerHTML = polosaKak() + html;
+  app.innerHTML = polosaKak() + itogPerenosa() + html;
+  SOST.perenosItog = null;
   menu.innerHTML = nav(tab);
   if (!sam) window.scrollTo(0, 0);
   app.onclick = null;
@@ -178,6 +189,20 @@ async function dogruzit(neChashche) {
 document.addEventListener("visibilitychange", () => dogruzit(20000));
 setInterval(() => { if (/^#\/?(turnir|schet)\//.test(location.hash)) dogruzit(90000); }, 30000);
 
+// Отдельное приложение (0.6.0): установка на телефон и вход через Telegram на этом устройстве.
+// Ждём ответа Telegram: человек вернулся в приложение или прошло 4 секунды. Ключ пришёл: открыть заново с ролью.
+ustanovka(() => { if (/^#\/?profil/.test(location.hash) && !SOST.perenos) route(null, true); }, PROBA);
+bindUstroystvo(app, CTX);
+let beru = false;
+async function zhdatVhod() {
+  if (PROBA || beru || document.hidden || !ozhidanie()) return;
+  beru = true;
+  if (await zabrat().catch(() => false)) location.reload();
+  beru = false;
+}
+document.addEventListener("visibilitychange", zhdatVhod);
+setInterval(zhdatVhod, 4000);
+
 window.addEventListener("hashchange", route);
 bindVyiti(CTX);
 route();
@@ -185,11 +210,12 @@ route();
 // Кто вошёл (роль по приглашению) и свежая база. Пока идёт сеть, человек видит запас.
 async function zapusk() {
   if (PROBA) return;
+  await zabrat().catch(() => false);
   await ktoVoshel();
   // Организатор: кто принял ссылки админов и судей (блок «Админы и судьи» в пульте).
   const lyudi = SOST.rol === "org" ? zagruzitLyudey() : null;
   vosstanovit();
-  if (SOST.priglashenie || SOST.igrok || SOST.rol !== "gost") {
+  if (SOST.priglashenie || SOST.perenos || SOST.igrok || SOST.rol !== "gost") {
     L = sobrat();
     route();
   }

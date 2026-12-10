@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=135799e1";
+import { FIREBASE } from "./firebase-config.js?v=f2d06991";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -114,6 +114,13 @@ export async function doc(path) {
   const j = await r.json();
   if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status);
   return { id: idOf(j.name), ...polya(j.fields) };
+}
+
+// Убрать документ. Вход не обязателен: правила решают, кому можно (перенос входа, js/perenos.js).
+export async function udalit(path) {
+  const headers = auth && auth.until > Date.now() ? { Authorization: "Bearer " + auth.idToken } : {};
+  const r = await fetch(`${BASE}/${path}?key=${KEY}`, { method: "DELETE", headers });
+  if (!r.ok) throw new Error("HTTP " + r.status);
 }
 
 // Запись нескольких документов разом: всё или ничего.

@@ -1,15 +1,15 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=135799e1";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=135799e1";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=135799e1";
-import { SOST } from "../sostoyanie.js?v=135799e1";
-import { mozhet } from "../deystviya.js?v=135799e1";
-import { pokazTurnira } from "./setka.js?v=135799e1";
-import { VIDY } from "../calc/setka.js?v=135799e1";
-import { zapisTurnira } from "./zapis.js?v=135799e1";
-import { oknoPanel } from "./sezon.js?v=135799e1";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=135799e1";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=f2d06991";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=f2d06991";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=f2d06991";
+import { SOST } from "../sostoyanie.js?v=f2d06991";
+import { mozhet } from "../deystviya.js?v=f2d06991";
+import { pokazTurnira } from "./setka.js?v=f2d06991";
+import { VIDY } from "../calc/setka.js?v=f2d06991";
+import { zapisTurnira } from "./zapis.js?v=f2d06991";
+import { oknoPanel } from "./sezon.js?v=f2d06991";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=f2d06991";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 

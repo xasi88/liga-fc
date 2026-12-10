@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=135799e1";
+import { STAGES } from "./calc/match.js?v=f2d06991";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -25,7 +25,7 @@ export const novyiId = (p) => p + Date.now().toString(36) + kod(5);
 // Ссылка-приглашение. В Telegram открывает мини-приложение сразу с кодом (нужно «Main Mini App» у бота).
 // Запасная ссылка ?inv= открывает лигу в браузере: годится для проверки, роль привяжется к браузеру.
 export const ssylka = (k) => `https://t.me/${BOT}?startapp=inv_${k}`;
-export const ssylkaSait = (k) => `https://xasi88.github.io/liga-fc/?inv=${k}`;
+export const ssylkaSait = (k) => `https://ligafc.jumma.site/?inv=${k}`;
 
 // Кто что может. s: { rol, klub }. tour: турнир (для счёта).
 export function mozhet(s, chto, tour) {

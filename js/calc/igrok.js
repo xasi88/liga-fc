@@ -1,8 +1,8 @@
 // Статистика игрока, паутинка и общий рейтинг карточки. Всё считается из матчей.
 // Блоки карточки и веса рейтинга: спецификация, «Статистика и ачивки» (утверждено 2026-12-07).
 
-import { byTime, goals, plays, result, winner } from "./match.js?v=135799e1";
-import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=135799e1";
+import { byTime, goals, plays, result, winner } from "./match.js?v=f2d06991";
+import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=f2d06991";
 
 // Веса общего рейтинга (сумма 1).
 export const WEIGHTS = { res: 0.30, form: 0.20, atk: 0.15, def: 0.15, stab: 0.10, tours: 0.10 };

@@ -3,12 +3,12 @@
 // Несколько админов в клубе: ещё одна ссылка. Переназначить: снять роль и дать новую ссылку.
 // Права: организатор читает и правит пользователей (firestore.rules, users).
 
-import { dateShort, esc, icon, toast } from "./vid.js?v=135799e1";
-import { ROLI } from "./profil.js?v=135799e1";
-import { SOST } from "../sostoyanie.js?v=135799e1";
-import { izmeneniya, zapis } from "../fb.js?v=135799e1";
-import { opsSnyat, sRolyu } from "../deystviya.js?v=135799e1";
-import { oshibkaTekst } from "./pult.js?v=135799e1";
+import { dateShort, esc, icon, toast } from "./vid.js?v=f2d06991";
+import { ROLI } from "./profil.js?v=f2d06991";
+import { SOST } from "../sostoyanie.js?v=f2d06991";
+import { izmeneniya, zapis } from "../fb.js?v=f2d06991";
+import { opsSnyat, sRolyu } from "../deystviya.js?v=f2d06991";
+import { oshibkaTekst } from "./pult.js?v=f2d06991";
 
 // Список людей с ролями: только настоящий организатор. Ошибка сети: блок покажет, что список не загрузился.
 export async function zagruzitLyudey() {

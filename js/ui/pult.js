@@ -3,13 +3,13 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=135799e1";
-import { ROLI } from "./profil.js?v=135799e1";
-import { SOST } from "../sostoyanie.js?v=135799e1";
-import { uid, zapis } from "../fb.js?v=135799e1";
-import { sezonPulta } from "./sezon.js?v=135799e1";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=135799e1";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=135799e1";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=f2d06991";
+import { ROLI } from "./profil.js?v=f2d06991";
+import { SOST } from "../sostoyanie.js?v=f2d06991";
+import { uid, zapis } from "../fb.js?v=f2d06991";
+import { sezonPulta } from "./sezon.js?v=f2d06991";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=f2d06991";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=f2d06991";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>

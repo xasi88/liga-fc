@@ -4,9 +4,10 @@
 // Обе записи идут разом, правила базы (firestore.rules) пропускают их, только если код жив.
 // Имя и фото берём из Telegram: это подпись к роли, роль от них не зависит.
 
-import { SOST } from "./sostoyanie.js?v=135799e1";
-import { doc, klyuchVhoda, postavitKlyuch, uid, vhod, vhodBylo, zapis } from "./fb.js?v=135799e1";
-import { izOblaka, sverka, vOblako } from "./oblako.js?v=135799e1";
+import { SOST } from "./sostoyanie.js?v=f2d06991";
+import { doc, klyuchVhoda, postavitKlyuch, uid, vhod, vhodBylo, zapis } from "./fb.js?v=f2d06991";
+import { izOblaka, sverka, vOblako } from "./oblako.js?v=f2d06991";
+import { kodIzSsylki } from "./perenos.js?v=f2d06991";
 
 export function tgUser() {
   const tg = globalThis.Telegram && Telegram.WebApp;
@@ -100,6 +101,9 @@ export async function ktoVoshel() {
   } catch (e) {
     SOST.oshibka = "вход не удался (" + e.message + ")";
   }
+  // Вход на устройстве (0.6.0): человек пришёл из приложения по ссылке бота vhod_КОД.
+  const tg = globalThis.Telegram && Telegram.WebApp;
+  SOST.perenos = tg && tg.initData ? kodIzSsylki(tg.initDataUnsafe && tg.initDataUnsafe.start_param) : null;
   // Ключ этого устройства новый или обновился: положить копию в облако Telegram.
   const mest = klyuchVhoda();
   if (mest && mest !== obl) vOblako(mest);

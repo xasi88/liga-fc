@@ -1,11 +1,19 @@
 {
-  "id": "/liga-fc/",
+  "id": "/",
   "name": "Лига FC",
   "short_name": "Лига FC",
+  "description": "Лига игротек: таблицы, турниры, рейтинг игроков.",
   "lang": "ru",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#061019",
   "theme_color": "#061019",
-  "icons": [{ "src": "brand/znak.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "brand/znak.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }

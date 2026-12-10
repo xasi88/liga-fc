@@ -9,6 +9,8 @@ export const SOST = {
   klub: null,         // клуб админа или судьи
   rol: "gost",        // org, admin, sudya, igrok, gost
   priglashenie: null, // "ok" или текст ошибки, если открыли по ссылке-приглашению
+  perenos: null,      // код входа на устройстве: в Telegram ждёт ответа «Это вы?» (js/perenos.js)
+  perenosItog: null,  // "ok" или текст ошибки после ответа
   oshibka: null,      // почему вход или база недоступны
   kak: null,          // «Смотреть как» (js/kak.js): { byl: {rol, klub, igrok}, rol }, только у организатора
   lyudi: null,        // пользователи лиги для блока «Админы и судьи», только у организатора (js/ui/lyudi.js)

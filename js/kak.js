@@ -3,7 +3,7 @@
 // Вход в базу остаётся организаторским, поэтому любые записи идут с правами организатора (firestore.rules).
 // Выбор живёт до закрытия вкладки (sessionStorage), чтобы обновление страницы его не сбрасывало.
 
-import { SOST } from "./sostoyanie.js?v=135799e1";
+import { SOST } from "./sostoyanie.js?v=f2d06991";
 
 const KLYUCH = "ligafc-kak";
 export const KAK_ROLI = ["admin", "sudya", "igrok"];

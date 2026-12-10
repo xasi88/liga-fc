@@ -2,8 +2,8 @@
 // новый значок не добавляется (спецификация, «Как ачивки видны на экране»).
 // Считаются из матчей: новая ачивка здесь сразу учитывает все старые матчи.
 
-import { byTime, goals, plays, result } from "./match.js?v=135799e1";
-import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=135799e1";
+import { byTime, goals, plays, result } from "./match.js?v=f2d06991";
+import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=f2d06991";
 
 const B = "bronze", S = "silver", G = "gold";
 
