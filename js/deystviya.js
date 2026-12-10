@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=b467fac1";
+import { STAGES } from "./calc/match.js?v=34810f9b";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -40,7 +40,9 @@ export function mozhet(s, chto, tour) {
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     // Жеребьёвка заново: только до первого счёта (решение автора 2026-12-10).
     case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && tour.vid !== "bitva" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
-    case "podtverdit": case "pravit": case "zakryt": return !!tour && (org || (admin && svoi && otkryt));
+    case "podtverdit": case "zakryt": case "ubrat": return !!tour && (org || (admin && svoi && otkryt));
+    // Исправить сыгранный матч (решение автора 2026-12-10): судья тоже, исправление ждёт подтверждения админа.
+    case "pravit": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     // Исправить имя игрока: третий аргумент здесь игрок ({ club }).
     case "imya": return !!tour && (org || (admin && tour.club === s.klub));
     case "otkryt": return !!tour && org && !!tour.closed;
@@ -109,19 +111,22 @@ export function opsZhrebiy(tourId, z, t) {
 }
 
 // Счёт. Судья: в «ждёт подтверждения» (scores). Админ и организатор: сразу в турнир.
-export function opsSchet(s, me, tour, m) {
+// pravka: судья исправляет сыгранный матч, запись судьи с кодом этого матча могла уже быть (подтверждённая).
+export function opsSchet(s, me, tour, m, pravka = false) {
   const x = chistyiMatch(m);
   // Код записи судьи = код матча: после подтверждения матч в турнире получит тот же код.
   const { id, ...bezId } = x;
-  if (s.rol === "sudya") return [{ path: "scores/" + id, data: { ...bezId, tour: tour.id, club: tour.club, ot: me }, est: false }];
+  if (s.rol === "sudya") return [{ path: "scores/" + id, data: { ...bezId, tour: tour.id, club: tour.club, ot: me }, ...(pravka ? {} : { est: false }) }];
   return [{ path: "tours/" + tour.id, dob: { m: [x] } }];
 }
 
 // Админ подтверждает счёт судьи: матч в турнир, запись судьи убрать.
-export function opsPodtverdit(score) {
+// Исправление судьи (матч с этим кодом уже в турнире): матч заменяется. tourRaw: турнир из базы с _t.
+export function opsPodtverdit(score, tourRaw) {
   const { tour, club, ot, upd, del, _t, ...rest } = score;
+  const zamena = tourRaw && (tourRaw.m || []).some((x) => x.id === score.id);
   return [
-    { path: "tours/" + tour, dob: { m: [chistyiMatch(rest)] } },
+    zamena ? opsSpisok(tourRaw, score.id, rest)[0] : { path: "tours/" + tour, dob: { m: [chistyiMatch(rest)] } },
     { path: "scores/" + score.id, data: { del: true }, chast: true },
   ];
 }

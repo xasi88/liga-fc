@@ -1,23 +1,23 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=b467fac1";
-import { buildLiga } from "../calc/liga.js?v=b467fac1";
-import { bar, nav, title } from "./vid.js?v=b467fac1";
-import { bindKlub, klub, kluby } from "./klub.js?v=b467fac1";
-import { tablicy } from "./tablicy.js?v=b467fac1";
-import { lch, turnir, turniry } from "./turniry.js?v=b467fac1";
-import { achivki, igrok } from "./profil.js?v=b467fac1";
-import { sravnit } from "./sravnenie.js?v=b467fac1";
-import { bindStoris, storis } from "./storis.js?v=b467fac1";
-import { proverkaAchivok } from "./proverka.js?v=b467fac1";
-import { SOST } from "../sostoyanie.js?v=b467fac1";
-import { ktoVoshel } from "../vhod.js?v=b467fac1";
-import { obnovit, vDb, zapas } from "../baza.js?v=b467fac1";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=b467fac1";
-import { bindPult, pult } from "./pult.js?v=b467fac1";
-import { bindSchet, schet } from "./schet.js?v=b467fac1";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=b467fac1";
+import { makeProba } from "../proba.js?v=34810f9b";
+import { buildLiga } from "../calc/liga.js?v=34810f9b";
+import { bar, nav, title } from "./vid.js?v=34810f9b";
+import { bindKlub, klub, kluby } from "./klub.js?v=34810f9b";
+import { tablicy } from "./tablicy.js?v=34810f9b";
+import { lch, turnir, turniry } from "./turniry.js?v=34810f9b";
+import { achivki, igrok } from "./profil.js?v=34810f9b";
+import { sravnit } from "./sravnenie.js?v=34810f9b";
+import { bindStoris, storis } from "./storis.js?v=34810f9b";
+import { proverkaAchivok } from "./proverka.js?v=34810f9b";
+import { SOST } from "../sostoyanie.js?v=34810f9b";
+import { ktoVoshel } from "../vhod.js?v=34810f9b";
+import { obnovit, vDb, zapas } from "../baza.js?v=34810f9b";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=34810f9b";
+import { bindPult, pult } from "./pult.js?v=34810f9b";
+import { bindSchet, schet } from "./schet.js?v=34810f9b";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=34810f9b";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");

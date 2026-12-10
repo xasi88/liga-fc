@@ -2,14 +2,14 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=b467fac1";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=b467fac1";
-import { SOST } from "../sostoyanie.js?v=b467fac1";
-import { uid, zapis } from "../fb.js?v=b467fac1";
-import { STAGES, scoreText } from "../calc/match.js?v=b467fac1";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=b467fac1";
-import { pokazTurnira } from "./setka.js?v=b467fac1";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=b467fac1";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=34810f9b";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=34810f9b";
+import { SOST } from "../sostoyanie.js?v=34810f9b";
+import { uid, zapis } from "../fb.js?v=34810f9b";
+import { STAGES, scoreText } from "../calc/match.js?v=34810f9b";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=34810f9b";
+import { pokazTurnira } from "./setka.js?v=34810f9b";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=34810f9b";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -41,7 +41,7 @@ function forma(L, t) {
     ${fld("Голы игрока 2", `<input name="gb" type="number" inputmode="numeric" min="0" max="99" required value="${m.gb ?? ""}">`)}</div>
     ${fld("Ничья в плей-офф: победа по пенальти", vybor("pw", [["", "Нет"], ["a", "Игрок 1"], ["b", "Игрок 2"]], m.pw ? (m.pw === m.a ? "a" : "b") : ""))}
     <div class="btns"><button class="btn b1" type="submit">${knopka}</button>
-    ${pravka ? `<button class="btn b2" type="button" data-do="otmena">Отмена</button><button class="btn b3" type="button" data-do="ubrat" data-id="${esc(pravka.id)}">Убрать матч из турнира</button>` : ""}</div>
+    ${pravka ? `<button class="btn b2" type="button" data-do="otmena">Отмена</button>${SOST.rol === "sudya" ? "" : `<button class="btn b3" type="button" data-do="ubrat" data-id="${esc(pravka.id)}">Убрать матч из турнира</button>`}` : ""}</div>
     ${sudya ? '<p class="sub" style="margin:var(--s2) 0 0">Счёт появится в таблицах, когда его подтвердит админ клуба.</p>' : ""}</form>`;
 }
 
@@ -61,7 +61,7 @@ function formaFx(L, t, fx) {
     ${fld("Неявка: техническое 0:3, в рейтинг не идёт", vybor("teh", [["", "Нет, матч сыгран"], ["a", "Не пришёл: " + a], ["b", "Не пришёл: " + b]], teh))}
     <div class="btns"><button class="btn b1" type="submit">${pravka ? "Сохранить матч" : sudya ? "Отправить админу" : "Записать матч"}</button>
     <button class="btn b2" type="button" data-do="otmena">Назад без сохранения</button>
-    ${pravka ? `<button class="btn b3" type="button" data-do="ubrat" data-id="${esc(pravka.id)}">Убрать матч из турнира</button>` : ""}</div>
+    ${pravka ? `${SOST.rol === "sudya" ? "" : `<button class="btn b3" type="button" data-do="ubrat" data-id="${esc(pravka.id)}">Убрать матч из турнира</button>`}` : ""}</div>
     ${sudya ? '<p class="sub" style="margin:var(--s2) 0 0">Счёт появится в таблицах, когда его подтвердит админ клуба.</p>' : ""}</form>`;
 }
 
@@ -159,6 +159,8 @@ export function bindSchet(root, ctx, id) {
     const oshibka = proverkaMatcha(m, t);
     if (oshibka) return toast(oshibka);
     f.querySelector("button[type=submit]").disabled = true;
+    // Судья исправляет: исправление ждёт подтверждения админа (решение автора 2026-12-10).
+    if (pravka && SOST.rol === "sudya") return zapisat(opsSchet(s(), uid(), t, { ...m, id: pravka.id }, true), "Исправление отправлено админу");
     if (pravka) return zapisat(opsSpisok(ctx.Z.tours[id], pravka.id, m), "Матч исправлен");
     zapisat(opsSchet(s(), uid(), t, m), SOST.rol === "sudya" ? "Отправлено админу" : "Матч записан");
   });
@@ -194,7 +196,7 @@ export function bindSchet(root, ctx, id) {
         } catch (e) { toast(oshibkaTekst(e)); }
         return;
       }
-      case "podtverdit": return score && zapisat(opsPodtverdit(score), "Счёт подтверждён");
+      case "podtverdit": return score && zapisat(opsPodtverdit(score, ctx.Z.tours[id]), "Счёт подтверждён");
       case "otklonit": return score && zapisat(opsOtklonit(score), "Счёт убран");
       case "ubrat": if (await sprosit("Убрать матч из турнира?")) zapisat(opsSpisok(ctx.Z.tours[id], x, null), "Матч убран"); return;
       case "zakryt": if (await sprosit("Закрыть турнир? После этого счёт меняет только организатор.")) zapisat(opsZakryt(id), "Турнир закрыт"); return;
