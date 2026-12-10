@@ -51,7 +51,7 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
-import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=34810f9b";
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=a1f5aaa8";
 
 export function makeProba() {
   const r = rng(SEED);
@@ -155,7 +155,9 @@ export function makeProba() {
     const t = { id: `t-${c.id}-z1`, name: `Зимний кубок ${c.name}`, club: c.id, kind: "club", season: "2026-zima", date: addDays("2026-12-04", clubDay[c.id]) };
     tours.push(t);
     runTour(t, pick(c.id, 8));
-    tours.push({ id: `t-${c.id}-z2`, name: `Кубок ${c.name}, декабрь`, club: c.id, kind: "club", season: "2026-zima", date: addDays("2026-12-13", clubDay[c.id]), time: "18:00", open: true, signed: 3 + clubDay[c.id] });
+    // Запись открыта (0.5.3): записаны первые игроки клуба, без случайных чисел.
+    const zapis = players.filter((p) => p.club === c.id).slice(0, 3 + clubDay[c.id]).map((p) => p.id);
+    tours.push({ id: `t-${c.id}-z2`, name: `Кубок ${c.name}, декабрь`, club: c.id, kind: "club", season: "2026-zima", date: addDays("2026-12-13", clubDay[c.id]), time: "18:00", open: true, zayavka: true, zapis, signed: zapis.length });
   }
   // Турнир с жеребьёвкой (0.4.0): группы и плей-офф, сыграны два тура из трёх.
   const ids = pick("jumma", 8);
@@ -164,5 +166,7 @@ export function makeProba() {
   for (const g of Object.keys(gt.gr)) krugovoi(gt.gr[g]).slice(0, 2).forEach((tur) => tur.pary.forEach(([a, b]) => play(gt, a, b, "group", g)));
   // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
   const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
-  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, me: ME };
+  // Заявка игрока другого клуба ждёт админа Jumma.
+  const zayavki = [{ id: "t-jumma-z2_" + players.find((p) => p.club !== "jumma").id, tour: "t-jumma-z2", club: "jumma", player: players.find((p) => p.club !== "jumma").id }];
+  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, zayavki, me: ME };
 }

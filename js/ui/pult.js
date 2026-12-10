@@ -3,12 +3,12 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=34810f9b";
-import { ROLI } from "./profil.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { uid, zapis } from "../fb.js?v=34810f9b";
-import { sezonPulta } from "./sezon.js?v=34810f9b";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=34810f9b";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=a1f5aaa8";
+import { ROLI } from "./profil.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { uid, zapis } from "../fb.js?v=a1f5aaa8";
+import { sezonPulta } from "./sezon.js?v=a1f5aaa8";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=a1f5aaa8";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -77,9 +77,13 @@ export function pult(L) {
     h += igrokiPulta(L, s);
   }
   if (mozhet(s, "priglasit-sudya")) {
-    const roli = mozhet(s, "priglasit-admin") ? [["admin", "Админ клуба"], ["sudya", "Судья клуба"]] : [["sudya", "Судья клуба"]];
+    const roli = (mozhet(s, "priglasit-admin") ? [["admin", "Админ клуба"], ["sudya", "Судья клуба"]] : [["sudya", "Судья клуба"]]).concat([["igrok", "Игрок: привязать профиль"]]);
+    // Ссылка игроку (0.5.3): игрок переходит по ней, и профиль привязывается к нему.
+    const igroki = L.db.players.filter((p) => SOST.rol === "org" || p.club === SOST.klub).sort((a, b) => a.name.localeCompare(b.name, "ru"))
+      .map((p) => [p.id, SOST.rol === "org" ? `${p.name}, ${(L.club(p.club) || { name: "" }).name}` : p.name]);
     h += `<details class="blk"><summary>Пригласить${icon("down")}</summary><form class="forma" data-forma="priglasit">
       ${fld("Роль", vybor("role", roli, roli[0][0]))}${klubPole(L)}
+      ${igroki.length ? fld("Игрок (для роли «Игрок»)", vybor("player", igroki, igroki[0][0])) : ""}
       <p class="sub">Ссылка одноразовая и живёт сутки. Отправьте её человеку в Telegram.</p>
       <button class="btn b1" type="submit">Создать ссылку</button><div class="itog"></div></form></details>`;
   }
@@ -127,7 +131,9 @@ export function bindPult(root, ctx) {
       const name = (d.name || "").trim();
       if (vid === "priglasit") {
         const k = kod();
-        await zapis(opsPriglashenie(d.role, d.club, uid(), k));
+        const igr = d.role === "igrok" ? L.player(d.player) : null;
+        if (d.role === "igrok" && !igr) throw new Error("Выберите игрока.");
+        await zapis(opsPriglashenie(d.role, igr ? igr.club : d.club, uid(), k, Date.now(), igr ? igr.id : null));
         f.querySelector(".itog").innerHTML = pokazSsylku(k);
         toast("Ссылка создана");
       } else if (vid === "igrok") {

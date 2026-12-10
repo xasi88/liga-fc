@@ -7,14 +7,14 @@
 // scores: счёт, который внёс судья и ещё не подтвердил админ. В расчёты не идёт.
 // Удалённое помечено полем del: true, чтобы запас на телефоне тоже его убрал.
 
-import { izmeneniya, LS } from "./fb.js?v=34810f9b";
+import { izmeneniya, LS } from "./fb.js?v=a1f5aaa8";
 
 // Запас v2 (шаг 3): у документов есть _t, время записи. Старый запас без _t не берём.
 const ZAPAS = "liga-fc-baza2";
-export const KOLLEKCII = ["clubs", "players", "tours", "seasons", "scores"];
+export const KOLLEKCII = ["clubs", "players", "tours", "seasons", "scores", "zayavki"];
 
 function pustoi() {
-  return { since: {}, clubs: {}, players: {}, tours: {}, seasons: {}, scores: {} };
+  return { since: {}, clubs: {}, players: {}, tours: {}, seasons: {}, scores: {}, zayavki: {} };
 }
 
 export function zapas() {
@@ -31,7 +31,7 @@ export function zapas() {
 export async function obnovit(z = zapas()) {
   if (typeof z.since !== "object") z.since = {};
   const prishlo = await Promise.all(KOLLEKCII.map((c) =>
-    izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores") return []; throw e; })));
+    izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores" || c === "zayavki") return []; throw e; })));
   let n = 0;
   prishlo.forEach((docs, i) => {
     const c = KOLLEKCII[i];
@@ -61,7 +61,9 @@ export function vDb(z, me = null) {
   return {
     clubs: Object.values(z.clubs).map(bez).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || (a.name < b.name ? -1 : 1)),
     players: Object.values(z.players).map(bez),
-    tours: tours.map(bez),
+    // Запись на турнир (0.5.3): open и signed, как у пробных данных.
+    tours: tours.map(bez).map((t) => (t.zayavka ? { ...t, open: true, signed: (t.zapis || []).length } : t)),
+    zayavki: Object.values(z.zayavki || {}).map(bez),
     matches,
     seasons: Object.values(z.seasons).map(bez).sort((a, b) => (a.from < b.from ? -1 : 1)),
     // Счёт ждёт подтверждения админа: виден на экране счёта, в таблицы не идёт.

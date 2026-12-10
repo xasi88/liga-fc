@@ -1,12 +1,13 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=34810f9b";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=34810f9b";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { mozhet } from "../deystviya.js?v=34810f9b";
-import { pokazTurnira } from "./setka.js?v=34810f9b";
-import { VIDY } from "../calc/setka.js?v=34810f9b";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=a1f5aaa8";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=a1f5aaa8";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { mozhet } from "../deystviya.js?v=a1f5aaa8";
+import { pokazTurnira } from "./setka.js?v=a1f5aaa8";
+import { VIDY } from "../calc/setka.js?v=a1f5aaa8";
+import { zapisTurnira } from "./zapis.js?v=a1f5aaa8";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -62,6 +63,8 @@ export function turnir(L, id) {
   let h = bar("#/turniry") + title(t.name, `${KIND[t.kind]}, ${L.club(t.club).name}, ${dateLong(t.date)}`);
   // Админ, судья и организатор: переход к вводу счёта.
   const st = { rol: SOST.rol, klub: SOST.klub };
+  // Запись открыта (0.5.3): только число записавшихся, имена после жеребьёвки.
+  if (t.zayavka) return h + zapisTurnira(L, t);
   if (mozhet(st, "schet", t) || mozhet(st, "otkryt", t)) h += `<a class="btn b1" href="#/schet/${t.id}" style="margin-bottom:var(--s4)">Счёт турнира</a>`;
   // Турнир с жеребьёвкой (0.4.0): места, таблицы, расписание по турам, сетка.
   if (t.vid) {

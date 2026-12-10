@@ -1,23 +1,24 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=34810f9b";
-import { buildLiga } from "../calc/liga.js?v=34810f9b";
-import { bar, nav, title } from "./vid.js?v=34810f9b";
-import { bindKlub, klub, kluby } from "./klub.js?v=34810f9b";
-import { tablicy } from "./tablicy.js?v=34810f9b";
-import { lch, turnir, turniry } from "./turniry.js?v=34810f9b";
-import { achivki, igrok } from "./profil.js?v=34810f9b";
-import { sravnit } from "./sravnenie.js?v=34810f9b";
-import { bindStoris, storis } from "./storis.js?v=34810f9b";
-import { proverkaAchivok } from "./proverka.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { ktoVoshel } from "../vhod.js?v=34810f9b";
-import { obnovit, vDb, zapas } from "../baza.js?v=34810f9b";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=34810f9b";
-import { bindPult, pult } from "./pult.js?v=34810f9b";
-import { bindSchet, schet } from "./schet.js?v=34810f9b";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=34810f9b";
+import { makeProba } from "../proba.js?v=a1f5aaa8";
+import { buildLiga } from "../calc/liga.js?v=a1f5aaa8";
+import { bar, nav, title } from "./vid.js?v=a1f5aaa8";
+import { bindKlub, klub, kluby } from "./klub.js?v=a1f5aaa8";
+import { tablicy } from "./tablicy.js?v=a1f5aaa8";
+import { lch, turnir, turniry } from "./turniry.js?v=a1f5aaa8";
+import { achivki, igrok } from "./profil.js?v=a1f5aaa8";
+import { sravnit } from "./sravnenie.js?v=a1f5aaa8";
+import { bindStoris, storis } from "./storis.js?v=a1f5aaa8";
+import { proverkaAchivok } from "./proverka.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { ktoVoshel } from "../vhod.js?v=a1f5aaa8";
+import { obnovit, vDb, zapas } from "../baza.js?v=a1f5aaa8";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=a1f5aaa8";
+import { bindPult, pult } from "./pult.js?v=a1f5aaa8";
+import { bindSchet, schet } from "./schet.js?v=a1f5aaa8";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=a1f5aaa8";
+import { bindZapis } from "./zapis.js?v=a1f5aaa8";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -29,10 +30,12 @@ SOST.rezhim = PROBA ? "proba" : "baza";
 if (PROBA) {
   const r = new URLSearchParams(location.search).get("rol");
   if (["org", "admin", "sudya"].includes(r)) { SOST.rol = r; SOST.klub = r === "org" ? null : "jumma"; }
+  if (r === "igrok") SOST.rol = "igrok";
 }
 let Z = PROBA ? null : zapas();
 let gotovo = PROBA || Object.keys(Z.clubs).length > 0;
 let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
+if (PROBA && SOST.rol === "igrok") SOST.igrok = L.me;
 
 // Внутри Telegram: развернуть на весь экран. Вне Telegram ничего не делает.
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -75,6 +78,8 @@ function route(ev, sam = false) {
     case "schet": tab = "profil"; html = schet(L, a); break;
     case "novyi":
       if (a === "new" || a === "cl" || a === "battle") { sbrosNovyi(a === "new" ? null : a); history.replaceState(null, "", "#/novyi"); }
+      // Жеребьёвка турнира с записью (0.5.3): мастер с шага «Вид турнира», участники из записи.
+      else if (a === "zapis" && L.tour(b)) { zhrebiyZapisi(L.tour(b)); history.replaceState(null, "", "#/novyi"); }
       else if (a && SOST.rezhim === "proba") probaNovyi(L, +a);
       tab = "profil"; html = novyi(L); break;
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';
@@ -84,6 +89,7 @@ function route(ev, sam = false) {
   if (!sam) window.scrollTo(0, 0);
   app.onclick = null;
   bindKlub(app);
+  bindZapis(app, CTX);
   if (r === "pult") bindPult(app, CTX);
   if (r === "schet") bindSchet(app, CTX, a);
   if (r === "novyi") bindNovyi(app, CTX);

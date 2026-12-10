@@ -4,15 +4,15 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, esc, icon, title, toast } from "./vid.js?v=34810f9b";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=34810f9b";
-import { pokazTurnira } from "./setka.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { zapis } from "../fb.js?v=34810f9b";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=34810f9b";
-import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=34810f9b";
-import { bezChempiona } from "./sezon.js?v=34810f9b";
-import { sezonPoDate } from "../calc/sezony.js?v=34810f9b";
+import { bar, esc, icon, title, toast } from "./vid.js?v=a1f5aaa8";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=a1f5aaa8";
+import { pokazTurnira } from "./setka.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { zapis } from "../fb.js?v=a1f5aaa8";
+import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=a1f5aaa8";
+import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=a1f5aaa8";
+import { bezChempiona } from "./sezon.js?v=a1f5aaa8";
+import { sezonPoDate } from "../calc/sezony.js?v=a1f5aaa8";
 
 const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -39,6 +39,7 @@ function shag1(L) {
   return `<form class="forma pan" data-forma="shag1">${net}
     ${vid}${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name)}">`)}
     ${fld("Дата", `<input name="date" type="date" required value="${esc(W.date)}">`)}${klub}
+    ${W.kind === "club" && !W.tourId ? `<label class="galka"><input type="checkbox" name="zayavka" ${W.zayavka ? "checked" : ""}><span>Сначала открыть запись: игроки подают заявки, жеребьёвка потом</span></label>` : ""}
     <button class="btn b1" type="submit">Дальше</button></form>`;
 }
 
@@ -143,9 +144,10 @@ export function bindNovyi(root, ctx) {
   const L = () => ctx.L;
   const idti = (n) => { W.shag = n; ctx.pokazat(); window.scrollTo(0, 0); };
   const f1 = root.querySelector('form[data-forma="shag1"]');
-  if (f1) f1.addEventListener("submit", (ev) => {
+  if (f1) f1.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(f1));
+    W.zayavka = !!d.zayavka;
     W.name = (d.name || "").trim();
     W.date = d.date;
     if (d.club && d.club !== W.club) { W.club = d.club; W.sostav = []; }
@@ -153,6 +155,23 @@ export function bindNovyi(root, ctx) {
     if (kind !== W.kind) { W.kind = kind; W.sostav = []; W.vid = ""; }
     // Лига чемпионов и битва: чемпионы отмечены сразу. Битва: сразу участники, вид «серия».
     if (W.kind === "cl" && !W.sostav.length) W.sostav = troyki(L());
+    // Запись открыта (0.5.3): турнир создаётся сразу, без участников и жеребьёвки.
+    if (W.kind === "club" && W.zayavka) {
+      if (SOST.rezhim === "proba") return toast("Это пробные данные: турнир здесь не создаётся");
+      const id = novyiId("t");
+      f1.querySelector("button[type=submit]").disabled = true;
+      try {
+        await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: "club", zayavka: true }));
+        toast("Турнир создан, запись открыта");
+        W = null;
+        await ctx.obnovit();
+        location.hash = "#/schet/" + id;
+      } catch (e) {
+        toast(oshibkaTekst(e));
+        f1.querySelector("button[type=submit]").disabled = false;
+      }
+      return;
+    }
     if (W.kind === "battle") {
       W.vid = "bitva";
       if (!W.sostav.length) { const c = L().champion(W.club); W.sostav = c && c.id ? [c.id] : []; }
@@ -196,6 +215,7 @@ export function bindNovyi(root, ctx) {
     switch (b.dataset.do) {
       case "nazad": {
         W.z = null;
+        if (W.tourId && W.shag === 2) { const t = W.tourId; W = null; location.hash = "#/schet/" + t; return; }
         if (W.vid === "bitva" && (W.shag === 3 || W.shag === 5)) return idti(W.shag - 2);
         return W.shag > 1 ? idti(W.shag - 1) : null;
       }
@@ -217,11 +237,13 @@ export function bindNovyi(root, ctx) {
         const id = novyiId("t");
         try {
           const bit = W.vid === "bitva" ? { home: W.sostav[0], guest: W.sostav[1], guestClub: (L().player(W.sostav[1]) || {}).club || null } : {};
-          await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z, ...bit }));
-          toast("Турнир создан");
+          const tid = W.tourId || id;
+          if (W.tourId) await zapis(opsZhrebiyZapisi(ctx.Z.tours[W.tourId], { vid: W.vid, sostav: W.sostav, ...W.z }));
+          else await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z, ...bit }));
+          toast(W.tourId ? "Жеребьёвка проведена" : "Турнир создан");
           W = null;
           await ctx.obnovit();
-          location.hash = "#/schet/" + id;
+          location.hash = "#/schet/" + tid;
         } catch (e) {
           toast(oshibkaTekst(e));
           b.disabled = false;
@@ -241,3 +263,6 @@ export function probaNovyi(L, shag) {
 // «Новый турнир» из пульта: черновик с начала.
 // С экрана Лиги чемпионов: черновик сразу нужного вида (cl или battle).
 export const sbrosNovyi = (kind) => { W = null; if (kind) { W = nachalo(); W.kind = kind; } };
+
+// Жеребьёвка турнира с записью (0.5.3): сразу шаг «Вид турнира», участники из записи, турнир тот же.
+export const zhrebiyZapisi = (t) => { W = { ...nachalo(), shag: 2, name: t.name, date: t.date, club: t.club, sostav: [...(t.zapis || [])], tourId: t.id }; };

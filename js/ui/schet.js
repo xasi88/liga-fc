@@ -2,14 +2,15 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=34810f9b";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { uid, zapis } from "../fb.js?v=34810f9b";
-import { STAGES, scoreText } from "../calc/match.js?v=34810f9b";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=34810f9b";
-import { pokazTurnira } from "./setka.js?v=34810f9b";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=34810f9b";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=a1f5aaa8";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { uid, zapis } from "../fb.js?v=a1f5aaa8";
+import { STAGES, scoreText } from "../calc/match.js?v=a1f5aaa8";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=a1f5aaa8";
+import { pokazTurnira } from "./setka.js?v=a1f5aaa8";
+import { zapisTurnira } from "./zapis.js?v=a1f5aaa8";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=a1f5aaa8";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -76,6 +77,8 @@ export function schet(L, id) {
   // Открыто окно счёта: стрелка «назад» закрывает его без сохранения (и кнопка «Назад» Telegram тоже).
   const okno = !!(vybran || pravka);
   let h = (okno ? bar("#/pult").replace('<a class="back"', '<a class="back" data-do="otmena"') : bar("#/pult")) + title(t.name, `${L.club(t.club) ? L.club(t.club).name : ""}, ${dateLong(t.date)}${t.closed ? ". Турнир закрыт" : ""}`);
+  // Запись открыта (0.5.3): заявки, список, жеребьёвка. Счёт после жеребьёвки.
+  if (t.zayavka) return h + zapisTurnira(L, t) + (mozhet(st, "udalit", t) ? `<div class="btns">${kn("udalit", t.id, "Удалить турнир", "b3")}</div>` : "");
   const zhdut = (L.db.pending || []).filter((x) => x.tour === t.id);
   const ms = L.matchesOf(t.id);
   // Все матчи сыграны: подсказка закрыть турнир.

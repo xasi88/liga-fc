@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=34810f9b";
+import { STAGES } from "./calc/match.js?v=a1f5aaa8";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -37,6 +37,8 @@ export function mozhet(s, chto, tour) {
     case "pult": return org || admin || (s.rol === "sudya" && !!s.klub);
     case "klub": case "priglasit-admin": return org;
     case "priglasit-sudya": case "turnir": case "igrok": return org || admin;
+    // Запись на турнир (0.5.3): вести запись может админ своего клуба и организатор.
+    case "zapis": return !!tour && !!tour.zayavka && (org || (admin && svoi));
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     // Жеребьёвка заново: только до первого счёта (решение автора 2026-12-10).
     case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && tour.vid !== "bitva" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
@@ -76,9 +78,11 @@ export function chistyiMatch(m) {
 
 // Записи для базы (js/fb.js, zapis). me: uid вошедшего.
 
-export function opsPriglashenie(role, club, me, k = kod(), now = Date.now()) {
+// player (0.5.3): ссылка игроку, по ней профиль привязывается к этому игроку.
+export function opsPriglashenie(role, club, me, k = kod(), now = Date.now(), player = null) {
   const data = { role, used: false, until: new Date(now + SUTKI), ot: me };
   if (club) data.club = club;
+  if (player) data.player = player;
   return [{ path: "invites/" + k, data, est: false }];
 }
 
@@ -97,8 +101,10 @@ export function opsImya(id, name) {
 
 // Турнир. С жеребьёвкой (0.4.0): vid (gp, olimp, krug), sostav, и gr, posev или krugi.
 // Вид (0.4.2, только организатор): club, league, cl (Лига чемпионов), battle (Битва чемпионов: home, guest, guestClub).
-export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub }) {
+// zayavka (0.5.3): запись открыта, жеребьёвки ещё нет, участники в zapis.
+export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub, zayavka }) {
   const data = { name, club, season, date, kind, m: [] };
+  if (zayavka) Object.assign(data, { zayavka: true, zapis: [] });
   if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {});
   if (kind === "battle") Object.assign(data, { home, guest, guestClub });
   return [{ path: "tours/" + id, data, est: false }];
@@ -146,6 +152,29 @@ export function opsSpisok(tourRaw, mId, novyi) {
 // Счёт судьи, который ждал подтверждения в этом турнире, тоже убрать.
 export function opsUdalit(tourId, zhdutIds = []) {
   return [{ path: "tours/" + tourId, data: { del: true }, chast: true }, ...zhdutIds.map((id) => ({ path: "scores/" + id, data: { del: true }, chast: true }))];
+}
+
+// Запись на турнир (0.5.3). Заявка игрока: код <турнир>_<игрок>.
+export function opsZayavka(t, player, me) {
+  return [{ path: `zayavki/${t.id}_${player}`, data: { tour: t.id, club: t.club, player, ot: me } }];
+}
+export function opsZayavkaUbrat(zId) {
+  return [{ path: "zayavki/" + zId, data: { del: true }, chast: true }];
+}
+// Админ принимает заявку или сам добавляет игрока (и из другого клуба).
+export function opsZapisat(tourId, player, zId = null) {
+  return [{ path: "tours/" + tourId, dob: { zapis: [player] } }, ...(zId ? opsZayavkaUbrat(zId) : [])];
+}
+export function opsVypisat(tourRaw, player) {
+  return [{ path: "tours/" + tourRaw.id, data: { zapis: (tourRaw.zapis || []).filter((x) => x !== player) }, chast: true, t: tourRaw._t }];
+}
+// Жеребьёвка турнира с записью: участники и сетка в тот же турнир, запись закрыта.
+export function opsZhrebiyZapisi(tourRaw, { vid, sostav, gr, posev, krugi }) {
+  const data = { vid, sostav, zayavka: false };
+  if (gr) data.gr = gr;
+  if (posev) data.posev = posev;
+  if (krugi) data.krugi = krugi;
+  return [{ path: "tours/" + tourRaw.id, data, chast: true, t: tourRaw._t }];
 }
 
 export function opsZakryt(tourId, closed = true) {

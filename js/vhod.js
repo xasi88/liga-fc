@@ -4,8 +4,8 @@
 // Обе записи идут разом, правила базы (firestore.rules) пропускают их, только если код жив.
 // Имя и фото берём из Telegram: это подпись к роли, роль от них не зависит.
 
-import { SOST } from "./sostoyanie.js?v=34810f9b";
-import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=34810f9b";
+import { SOST } from "./sostoyanie.js?v=a1f5aaa8";
+import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=a1f5aaa8";
 
 export function tgUser() {
   const tg = globalThis.Telegram && Telegram.WebApp;
@@ -31,6 +31,7 @@ export async function prinyat(kod) {
   const u = tgUser() || { tg: 0, name: "", photo: "" };
   const user = { role: inv.role, inv: kod, tg: u.tg, name: u.name, photo: u.photo, at: new Date() };
   if (inv.club) user.club = inv.club;
+  if (inv.player) user.player = inv.player;
   const { upd, id, ...staroe } = inv;
   try {
     await zapis([

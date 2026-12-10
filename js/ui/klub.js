@@ -1,9 +1,9 @@
 // Экран «Клуб» (главный): чемпион зала (первый в таблице сезона), ближайший турнир, идут сейчас, последние события,
 // топ таблицы, игроки свёрнуто. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=34810f9b";
-import { SOST } from "../sostoyanie.js?v=34810f9b";
-import { battleResult, podium } from "../calc/turnir.js?v=34810f9b";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=a1f5aaa8";
+import { SOST } from "../sostoyanie.js?v=a1f5aaa8";
+import { battleResult, podium } from "../calc/turnir.js?v=a1f5aaa8";
 
 const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
@@ -33,8 +33,8 @@ export function klub(L, id) {
   }
   if (nt) {
     h += `<div class="pan"><div class="tour"><div><div class="lbl">Ближайший турнир</div><b>${esc(nt.name)}</b></div>
-      <div class="sub num" style="margin:0;text-align:right">${dateShort(nt.date)}, ${esc(nt.time || "")}<br>записано ${nt.signed} из 8</div></div>
-      <button class="btn b1" data-act="zapis">Записаться</button></div>`;
+      <div class="sub num" style="margin:0;text-align:right">${dateShort(nt.date)}, ${esc(nt.time || "")}<br>записано ${nt.signed}${nt.zayavka ? "" : " из 8"}</div></div>
+      ${nt.zayavka ? `<a class="btn b1" href="#/turnir/${esc(nt.id)}">Запись на турнир</a>` : '<button class="btn b1" data-act="zapis">Записаться</button>'}</div>`;
   }
   h += aktualnoe(L, id);
   if (tbl.length) {
