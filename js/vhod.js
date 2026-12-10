@@ -4,8 +4,8 @@
 // Обе записи идут разом, правила базы (firestore.rules) пропускают их, только если код жив.
 // Имя и фото берём из Telegram: это подпись к роли, роль от них не зависит.
 
-import { SOST } from "./sostoyanie.js?v=8ca7aa1d";
-import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=8ca7aa1d";
+import { SOST } from "./sostoyanie.js?v=d4dd13b5";
+import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=d4dd13b5";
 
 export function tgUser() {
   const tg = globalThis.Telegram && Telegram.WebApp;

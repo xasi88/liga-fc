@@ -1,10 +1,10 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=8ca7aa1d";
-import { playerStats } from "./igrok.js?v=8ca7aa1d";
-import { achievements } from "./achivki.js?v=8ca7aa1d";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=8ca7aa1d";
+import { computeElo } from "./elo.js?v=d4dd13b5";
+import { playerStats } from "./igrok.js?v=d4dd13b5";
+import { achievements } from "./achivki.js?v=d4dd13b5";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=d4dd13b5";
 
 export function buildLiga(db) {
   const playersById = new Map(db.players.map((p) => [p.id, p]));
@@ -57,6 +57,10 @@ export function buildLiga(db) {
     },
     clubTable: (clubId, season) => clubSeasonTable(clubId, season, db.tours, db.matches),
     champion: (clubId) => clubChampion(clubId, db.tours, db.matches),
+    // Все игроки клуба, и без матчей тоже (только что добавленные): по имени, Эло у тех, кто играл.
+    clubPlayers: (clubId) => db.players.filter((p) => p.club === clubId)
+      .map((p) => ({ id: p.id, name: p.name, elo: elo.has(p.id) ? elo.get(p.id).elo : null }))
+      .sort((a, b) => a.name.localeCompare(b.name, "ru")),
     // Ближайший открытый турнир клуба.
     nextTour: (clubId) => db.tours.filter((t) => t.club === clubId && t.open).sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null,
     // Сезоны, в которых у клуба есть законченные турниры, новые сначала.

@@ -3,11 +3,11 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=8ca7aa1d";
-import { ROLI } from "./profil.js?v=8ca7aa1d";
-import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
-import { uid, zapis } from "../fb.js?v=8ca7aa1d";
-import { kod, mozhet, novyiId, opsIgrok, opsKlub, opsPriglashenie, opsTurnir, ssylka, ssylkaSait } from "../deystviya.js?v=8ca7aa1d";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=d4dd13b5";
+import { ROLI } from "./profil.js?v=d4dd13b5";
+import { SOST } from "../sostoyanie.js?v=d4dd13b5";
+import { uid, zapis } from "../fb.js?v=d4dd13b5";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, opsTurnir, ssylka, ssylkaSait } from "../deystviya.js?v=d4dd13b5";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -36,6 +36,18 @@ function turniryKluba(L) {
   }).join("");
 }
 
+// Добавленные игроки: имя можно исправить (ошибка диктовки, опечатка).
+function igrokiPulta(L, s) {
+  const list = moiKluby(L).flatMap((c) => L.clubPlayers(c.id).map((p) => ({ ...p, club: c })))
+    .filter((p) => mozhet(s, "imya", { club: p.club.id }));
+  if (!list.length) return "";
+  const ryad = (p) => `<details class="igr-p"><summary><span>${esc(p.name)}${moiKluby(L).length > 1 ? `<small>${esc(p.club.name)}</small>` : ""}</span>
+    <span class="ispr">Исправить имя</span></summary><form class="forma" data-forma="imya"><input type="hidden" name="id" value="${esc(p.id)}">
+    ${fld("Имя и фамилия", `<input name="name" maxlength="40" required value="${esc(p.name)}">`)}
+    <button class="btn b1" type="submit">Сохранить имя</button></form></details>`;
+  return `<details class="blk"><summary>Игроки (${list.length})${icon("down")}</summary>${list.map(ryad).join("")}</details>`;
+}
+
 export function pult(L) {
   const s = { rol: SOST.rol, klub: SOST.klub };
   if (!mozhet(s, "pult")) return bar("#/profil") + title("Пульт") + '<div class="empty">Пульт есть у организатора, админа и судьи клуба.</div>';
@@ -54,6 +66,7 @@ export function pult(L) {
       ${fld("Имя и фамилия", '<input name="name" maxlength="40" required placeholder="Ахмед Исаев">')}${klubPole(L)}
       <p class="sub">Игрок без Telegram: матчи и очки копятся, профиль он заберёт позже.</p>
       <button class="btn b1" type="submit">Добавить игрока</button></form></details>`;
+    h += igrokiPulta(L, s);
   }
   if (mozhet(s, "priglasit-sudya")) {
     const roli = mozhet(s, "priglasit-admin") ? [["admin", "Админ клуба"], ["sudya", "Судья клуба"]] : [["sudya", "Судья клуба"]];
@@ -115,6 +128,11 @@ export function bindPult(root, ctx) {
       } else if (vid === "igrok") {
         await zapis(opsIgrok(novyiId("p"), name, d.club));
         toast("Игрок добавлен");
+        await ctx.obnovit();
+      } else if (vid === "imya") {
+        if (!name) throw new Error("Впишите имя.");
+        await zapis(opsImya(d.id, name));
+        toast("Имя исправлено");
         await ctx.obnovit();
       } else if (vid === "klub") {
         const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || novyiId("c");

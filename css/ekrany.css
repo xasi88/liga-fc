@@ -106,3 +106,12 @@ a.pan.ryad{padding:var(--s3) var(--s4);border:0}
 .kn{display:flex;gap:var(--s2)}
 .kn .btn{width:auto;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s3);font-size:15px}
 .btn:disabled{opacity:.5}
+/* Игроки клуба (0.3.1): в клубе список без мест, в пульте имя с кнопкой «Исправить имя». */
+.list .r.igr{grid-template-columns:minmax(0,1fr) auto;gap:var(--s3)}
+.list .r.igr .o small{color:var(--text-2);font-size:12px;font-weight:400}
+.igr-p{border-top:1px solid var(--line)}
+.blk .igr-p summary{font:600 16px var(--font-body);text-transform:none;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:52px;padding:0 var(--s4);cursor:pointer}
+.igr-p summary::-webkit-details-marker{display:none}
+.igr-p summary small{display:block;color:var(--text-2);font-size:12px}
+.igr-p .ispr{font-family:var(--font-body);flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700;font-size:14px}
+.igr-p[open] .ispr{color:var(--text-2)}

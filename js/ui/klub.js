@@ -1,7 +1,7 @@
 // Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=8ca7aa1d";
-import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=d4dd13b5";
+import { SOST } from "../sostoyanie.js?v=d4dd13b5";
 
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 
@@ -44,7 +44,16 @@ export function klub(L, id) {
       `</div><a class="btn b3" href="#/tablicy/klub/${id}/${season.id}">Вся таблица</a></div>`;
   }
   if (!ch && !fl && !nt && !tbl.length) h += '<div class="empty">В клубе ещё не было турниров. Первый турнир появится здесь.</div>';
-  return h;
+  return h + igrokiKluba(L, id);
+}
+
+// Все игроки клуба, и без матчей тоже: только что добавленный игрок виден сразу.
+function igrokiKluba(L, id) {
+  const list = L.clubPlayers(id);
+  if (!list.length) return "";
+  return `<div class="pan"><div class="lbl">Игроки клуба (${list.length})</div><div class="list">` +
+    list.map((p) => `<a class="r igr" href="#/igrok/${esc(p.id)}"><span class="nm">${esc(p.name)}</span>` +
+      `<span class="o">${p.elo === null ? '<small>нет матчей</small>' : p.elo}</span></a>`).join("") + "</div></div>";
 }
 
 export function row(L, r) {

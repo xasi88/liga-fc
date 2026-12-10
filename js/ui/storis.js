@@ -2,9 +2,9 @@
 // После свежей победы: заголовок победы и цифры этого турнира. Без победы: «Игрок Лиги FC» и цифры сезона.
 // Ачивок на картинке нет: её размер всегда один.
 
-import { bar, dateLong, icon, title, toast } from "./vid.js?v=8ca7aa1d";
-import { battleResult, placements } from "../calc/turnir.js?v=8ca7aa1d";
-import { goals, plays, result, winner } from "../calc/match.js?v=8ca7aa1d";
+import { bar, dateLong, icon, title, toast } from "./vid.js?v=d4dd13b5";
+import { battleResult, placements } from "../calc/turnir.js?v=d4dd13b5";
+import { goals, plays, result, winner } from "../calc/match.js?v=d4dd13b5";
 
 const W = 1080, H = 1920, FRESH_DAYS = 7;
 

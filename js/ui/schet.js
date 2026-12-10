@@ -2,12 +2,12 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, title, toast } from "./vid.js?v=8ca7aa1d";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=8ca7aa1d";
-import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
-import { uid, zapis } from "../fb.js?v=8ca7aa1d";
-import { STAGES, scoreText } from "../calc/match.js?v=8ca7aa1d";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsZakryt, proverkaMatcha } from "../deystviya.js?v=8ca7aa1d";
+import { bar, dateLong, esc, title, toast } from "./vid.js?v=d4dd13b5";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=d4dd13b5";
+import { SOST } from "../sostoyanie.js?v=d4dd13b5";
+import { uid, zapis } from "../fb.js?v=d4dd13b5";
+import { STAGES, scoreText } from "../calc/match.js?v=d4dd13b5";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsZakryt, proverkaMatcha } from "../deystviya.js?v=d4dd13b5";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);

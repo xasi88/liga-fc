@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=8ca7aa1d";
+import { STAGES } from "./calc/match.js?v=d4dd13b5";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -39,6 +39,8 @@ export function mozhet(s, chto, tour) {
     case "priglasit-sudya": case "turnir": case "igrok": return org || admin;
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     case "podtverdit": case "pravit": case "zakryt": return !!tour && (org || (admin && svoi && otkryt));
+    // Исправить имя игрока: третий аргумент здесь игрок ({ club }).
+    case "imya": return !!tour && (org || (admin && tour.club === s.klub));
     case "otkryt": return !!tour && org && !!tour.closed;
     default: return false;
   }
@@ -77,6 +79,11 @@ export function opsKlub(id, name, town, order) {
 
 export function opsIgrok(id, name, club) {
   return [{ path: "players/" + id, data: { name, club }, est: false }];
+}
+
+// Исправить имя игрока: только поле name, игрок должен быть в базе.
+export function opsImya(id, name) {
+  return [{ path: "players/" + id, data: { name }, chast: true, est: true }];
 }
 
 export function opsTurnir(id, { name, club, season, date }) {

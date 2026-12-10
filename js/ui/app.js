@@ -1,22 +1,22 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=8ca7aa1d";
-import { buildLiga } from "../calc/liga.js?v=8ca7aa1d";
-import { bar, nav, title } from "./vid.js?v=8ca7aa1d";
-import { bindKlub, klub, kluby } from "./klub.js?v=8ca7aa1d";
-import { tablicy } from "./tablicy.js?v=8ca7aa1d";
-import { lch, turnir, turniry } from "./turniry.js?v=8ca7aa1d";
-import { achivki, igrok } from "./profil.js?v=8ca7aa1d";
-import { sravnit } from "./sravnenie.js?v=8ca7aa1d";
-import { bindStoris, storis } from "./storis.js?v=8ca7aa1d";
-import { proverkaAchivok } from "./proverka.js?v=8ca7aa1d";
-import { SOST } from "../sostoyanie.js?v=8ca7aa1d";
-import { ktoVoshel } from "../vhod.js?v=8ca7aa1d";
-import { obnovit, vDb, zapas } from "../baza.js?v=8ca7aa1d";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=8ca7aa1d";
-import { bindPult, pult } from "./pult.js?v=8ca7aa1d";
-import { bindSchet, schet } from "./schet.js?v=8ca7aa1d";
+import { makeProba } from "../proba.js?v=d4dd13b5";
+import { buildLiga } from "../calc/liga.js?v=d4dd13b5";
+import { bar, nav, title } from "./vid.js?v=d4dd13b5";
+import { bindKlub, klub, kluby } from "./klub.js?v=d4dd13b5";
+import { tablicy } from "./tablicy.js?v=d4dd13b5";
+import { lch, turnir, turniry } from "./turniry.js?v=d4dd13b5";
+import { achivki, igrok } from "./profil.js?v=d4dd13b5";
+import { sravnit } from "./sravnenie.js?v=d4dd13b5";
+import { bindStoris, storis } from "./storis.js?v=d4dd13b5";
+import { proverkaAchivok } from "./proverka.js?v=d4dd13b5";
+import { SOST } from "../sostoyanie.js?v=d4dd13b5";
+import { ktoVoshel } from "../vhod.js?v=d4dd13b5";
+import { obnovit, vDb, zapas } from "../baza.js?v=d4dd13b5";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=d4dd13b5";
+import { bindPult, pult } from "./pult.js?v=d4dd13b5";
+import { bindSchet, schet } from "./schet.js?v=d4dd13b5";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");

@@ -1,9 +1,9 @@
 // Части карточки игрока: золотая карточка, паутинка, строка ачивок и сетка ачивок.
 // Правило показа ачивок (спецификация): значки одного размера, в карточке 6 последних и кнопка «Все ачивки (N)».
 
-import { esc, icon } from "./vid.js?v=8ca7aa1d";
-import { AXES } from "../calc/igrok.js?v=8ca7aa1d";
-import { earned, LEVEL_NAMES } from "../calc/achivki.js?v=8ca7aa1d";
+import { esc, icon } from "./vid.js?v=d4dd13b5";
+import { AXES } from "../calc/igrok.js?v=d4dd13b5";
+import { earned, LEVEL_NAMES } from "../calc/achivki.js?v=d4dd13b5";
 
 export const ACH_IN_ROW = 6;
 
