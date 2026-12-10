@@ -1,12 +1,15 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=40bb89a0";
-import { playerStats } from "./igrok.js?v=40bb89a0";
-import { achievements } from "./achivki.js?v=40bb89a0";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=40bb89a0";
+import { computeElo } from "./elo.js?v=425c6f16";
+import { playerStats } from "./igrok.js?v=425c6f16";
+import { achievements } from "./achivki.js?v=425c6f16";
+import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=425c6f16";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=425c6f16";
 
-export function buildLiga(db) {
+export function buildLiga(db, segodnya = segodnyaMestnoe()) {
+  // Сезоны по календарю (0.4.5): сезон турнира по его дате, записанные в базе сезоны не нужны.
+  db = { ...db, tours: db.tours.map((t) => (t.date ? { ...t, season: sezonPoDate(t.date).id } : t)), seasons: vseSezony(db.tours.map((t) => t.date), segodnya) };
   const playersById = new Map(db.players.map((p) => [p.id, p]));
   const clubsById = new Map(db.clubs.map((c) => [c.id, c]));
   const toursById = new Map(db.tours.map((t) => [t.id, t]));
@@ -34,15 +37,15 @@ export function buildLiga(db) {
     else conquest.delete(t.club);
   }
 
-  // Текущий сезон: последний незакрытый (0.4.3). Все закрыты: сезона нет, пока организатор не начнёт новый.
-  const lastSeason = db.seasons.length ? db.seasons[db.seasons.length - 1] : null;
-  const currentSeason = lastSeason && !lastSeason.closed ? lastSeason.id : null;
+  // Текущий сезон: по сегодняшней дате.
+  const sezon = sezonPoDate(segodnya);
+  const currentSeason = sezon.id;
   const mePlayer = db.me ? playersById.get(db.me) : null;
   // Клуб «по умолчанию» для экранов: домашний клуб игрока, иначе первый клуб лиги.
   const myClub = mePlayer ? mePlayer.club : db.clubs.length ? db.clubs[0].id : null;
 
   return {
-    db, playersById, clubsById, toursById, elo, eloTable, eloRank, conquest, currentSeason, lastSeason,
+    db, playersById, clubsById, toursById, elo, eloTable, eloRank, conquest, currentSeason, sezon,
     me: db.me, myClub,
     player: (id) => playersById.get(id),
     club: (id) => clubsById.get(id),

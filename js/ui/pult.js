@@ -3,12 +3,12 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=40bb89a0";
-import { ROLI } from "./profil.js?v=40bb89a0";
-import { SOST } from "../sostoyanie.js?v=40bb89a0";
-import { uid, zapis } from "../fb.js?v=40bb89a0";
-import { bindSezon, sezonPulta } from "./sezon.js?v=40bb89a0";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=40bb89a0";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=425c6f16";
+import { ROLI } from "./profil.js?v=425c6f16";
+import { SOST } from "../sostoyanie.js?v=425c6f16";
+import { uid, zapis } from "../fb.js?v=425c6f16";
+import { sezonPulta } from "./sezon.js?v=425c6f16";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=425c6f16";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -65,7 +65,7 @@ export function pult(L) {
   let h = bar("#/profil") + title("Пульт", SOST.rol === "org" ? "Организатор лиги" : `${ROLI[SOST.rol].replace(/^./, (x) => x.toUpperCase())}, ${c ? c.name : "клуб не найден"}`);
 
   if (mozhet(s, "turnir")) {
-    const net = !L.currentSeason && SOST.rol !== "org" ? '<p class="sub">Сезона сейчас нет: новый сезон начинает организатор.</p>' : "";
+    const net = "";
     // Новый турнир по шагам с жеребьёвкой (0.4.0): экран js/ui/novyi.js.
     h += `${net}<a class="btn b1" href="#/novyi/new" style="margin-bottom:var(--s3)">${icon("cup")}Новый турнир</a>`;
   }
@@ -116,7 +116,6 @@ export function oshibkaTekst(e) {
 
 // ctx: { L, obnovit } от app.js. obnovit: догрузить базу и перерисовать экран.
 export function bindPult(root, ctx) {
-  bindSezon(root, ctx);
   root.querySelectorAll("form[data-forma]").forEach((f) => f.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(f));
