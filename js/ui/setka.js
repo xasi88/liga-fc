@@ -1,9 +1,9 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon } from "./vid.js?v=11e37da3";
-import { STAGES } from "../calc/match.js?v=11e37da3";
-import { plan } from "../calc/setka.js?v=11e37da3";
+import { esc, icon } from "./vid.js?v=b375a8a2";
+import { STAGES } from "../calc/match.js?v=b375a8a2";
+import { plan } from "../calc/setka.js?v=b375a8a2";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 
@@ -53,7 +53,7 @@ export function pokazTurnira(L, t, ms, o = {}) {
   }
 
   if (p.setka.length) {
-    h += '<div class="stage">Плей-офф</div>';
+    h += `<div class="stage">${t.vid === "bitva" ? "Серия до 3 побед" : "Плей-офф"}</div>`;
     // Матч за 3-е место играют перед финалом: он и стоит выше.
     for (const r of p.setka) {
       if (r.stage === "f" && p.third) h += `<div class="lbl" style="margin-top:var(--s3)">${STAGES["3rd"]}</div><div class="pan setka">${stroka(L, p.third, o)}</div>`;

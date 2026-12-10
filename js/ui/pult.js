@@ -3,11 +3,11 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=11e37da3";
-import { ROLI } from "./profil.js?v=11e37da3";
-import { SOST } from "../sostoyanie.js?v=11e37da3";
-import { uid, zapis } from "../fb.js?v=11e37da3";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=11e37da3";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=b375a8a2";
+import { ROLI } from "./profil.js?v=b375a8a2";
+import { SOST } from "../sostoyanie.js?v=b375a8a2";
+import { uid, zapis } from "../fb.js?v=b375a8a2";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=b375a8a2";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -23,7 +23,8 @@ const klubPole = (L) => {
 function turniryKluba(L) {
   const sudya = SOST.rol === "sudya";
   const list = L.db.tours
-    .filter((t) => t.kind === "club" && (SOST.rol === "org" || t.club === SOST.klub) && !(sudya && t.closed))
+    // Организатор видит все турниры: клубов, лиги, Лигу чемпионов и битвы (0.4.2).
+    .filter((t) => (SOST.rol === "org" || (t.kind === "club" && t.club === SOST.klub)) && !(sudya && t.closed))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .slice(0, 12);
   if (!list.length) return '<div class="empty">Турниров пока нет.</div>';

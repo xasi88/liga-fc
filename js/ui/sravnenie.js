@@ -1,9 +1,9 @@
 // Сравнение двух игроков: личные встречи, блоки карточки рядом, паутинки друг на друге.
 
-import { bar, esc, icon, title } from "./vid.js?v=11e37da3";
-import { radar } from "./karta.js?v=11e37da3";
-import { headToHead } from "../calc/igrok.js?v=11e37da3";
-import { earned } from "../calc/achivki.js?v=11e37da3";
+import { bar, esc, icon, title } from "./vid.js?v=b375a8a2";
+import { radar } from "./karta.js?v=b375a8a2";
+import { headToHead } from "../calc/igrok.js?v=b375a8a2";
+import { earned } from "../calc/achivki.js?v=b375a8a2";
 
 export function sravnit(L, a, b) {
   if (!L.player(a)) return bar() + '<div class="empty">Игрок не найден</div>';

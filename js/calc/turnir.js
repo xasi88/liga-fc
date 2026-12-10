@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=11e37da3";
+import { byTime, goals, loser, result, winner } from "./match.js?v=b375a8a2";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -114,6 +114,7 @@ export function tourPoints(t, ms) {
 
 // Турнир закончен: сыгран финал. Круговой: сыграны все матчи всех кругов.
 export function isFinished(ms, t) {
+  if (t && t.kind === "battle") return !!battleResult(ms).winner;
   if (krug(t)) {
     const n = (t.sostav || []).length;
     return n > 1 && ms.filter((m) => m.stage === "group").length >= (n * (n - 1) / 2) * (t.krugi || 1);

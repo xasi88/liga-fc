@@ -2,14 +2,14 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=11e37da3";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=11e37da3";
-import { SOST } from "../sostoyanie.js?v=11e37da3";
-import { uid, zapis } from "../fb.js?v=11e37da3";
-import { STAGES, scoreText } from "../calc/match.js?v=11e37da3";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=11e37da3";
-import { pokazTurnira } from "./setka.js?v=11e37da3";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=11e37da3";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=b375a8a2";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=b375a8a2";
+import { SOST } from "../sostoyanie.js?v=b375a8a2";
+import { uid, zapis } from "../fb.js?v=b375a8a2";
+import { STAGES, scoreText } from "../calc/match.js?v=b375a8a2";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=b375a8a2";
+import { pokazTurnira } from "./setka.js?v=b375a8a2";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=b375a8a2";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -154,7 +154,7 @@ export function bindSchet(root, ctx, id) {
     ev.preventDefault();
     const t = ctx.L.tour(id);
     const m = izFormy(f);
-    const oshibka = proverkaMatcha(m);
+    const oshibka = proverkaMatcha(m, t);
     if (oshibka) return toast(oshibka);
     f.querySelector("button[type=submit]").disabled = true;
     if (pravka) return zapisat(opsSpisok(ctx.Z.tours[id], pravka.id, m), "Матч исправлен");

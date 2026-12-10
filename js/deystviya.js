@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=11e37da3";
+import { STAGES } from "./calc/match.js?v=b375a8a2";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -39,7 +39,7 @@ export function mozhet(s, chto, tour) {
     case "priglasit-sudya": case "turnir": case "igrok": return org || admin;
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     // Жеребьёвка заново: только до первого счёта (решение автора 2026-12-10).
-    case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
+    case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && tour.vid !== "bitva" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
     case "podtverdit": case "pravit": case "zakryt": return !!tour && (org || (admin && svoi && otkryt));
     // Исправить имя игрока: третий аргумент здесь игрок ({ club }).
     case "imya": return !!tour && (org || (admin && tour.club === s.klub));
@@ -51,8 +51,9 @@ export function mozhet(s, chto, tour) {
 }
 
 // Проверка матча до записи. Возвращает текст ошибки или null.
-export function proverkaMatcha(m) {
-  if (!STAGES[m.stage] || m.stage === "b") return "Выберите этап.";
+// tour: турнир. Этап «Битва чемпионов» (b) только в битве.
+export function proverkaMatcha(m, tour) {
+  if (!STAGES[m.stage] || (m.stage === "b") !== (!!tour && tour.kind === "battle")) return "Выберите этап.";
   if (m.stage === "group" && !/^[A-H]$/.test(m.g || "")) return "Выберите группу.";
   if (!m.a || !m.b) return "Выберите обоих игроков.";
   if (m.a === m.b) return "Игрок не может играть сам с собой.";
@@ -93,9 +94,11 @@ export function opsImya(id, name) {
 }
 
 // Турнир. С жеребьёвкой (0.4.0): vid (gp, olimp, krug), sostav, и gr, posev или krugi.
-export function opsTurnir(id, { name, club, season, date, vid, sostav, gr, posev, krugi }) {
-  const data = { name, club, season, date, kind: "club", m: [] };
+// Вид (0.4.2, только организатор): club, league, cl (Лига чемпионов), battle (Битва чемпионов: home, guest, guestClub).
+export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub }) {
+  const data = { name, club, season, date, kind, m: [] };
   if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {});
+  if (kind === "battle") Object.assign(data, { home, guest, guestClub });
   return [{ path: "tours/" + id, data, est: false }];
 }
 

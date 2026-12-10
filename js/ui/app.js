@@ -1,23 +1,23 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=11e37da3";
-import { buildLiga } from "../calc/liga.js?v=11e37da3";
-import { bar, nav, title } from "./vid.js?v=11e37da3";
-import { bindKlub, klub, kluby } from "./klub.js?v=11e37da3";
-import { tablicy } from "./tablicy.js?v=11e37da3";
-import { lch, turnir, turniry } from "./turniry.js?v=11e37da3";
-import { achivki, igrok } from "./profil.js?v=11e37da3";
-import { sravnit } from "./sravnenie.js?v=11e37da3";
-import { bindStoris, storis } from "./storis.js?v=11e37da3";
-import { proverkaAchivok } from "./proverka.js?v=11e37da3";
-import { SOST } from "../sostoyanie.js?v=11e37da3";
-import { ktoVoshel } from "../vhod.js?v=11e37da3";
-import { obnovit, vDb, zapas } from "../baza.js?v=11e37da3";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=11e37da3";
-import { bindPult, pult } from "./pult.js?v=11e37da3";
-import { bindSchet, schet } from "./schet.js?v=11e37da3";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=11e37da3";
+import { makeProba } from "../proba.js?v=b375a8a2";
+import { buildLiga } from "../calc/liga.js?v=b375a8a2";
+import { bar, nav, title } from "./vid.js?v=b375a8a2";
+import { bindKlub, klub, kluby } from "./klub.js?v=b375a8a2";
+import { tablicy } from "./tablicy.js?v=b375a8a2";
+import { lch, turnir, turniry } from "./turniry.js?v=b375a8a2";
+import { achivki, igrok } from "./profil.js?v=b375a8a2";
+import { sravnit } from "./sravnenie.js?v=b375a8a2";
+import { bindStoris, storis } from "./storis.js?v=b375a8a2";
+import { proverkaAchivok } from "./proverka.js?v=b375a8a2";
+import { SOST } from "../sostoyanie.js?v=b375a8a2";
+import { ktoVoshel } from "../vhod.js?v=b375a8a2";
+import { obnovit, vDb, zapas } from "../baza.js?v=b375a8a2";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=b375a8a2";
+import { bindPult, pult } from "./pult.js?v=b375a8a2";
+import { bindSchet, schet } from "./schet.js?v=b375a8a2";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=b375a8a2";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -41,7 +41,13 @@ if (tg) { tg.ready(); tg.expand(); }
 const tgNazad = tg && tg.BackButton && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1") ? tg.BackButton : null;
 if (tgNazad) tgNazad.onClick(() => { const s = document.querySelector("#app .bar .back"); if (s) s.click(); });
 
+// Telegram при запуске кладёт свои данные в адрес после # (#tgWebAppData=...). Это не экран:
+// открываем главную и убираем эти данные из адреса, чтобы «назад» не вёл на них (плашка «Нет такого экрана»).
+const tgAdres = (h) => /^#?\/?tgWebApp|=/.test(h);
+if (tgAdres(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/klub");
+
 function route(ev, sam = false) {
+  if (tgAdres(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/klub");
   const parts = (location.hash.replace(/^#\/?/, "") || "klub").split("/").map(decodeURIComponent);
   const [r, a, b, c] = parts;
   const myClub = L.myClub;
@@ -68,7 +74,7 @@ function route(ev, sam = false) {
     case "pult": tab = "profil"; html = pult(L); break;
     case "schet": tab = "profil"; html = schet(L, a); break;
     case "novyi":
-      if (a === "new") { sbrosNovyi(); history.replaceState(null, "", "#/novyi"); }
+      if (a === "new" || a === "cl" || a === "battle") { sbrosNovyi(a === "new" ? null : a); history.replaceState(null, "", "#/novyi"); }
       else if (a && SOST.rezhim === "proba") probaNovyi(L, +a);
       tab = "profil"; html = novyi(L); break;
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';

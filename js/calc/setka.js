@@ -6,15 +6,17 @@
 // остальное случай; нечётное число: в туре один отдыхает, в олимпийке сильнейшие проходят первый круг без игры;
 // матч за 3-е место и в олимпийке.
 
-import { loser, STAGES, winner } from "./match.js?v=11e37da3";
-import { groupTable } from "./turnir.js?v=11e37da3";
+import { loser, STAGES, winner } from "./match.js?v=b375a8a2";
+import { groupTable } from "./turnir.js?v=b375a8a2";
 
 export const VIDY = {
   gp: ["Группы и плей-офф", "Сначала группы, из каждой выходят двое. Дальше на вылет до финала."],
   olimp: ["Олимпийка", "На вылет с первого матча. Проиграл: выбыл."],
   krug: ["Круговой", "Каждый играет с каждым. Побеждает первый в таблице."],
 };
-export const MIN = { gp: 3, olimp: 2, krug: 2 };
+// Битва чемпионов (0.4.2): серия двух чемпионов до 3 побед, не больше 5 матчей. В выборе вида не показывается.
+export const BITVA = ["Битва чемпионов", "Серия двух чемпионов залов до 3 побед, не больше 5 матчей."];
+export const MIN = { gp: 3, olimp: 2, krug: 2, bitva: 2 };
 export const MAX = 32;
 export const BUKVY = "ABCDEFGH";
 // Этап по числу игроков в раунде сетки.
@@ -103,6 +105,7 @@ export function posevOlimp(ids, elo, rnd = Math.random) {
 export function zhrebiy(vid, ids, { grupp = sovetGrupp(ids.length), krugi = 1 } = {}, elo, rnd = Math.random) {
   if (vid === "gp") return { gr: zhrebiyGrupp(ids, grupp, elo, rnd) };
   if (vid === "olimp") return { posev: posevOlimp(ids, elo, rnd) };
+  if (vid === "bitva") return {};
   return { krugi: krugi === 2 ? 2 : 1 };
 }
 
@@ -126,6 +129,7 @@ export function plan(t, ms) {
     if (m) used.add(m);
     return m || null;
   };
+  if (t.vid === "bitva") return planBitvy(t, naiti);
   const gr = gruppyTurnira(t);
   const krugi = t.vid === "krug" ? t.krugi || 1 : 1;
   const tury = [], gruppy = {};
@@ -208,6 +212,21 @@ export function plan(t, ms) {
     for (const fx of r.fxs) if (!fx.bye) fx.n = ++n;
   }
   return { tury, gruppy, setka, third };
+}
+
+// Битва чемпионов: матчи серии по одному, пока у кого-то нет 3 побед. Гость слева, как на экране битвы.
+function planBitvy(t, naiti) {
+  const [home, guest] = t.sostav || [];
+  const pobedy = new Map(), fxs = [];
+  for (let i = 0; i < 5; i++) {
+    const m = naiti("b", null, guest, home);
+    const fx = { stage: "b", a: guest, b: home, la: "", lb: "", m, w: m ? winner(m) : null, lo: m ? loser(m) : null, n: i + 1 };
+    fxs.push(fx);
+    if (!m) break;
+    pobedy.set(fx.w, (pobedy.get(fx.w) || 0) + 1);
+    if (pobedy.get(fx.w) >= 3) break;
+  }
+  return { tury: [], gruppy: {}, setka: [{ stage: "b", fxs }], third: null };
 }
 
 // Порядок этапов: счёт матча нельзя менять, когда сыграны матчи следующего этапа (от него зависят пары).
