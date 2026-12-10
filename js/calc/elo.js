@@ -1,7 +1,7 @@
 // Общий рейтинг лиги: Эло по всем матчам всех клубов (спецификация, «Правила игры», п. 5).
 // Все виды матчей идут в Эло, в том числе Битва чемпионов и Лига чемпионов.
 
-import { byTime, result } from "./match.js?v=01807c69";
+import { byTime, result } from "./match.js?v=135799e1";
 
 export const ELO_START = 1500;
 export const ELO_K = 32;

@@ -11,4 +11,5 @@ export const SOST = {
   priglashenie: null, // "ok" или текст ошибки, если открыли по ссылке-приглашению
   oshibka: null,      // почему вход или база недоступны
   kak: null,          // «Смотреть как» (js/kak.js): { byl: {rol, klub, igrok}, rol }, только у организатора
+  lyudi: null,        // пользователи лиги для блока «Админы и судьи», только у организатора (js/ui/lyudi.js)
 };

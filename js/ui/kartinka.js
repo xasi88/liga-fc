@@ -1,7 +1,7 @@
 // Общее для картинок 1080x1920 (0.5.4): фон стадиона, шапка со знаком, плитки, флаг, кнопка «Поделиться».
 // Карточка игрока: js/ui/storis.js. Сравнение двух игроков: js/ui/sravnenie-k.js.
 
-import { toast } from "./vid.js?v=01807c69";
+import { toast } from "./vid.js?v=135799e1";
 
 export const W = 1080, H = 1920;
 

@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=01807c69";
+import { FIREBASE } from "./firebase-config.js?v=135799e1";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -39,9 +39,21 @@ export async function vhodBylo() {
   if (auth && auth.until > Date.now()) return auth;
   const s = JSON.parse(store.get(STORE) || "null");
   if (!s || !s.refresh) return null;
-  const j = await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, { grant_type: "refresh_token", refresh_token: s.refresh });
+  let j;
+  try {
+    j = await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, { grant_type: "refresh_token", refresh_token: s.refresh });
+  } catch (e) {
+    // Ключ мёртвый (аккаунт удалён или ключ отозван): забыть его, человек войдёт заново по ссылке.
+    if (/USER_NOT_FOUND|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_DISABLED/.test(e.message)) { store.set(STORE, "null"); auth = null; return null; }
+    throw e;
+  }
   return keep(j.user_id, j.id_token, j.refresh_token, j.expires_in);
 }
+
+// Ключ входа как строка (0.5.6): его копия лежит в облаке Telegram (js/oblako.js),
+// чтобы роль шла за аккаунтом Telegram на любое устройство.
+export const klyuchVhoda = () => { const v = store.get(STORE); return v && v !== "null" ? v : null; };
+export function postavitKlyuch(v) { store.set(STORE, v); auth = null; }
 
 // Вход с созданием аккаунта, если его ещё нет.
 export async function vhod() {

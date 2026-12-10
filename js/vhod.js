@@ -4,8 +4,9 @@
 // Обе записи идут разом, правила базы (firestore.rules) пропускают их, только если код жив.
 // Имя и фото берём из Telegram: это подпись к роли, роль от них не зависит.
 
-import { SOST } from "./sostoyanie.js?v=01807c69";
-import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=01807c69";
+import { SOST } from "./sostoyanie.js?v=135799e1";
+import { doc, klyuchVhoda, postavitKlyuch, uid, vhod, vhodBylo, zapis } from "./fb.js?v=135799e1";
+import { izOblaka, sverka, vOblako } from "./oblako.js?v=135799e1";
 
 export function tgUser() {
   const tg = globalThis.Telegram && Telegram.WebApp;
@@ -57,7 +58,7 @@ export async function prinyat(kod) {
   if (!inv) return "Ссылка не найдена. Попросите новую.";
   // Ту же ссылку открыли снова (кнопка в чате Telegram остаётся): роль уже выдана, ошибки нет.
   if (inv.used && inv.by === me) return "";
-  if (inv.used) return "Ссылка уже использована. Попросите новую.";
+  if (inv.used) return "Эту ссылку уже принял другой человек. Попросите новую.";
   if (inv.until && inv.until < new Date().toISOString()) return "Срок ссылки прошёл. Попросите новую.";
   const u = await doc("users/" + me).catch(() => null);
   const r = poPriglasheniyu(u, inv, kod, tgUser() || { tg: 0, name: "", photo: "" });
@@ -78,6 +79,10 @@ export async function prinyat(kod) {
 export async function ktoVoshel() {
   SOST.polzovatel = tgUser();
   SOST.rol = "gost";
+  // Вход идёт за аккаунтом Telegram (0.5.6): ключ из облака Telegram главнее ключа этого устройства.
+  const obl = await izOblaka();
+  const sv = sverka(klyuchVhoda(), obl);
+  if (sv.vzyat) postavitKlyuch(sv.vzyat);
   const kod = kodPriglasheniya();
   if (kod) {
     const oshibka = await prinyat(kod).catch(() => "Не получилось принять ссылку. Проверьте интернет и откройте её ещё раз.");
@@ -86,8 +91,7 @@ export async function ktoVoshel() {
   }
   try {
     const a = await vhodBylo();
-    if (!a) return SOST;
-    const u = await doc("users/" + a.uid);
+    const u = a && await doc("users/" + a.uid);
     if (u) {
       SOST.rol = u.role;
       SOST.igrok = u.player || null;
@@ -96,5 +100,8 @@ export async function ktoVoshel() {
   } catch (e) {
     SOST.oshibka = "вход не удался (" + e.message + ")";
   }
+  // Ключ этого устройства новый или обновился: положить копию в облако Telegram.
+  const mest = klyuchVhoda();
+  if (mest && mest !== obl) vOblako(mest);
   return SOST;
 }

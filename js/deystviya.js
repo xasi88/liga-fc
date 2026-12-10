@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=01807c69";
+import { STAGES } from "./calc/match.js?v=135799e1";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -84,6 +84,17 @@ export function opsPriglashenie(role, club, me, k = kod(), now = Date.now(), pla
   if (club) data.club = club;
   if (player) data.player = player;
   return [{ path: "invites/" + k, data, est: false }];
+}
+
+// Люди с ролью в клубе (0.5.6): админы и судьи, сначала админы, потом по имени. users: все пользователи.
+export function sRolyu(users) {
+  return users.filter((u) => u.role === "admin" || u.role === "sudya")
+    .sort((a, b) => (a.role === b.role ? String(a.name || "").localeCompare(String(b.name || ""), "ru") : a.role === "admin" ? -1 : 1));
+}
+
+// Организатор снимает роль админа или судьи: человек с профилем игрока остаётся игроком, без профиля гость.
+export function opsSnyat(u) {
+  return [{ path: "users/" + u.id, data: { role: u.player ? "igrok" : "gost", club: null }, chast: true, est: true }];
 }
 
 export function opsKlub(id, name, town, order) {
