@@ -3,11 +3,12 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=b375a8a2";
-import { ROLI } from "./profil.js?v=b375a8a2";
-import { SOST } from "../sostoyanie.js?v=b375a8a2";
-import { uid, zapis } from "../fb.js?v=b375a8a2";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=b375a8a2";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=5749552a";
+import { ROLI } from "./profil.js?v=5749552a";
+import { SOST } from "../sostoyanie.js?v=5749552a";
+import { uid, zapis } from "../fb.js?v=5749552a";
+import { bindSezon, sezonPulta } from "./sezon.js?v=5749552a";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=5749552a";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -55,7 +56,7 @@ export function pult(L) {
   let h = bar("#/profil") + title("Пульт", SOST.rol === "org" ? "Организатор лиги" : `${ROLI[SOST.rol].replace(/^./, (x) => x.toUpperCase())}, ${c ? c.name : "клуб не найден"}`);
 
   if (mozhet(s, "turnir")) {
-    const net = !L.currentSeason ? '<p class="sub">Сезона ещё нет: его задаёт организатор.</p>' : "";
+    const net = !L.currentSeason && SOST.rol !== "org" ? '<p class="sub">Сезона сейчас нет: новый сезон начинает организатор.</p>' : "";
     // Новый турнир по шагам с жеребьёвкой (0.4.0): экран js/ui/novyi.js.
     h += `${net}<a class="btn b1" href="#/novyi/new" style="margin-bottom:var(--s3)">${icon("cup")}Новый турнир</a>`;
   }
@@ -79,6 +80,8 @@ export function pult(L) {
       ${fld("Село или город", '<input name="town" maxlength="30" required placeholder="Валерик">')}
       <button class="btn b1" type="submit">Добавить клуб</button></form></details>`;
   }
+  // Сезоны (0.4.3): только организатор.
+  if (SOST.rol === "org") h += sezonPulta(L);
   // Свёрнутые действия сверху, список турниров ниже: так «Пригласить» не уходит вниз.
   return h + '<div class="stage">Турниры и счёт</div>' + turniryKluba(L);
 }
@@ -104,6 +107,7 @@ export function oshibkaTekst(e) {
 
 // ctx: { L, obnovit } от app.js. obnovit: догрузить базу и перерисовать экран.
 export function bindPult(root, ctx) {
+  bindSezon(root, ctx);
   root.querySelectorAll("form[data-forma]").forEach((f) => f.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(f));

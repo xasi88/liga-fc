@@ -1,9 +1,9 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon } from "./vid.js?v=b375a8a2";
-import { STAGES } from "../calc/match.js?v=b375a8a2";
-import { plan } from "../calc/setka.js?v=b375a8a2";
+import { esc, icon } from "./vid.js?v=5749552a";
+import { STAGES } from "../calc/match.js?v=5749552a";
+import { plan } from "../calc/setka.js?v=5749552a";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 

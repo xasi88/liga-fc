@@ -1,11 +1,11 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=b375a8a2";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=b375a8a2";
-import { eloChangeSince } from "../calc/elo.js?v=b375a8a2";
-import { STAGE_NAMES } from "../calc/turnir.js?v=b375a8a2";
-import { VERSII } from "../version.js?v=b375a8a2";
-import { SOST } from "../sostoyanie.js?v=b375a8a2";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=5749552a";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=5749552a";
+import { eloChangeSince } from "../calc/elo.js?v=5749552a";
+import { STAGE_NAMES } from "../calc/turnir.js?v=5749552a";
+import { VERSII } from "../version.js?v=5749552a";
+import { SOST } from "../sostoyanie.js?v=5749552a";
 
 // Роли по спецификации: организатор, админ клуба, судья, игрок, гость.
 export const ROLI = { org: "организатор", admin: "админ клуба", sudya: "судья клуба", igrok: "игрок", gost: "гость" };

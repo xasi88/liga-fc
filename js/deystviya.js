@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=b375a8a2";
+import { STAGES } from "./calc/match.js?v=5749552a";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -141,6 +141,14 @@ export function opsSpisok(tourRaw, mId, novyi) {
 // Счёт судьи, который ждал подтверждения в этом турнире, тоже убрать.
 export function opsUdalit(tourId, zhdutIds = []) {
   return [{ path: "tours/" + tourId, data: { del: true }, chast: true }, ...zhdutIds.map((id) => ({ path: "scores/" + id, data: { del: true }, chast: true }))];
+}
+
+// Сезоны (0.4.3, только организатор). Закрыть: дата конца и closed. Новый сезон: имя и дата начала.
+export function opsSezonZakryt(id, to) {
+  return [{ path: "seasons/" + id, data: { closed: true, to }, chast: true }];
+}
+export function opsSezonNovyi(id, name, from) {
+  return [{ path: "seasons/" + id, data: { name, from }, est: false }];
 }
 
 export function opsZakryt(tourId, closed = true) {

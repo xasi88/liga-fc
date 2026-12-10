@@ -4,13 +4,16 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, esc, icon, title, toast } from "./vid.js?v=b375a8a2";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=b375a8a2";
-import { pokazTurnira } from "./setka.js?v=b375a8a2";
-import { SOST } from "../sostoyanie.js?v=b375a8a2";
-import { zapis } from "../fb.js?v=b375a8a2";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=b375a8a2";
-import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=b375a8a2";
+import { bar, esc, icon, title, toast } from "./vid.js?v=5749552a";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=5749552a";
+import { pokazTurnira } from "./setka.js?v=5749552a";
+import { SOST } from "../sostoyanie.js?v=5749552a";
+import { zapis } from "../fb.js?v=5749552a";
+import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=5749552a";
+import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=5749552a";
+import { bezChempiona } from "./sezon.js?v=5749552a";
+// Сезон турнира: турниры клуба и лиги только в открытый сезон. Лига чемпионов и битва: и после закрытия сезона.
+const sezon = (L, kind) => L.currentSeason || (kind === "cl" || kind === "battle" ? (L.lastSeason || {}).id || null : null);
 
 const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -30,7 +33,7 @@ function shag1(L) {
   const org = SOST.rol === "org";
   const vid = org ? fld("Что проводим", vybor("kind", KINDY, W.kind)) : "";
   const klub = kluby.length > 1 ? fld(org ? "Клуб или зал-хозяин" : "Клуб", vybor("club", kluby.map((c) => [c.id, c.name]), W.club)) : "";
-  const net = !L.currentSeason ? '<p class="sub">Сезона ещё нет: его задаёт организатор.</p>' : "";
+  const net = !sezon(L, W.kind) ? '<p class="sub">Сезона сейчас нет: новый сезон начинает организатор в пульте.</p>' : "";
   return `<form class="forma pan" data-forma="shag1">${net}
     ${vid}${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name)}">`)}
     ${fld("Дата", `<input name="date" type="date" required value="${esc(W.date)}">`)}${klub}
@@ -59,7 +62,7 @@ function shag3(L) {
   const ch = chemp ? chempiony(L) : [];
   const sovet = W.kind === "battle" ? "Отметьте двух чемпионов: хозяина зала и гостя." : "Отмечены чемпионы всех залов. Можно убрать или добавить.";
   const verh = chemp ? `<div class="lbl">Чемпионы залов</div><div class="pan uch">${ch.map((id) => L.player(id)).filter(Boolean)
-    .map((p) => galka(L, { ...p, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null })).join("") || '<p class="sub">Чемпионов пока нет: чемпион зала появляется после законченного турнира клуба.</p>'}</div><p class="sub">${sovet}</p>` : "";
+    .map((p) => galka(L, { ...p, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null })).join("") || '<p class="sub">Чемпионов пока нет: чемпион зала появляется после законченного турнира клуба.</p>'}</div><p class="sub">${sovet}</p>${bezChempiona(L)}` : "";
   // Выбранные из других клубов: сверху списка, чтобы их было видно.
   const chuzhie = W.sostav.filter((id) => !svoi.some((p) => p.id === id) && !ch.includes(id)).map((id) => L.player(id)).filter(Boolean)
     .map((p) => ({ ...p, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null }));
@@ -146,7 +149,7 @@ export function bindNovyi(root, ctx) {
     if (d.club && d.club !== W.club) { W.club = d.club; W.sostav = []; }
     const kind = SOST.rol === "org" && KINDY.some(([k]) => k === d.kind) ? d.kind : "club";
     if (kind !== W.kind) { W.kind = kind; W.sostav = []; W.vid = ""; }
-    if (!L().currentSeason) return toast("Сезона ещё нет: его задаёт организатор.");
+    if (!sezon(L(), W.kind)) return toast("Сезона сейчас нет: новый сезон начинает организатор в пульте.");
     // Лига чемпионов и битва: чемпионы отмечены сразу. Битва: сразу участники, вид «серия».
     if (W.kind === "cl" && !W.sostav.length) W.sostav = chempiony(L());
     if (W.kind === "battle") {
@@ -213,7 +216,7 @@ export function bindNovyi(root, ctx) {
         const id = novyiId("t");
         try {
           const bit = W.vid === "bitva" ? { home: W.sostav[0], guest: W.sostav[1], guestClub: (L().player(W.sostav[1]) || {}).club || null } : {};
-          await zapis(opsTurnir(id, { name: W.name, club: W.club, season: L().currentSeason, date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z, ...bit }));
+          await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezon(L(), W.kind), date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z, ...bit }));
           toast("Турнир создан");
           W = null;
           await ctx.obnovit();

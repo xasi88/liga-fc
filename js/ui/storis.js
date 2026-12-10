@@ -2,9 +2,9 @@
 // После свежей победы: заголовок победы и цифры этого турнира. Без победы: «Игрок Лиги FC» и цифры сезона.
 // Ачивок на картинке нет: её размер всегда один.
 
-import { bar, dateLong, icon, title, toast } from "./vid.js?v=b375a8a2";
-import { battleResult, placements } from "../calc/turnir.js?v=b375a8a2";
-import { goals, plays, result, winner } from "../calc/match.js?v=b375a8a2";
+import { bar, dateLong, icon, title, toast } from "./vid.js?v=5749552a";
+import { battleResult, placements } from "../calc/turnir.js?v=5749552a";
+import { goals, plays, result, winner } from "../calc/match.js?v=5749552a";
 
 const W = 1080, H = 1920, FRESH_DAYS = 7;
 
@@ -42,9 +42,10 @@ export function storyData(L, id, today = new Date().toISOString().slice(0, 10)) 
     const fin = x.t.kind === "battle" ? `Серия ${count(x.ms).w}:${x.ms.length - count(x.ms).w}` : `Финал ${f}:${a}`;
     return { head: x.head, sub: `${x.t.name}, ${dateLong(x.t.date)}`, line: fin, nums: count(x.ms) };
   }
-  const season = L.db.seasons.find((s) => s.id === L.currentSeason);
-  const ms = L.db.matches.filter((m) => m.date >= season.from && m.date <= season.to);
-  return { head: "Игрок Лиги FC", sub: `Сезон ${season.name.toLowerCase()}`, line: `Эло ${L.stats(id).main.elo}`, nums: count(ms) };
+  // Сезон идёт или последний закрытый. Сезона нет: все матчи. У нового сезона нет даты конца.
+  const season = L.db.seasons.find((s) => s.id === L.currentSeason) || L.lastSeason;
+  const ms = L.db.matches.filter((m) => !season || (m.date >= (season.from || "") && m.date <= (season.to || "9999")));
+  return { head: "Игрок Лиги FC", sub: season ? `Сезон ${season.name.toLowerCase()}` : "Все матчи", line: `Эло ${L.stats(id).main.elo}`, nums: count(ms) };
 }
 
 function tok(name) {

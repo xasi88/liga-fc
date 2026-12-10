@@ -2,14 +2,14 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=b375a8a2";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=b375a8a2";
-import { SOST } from "../sostoyanie.js?v=b375a8a2";
-import { uid, zapis } from "../fb.js?v=b375a8a2";
-import { STAGES, scoreText } from "../calc/match.js?v=b375a8a2";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=b375a8a2";
-import { pokazTurnira } from "./setka.js?v=b375a8a2";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=b375a8a2";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=5749552a";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=5749552a";
+import { SOST } from "../sostoyanie.js?v=5749552a";
+import { uid, zapis } from "../fb.js?v=5749552a";
+import { STAGES, scoreText } from "../calc/match.js?v=5749552a";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=5749552a";
+import { pokazTurnira } from "./setka.js?v=5749552a";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=5749552a";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -119,7 +119,7 @@ export function schet(L, id) {
 }
 
 // Вопрос «вы уверены?»: в Telegram своим окном, в браузере обычным.
-function sprosit(text) {
+export function sprosit(text) {
   const tg = globalThis.Telegram && Telegram.WebApp;
   if (tg && tg.initData && tg.showConfirm) return new Promise((r) => tg.showConfirm(text, r));
   return Promise.resolve(confirm(text));
