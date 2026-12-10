@@ -3,13 +3,13 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=5a15a310";
-import { ROLI } from "./profil.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
-import { uid, zapis } from "../fb.js?v=5a15a310";
-import { sezonPulta } from "./sezon.js?v=5a15a310";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=5a15a310";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=5a15a310";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=01807c69";
+import { ROLI } from "./profil.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { uid, zapis } from "../fb.js?v=01807c69";
+import { sezonPulta } from "./sezon.js?v=01807c69";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=01807c69";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=01807c69";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -113,12 +113,26 @@ const pokazSsylku = (k) => {
 };
 
 // Ошибка базы простыми словами.
+export const netSvyazi = (e) => { const t = String(e && e.message || e); return !/PERMISSION|PRECONDITION|ALREADY_EXISTS|UNAUTH/i.test(t) && /fetch|network|Failed|Load failed/i.test(t); };
+export const izmenilos = (e) => /FAILED_PRECONDITION|precondition|ALREADY_EXISTS/.test(String(e && e.message || e));
 export function oshibkaTekst(e) {
   const t = String(e && e.message || e);
   if (/PERMISSION|permission/.test(t)) return "Нет прав на это действие.";
-  if (/FAILED_PRECONDITION|precondition|ALREADY_EXISTS/.test(t)) return "Данные успели измениться. Обновили, повторите.";
-  if (/fetch|network|Failed/.test(t)) return "Нет связи. Проверьте интернет.";
+  if (izmenilos(e)) return "Данные успели измениться. Обновили, повторите.";
+  if (/UNAUTH|нет входа|TOKEN|CREDENTIAL/i.test(t)) return "Вход устарел. Закройте лигу и откройте снова.";
+  if (netSvyazi(e)) return "Нет связи. Проверьте интернет.";
   return "Не получилось: " + t;
+}
+
+// Игрок с таким именем уже есть в клубе (0.5.5): спросить, чтобы не завести одного человека дважды.
+export async function imyaZanyato(L, name, club) {
+  const n = name.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+  const est = L.db.players.some((p) => p.club === club && p.name.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ") === n);
+  if (!est) return false;
+  const text = `Игрок «${name}» уже есть в этом клубе. Добавить ещё одного с тем же именем?`;
+  const tg = globalThis.Telegram && Telegram.WebApp;
+  const da = tg && tg.initData && tg.showConfirm ? await new Promise((r) => tg.showConfirm(text, r)) : confirm(text);
+  return !da;
 }
 
 // ctx: { L, obnovit } от app.js. obnovit: догрузить базу и перерисовать экран.
@@ -140,6 +154,7 @@ export function bindPult(root, ctx) {
         f.querySelector(".itog").innerHTML = pokazSsylku(k);
         toast("Ссылка создана");
       } else if (vid === "igrok") {
+        if (await imyaZanyato(L, name, d.club)) { btn.disabled = false; return; }
         await zapis(opsIgrok(novyiId("p"), name, d.club));
         toast("Игрок добавлен");
         await ctx.obnovit();
@@ -156,6 +171,7 @@ export function bindPult(root, ctx) {
       }
     } catch (e) {
       toast(oshibkaTekst(e));
+      if (izmenilos(e)) await ctx.obnovit();
     }
     btn.disabled = false;
   }));

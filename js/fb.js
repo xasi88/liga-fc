@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=5a15a310";
+import { FIREBASE } from "./firebase-config.js?v=01807c69";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -94,6 +94,8 @@ export async function izmeneniya(col, since) {
 
 // Один документ или null.
 export async function doc(path) {
+  // Вход живёт час: устарел, берём новый по ключу обновления.
+  if (auth && auth.until <= Date.now()) await vhodBylo().catch(() => {});
   const headers = auth ? { Authorization: "Bearer " + auth.idToken } : {};
   const r = await fetch(`${BASE}/${path}?key=${KEY}`, { headers });
   if (r.status === 404) return null;
@@ -123,7 +125,10 @@ export function zapisi(ops) {
   });
 }
 
+// Вход живёт час (0.5.5): приложение открыто дольше, перед записью берём новый по ключу обновления.
 export async function zapis(ops) {
   if (!auth) throw new Error("нет входа");
-  return post(`${BASE}:commit?key=${KEY}`, { writes: zapisi(ops) }, auth.idToken);
+  const a = await vhodBylo();
+  if (!a) throw new Error("нет входа");
+  return post(`${BASE}:commit?key=${KEY}`, { writes: zapisi(ops) }, a.idToken);
 }

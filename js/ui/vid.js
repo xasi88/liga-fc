@@ -1,7 +1,7 @@
 // Общие кусочки экранов: значки, шапка, имена, даты. Вид по docs/Брендбук.md.
 // Значки свои: линия 2, скруглённые концы, 24 точки. Без звёзд и крестов (общий запрет).
 
-import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { SOST } from "../sostoyanie.js?v=01807c69";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -64,6 +64,12 @@ export function title(h, sub) {
 export function playerLink(L, id, cls = "") {
   const p = L.player(id);
   return `<a class="pl-link ${cls}" href="#/igrok/${id}">${esc(p ? p.name : "?")}</a>`;
+}
+
+// Слово по числу: slovo(1, "тур", "тура", "туров").
+export function slovo(n, odin, dva, mnogo) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return a > 10 && a < 20 ? mnogo : b === 1 ? odin : b > 1 && b < 5 ? dva : mnogo;
 }
 
 export function placeClass(n) {

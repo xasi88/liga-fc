@@ -1,9 +1,9 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon } from "./vid.js?v=5a15a310";
-import { STAGES } from "../calc/match.js?v=5a15a310";
-import { plan } from "../calc/setka.js?v=5a15a310";
+import { esc, icon, slovo } from "./vid.js?v=01807c69";
+import { STAGES } from "../calc/match.js?v=01807c69";
+import { plan } from "../calc/setka.js?v=01807c69";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 
@@ -25,7 +25,7 @@ function stroka(L, fx, o) {
   return `<div class="m fx">${row}</div>`;
 }
 
-const matchey = (n) => (n === 1 ? "матч" : n > 1 && n < 5 ? "матча" : "матчей");
+const matchey = (n) => slovo(n, "матч", "матча", "матчей");
 
 function tablica(L, rows, zagolovok) {
   return `<div class="stage">${esc(zagolovok)}</div><div class="list gtbl"><div class="r h"><span>#</span><span>Игрок</span><span class="t">Разн.</span><span class="t">Очки</span></div>` +
@@ -51,7 +51,7 @@ export function pokazTurnira(L, t, ms, o = {}) {
   if (p.tury.length) {
     const tury = p.tury.map((tur) => `<div class="lbl tur">Тур ${tur.n}</div>${tur.matches.map((fx) => stroka(L, fx, o)).join("")}` +
       (tur.otdyh.length ? `<div class="otd">Отдыхает: ${tur.otdyh.map((id) => imya(L, id)).join(", ")}</div>` : "")).join("");
-    h += `<details class="blk" ${o.otkryto ? "open" : ""}><summary>Расписание: ${p.tury.length} ${p.tury.length < 5 ? "тура" : "туров"}${icon("down")}</summary><div class="rasp">${tury}</div></details>`;
+    h += `<details class="blk" ${o.otkryto ? "open" : ""}><summary>Расписание: ${p.tury.length} ${slovo(p.tury.length, "тур", "тура", "туров")}${icon("down")}</summary><div class="rasp">${tury}</div></details>`;
   }
 
   if (p.setka.length) {

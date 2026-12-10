@@ -1,9 +1,9 @@
 // Экран «Клуб» (главный): чемпион зала (первый в таблице сезона), ближайший турнир, идут сейчас, последние события,
 // топ таблицы, игроки свёрнуто. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
-import { battleResult, podium } from "../calc/turnir.js?v=5a15a310";
+import { bar, dateLong, dateShort, esc, icon, placeClass, slovo, title, toast } from "./vid.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { battleResult, podium } from "../calc/turnir.js?v=01807c69";
 
 const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
@@ -13,7 +13,7 @@ export function kluby(L) {
     const ch = L.champion(c.id);
     return `<a class="pan club-list" href="#/klub/${c.id}"><span><b>${esc(c.name)}</b><small>${esc(c.town)}${ch ? " · чемпион " + esc(L.player(ch.id).name) : ""}</small></span>${icon("next")}</a>`;
   }).join("");
-  return bar() + title("Клубы лиги", `${L.db.clubs.length} игротеки. Карта с метками будет во второй версии.`) + rows;
+  return bar() + title("Клубы лиги", `${L.db.clubs.length} ${slovo(L.db.clubs.length, "игротека", "игротеки", "игротек")} в лиге.`) + rows;
 }
 
 export function klub(L, id) {

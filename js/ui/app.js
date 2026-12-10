@@ -1,26 +1,26 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=5a15a310";
-import { buildLiga } from "../calc/liga.js?v=5a15a310";
-import { bar, nav, title } from "./vid.js?v=5a15a310";
-import { bindKlub, klub, kluby } from "./klub.js?v=5a15a310";
-import { tablicy } from "./tablicy.js?v=5a15a310";
-import { lch, turnir, turniry } from "./turniry.js?v=5a15a310";
-import { achivki, igrok } from "./profil.js?v=5a15a310";
-import { sravnit } from "./sravnenie.js?v=5a15a310";
-import { bindStoris, storis } from "./storis.js?v=5a15a310";
-import { proverkaAchivok } from "./proverka.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
-import { ktoVoshel } from "../vhod.js?v=5a15a310";
-import { obnovit, vDb, zapas } from "../baza.js?v=5a15a310";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=5a15a310";
-import { bindPult, pult } from "./pult.js?v=5a15a310";
-import { bindSchet, schet } from "./schet.js?v=5a15a310";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=5a15a310";
-import { bindZapis } from "./zapis.js?v=5a15a310";
-import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=5a15a310";
-import { vklyuchit, vosstanovit } from "../kak.js?v=5a15a310";
+import { makeProba } from "../proba.js?v=01807c69";
+import { buildLiga } from "../calc/liga.js?v=01807c69";
+import { bar, nav, title } from "./vid.js?v=01807c69";
+import { bindKlub, klub, kluby } from "./klub.js?v=01807c69";
+import { tablicy } from "./tablicy.js?v=01807c69";
+import { lch, turnir, turniry } from "./turniry.js?v=01807c69";
+import { achivki, igrok } from "./profil.js?v=01807c69";
+import { sravnit } from "./sravnenie.js?v=01807c69";
+import { bindStoris, storis } from "./storis.js?v=01807c69";
+import { proverkaAchivok } from "./proverka.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { ktoVoshel } from "../vhod.js?v=01807c69";
+import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=01807c69";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=01807c69";
+import { bindPult, pult } from "./pult.js?v=01807c69";
+import { bindSchet, schet } from "./schet.js?v=01807c69";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=01807c69";
+import { bindZapis } from "./zapis.js?v=01807c69";
+import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=01807c69";
+import { vklyuchit, vosstanovit } from "../kak.js?v=01807c69";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -66,7 +66,20 @@ if (tgNazad) tgNazad.onClick(() => { const s = document.querySelector("#app .bar
 const tgAdres = (h) => /^#?\/?tgWebApp|=/.test(h);
 if (tgAdres(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/klub");
 
+// Ошибка на экране (0.5.5): вместо пустого экрана плашка и путь на главную.
 function route(ev, sam = false) {
+  try {
+    risovat(sam);
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = bar() + title("Экран не открылся") + `<p class="sub">Ошибка: ${String(e && e.message || e).replace(/[<&]/g, "")}. Сообщите организатору.</p><a class="btn b1" href="#/klub">На главную</a>`;
+    menu.innerHTML = nav("klub");
+    if (/^#?\/?klub$/.test(location.hash) || !location.hash) app.querySelector("a.btn").remove();
+  }
+  if (ev) dogruzit(45000);
+}
+
+function risovat(sam) {
   if (tgAdres(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/klub");
   const parts = (location.hash.replace(/^#\/?/, "") || "klub").split("/").map(decodeURIComponent);
   const [r, a, b, c] = parts;
@@ -129,6 +142,7 @@ const CTX = {
     try {
       const { z } = await obnovit(Z);
       Z = z;
+      svezhee = Date.now();
       L = sobrat();
     } catch (e) {
       SOST.oshibka = "база недоступна (" + e.message + ")";
@@ -136,6 +150,30 @@ const CTX = {
     route(null, true);
   },
 };
+
+// Тихая догрузка (0.5.5): счёт судьи и новые матчи приходят сами, лигу не надо открывать заново.
+// Когда: человек вернулся в приложение, перешёл на другой экран, раз в 90 секунд на экране турнира и счёта.
+// Читается только изменённое. Человек печатает или открыто окно счёта: экран не трогаем, обновим при переходе.
+let svezhee = Date.now(), idet = false;
+async function dogruzit(neChashche) {
+  if (PROBA || idet || !gotovo || document.hidden || Date.now() - svezhee < neChashche) return;
+  idet = true;
+  try {
+    const { z, n } = await obnovit(Z, ZHIVYE);
+    Z = z;
+    svezhee = Date.now();
+    SOST.oshibka = null;
+    if (n) {
+      L = sobrat();
+      const a = document.activeElement;
+      const zanyat = (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || app.querySelector('form[data-forma="match"]') || /^#\/?novyi/.test(location.hash);
+      if (!zanyat) route(null, true);
+    }
+  } catch { /* нет связи: человек видит прежние данные */ }
+  idet = false;
+}
+document.addEventListener("visibilitychange", () => dogruzit(20000));
+setInterval(() => { if (/^#\/?(turnir|schet)\//.test(location.hash)) dogruzit(90000); }, 30000);
 
 window.addEventListener("hashchange", route);
 bindVyiti(CTX);

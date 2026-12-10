@@ -2,15 +2,15 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=5a15a310";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
-import { uid, zapis } from "../fb.js?v=5a15a310";
-import { STAGES, scoreText } from "../calc/match.js?v=5a15a310";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=5a15a310";
-import { pokazTurnira } from "./setka.js?v=5a15a310";
-import { zapisTurnira } from "./zapis.js?v=5a15a310";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=5a15a310";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=01807c69";
+import { fld, netSvyazi, oshibkaTekst, vybor } from "./pult.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { uid, zapis } from "../fb.js?v=01807c69";
+import { STAGES, scoreText } from "../calc/match.js?v=01807c69";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=01807c69";
+import { pokazTurnira } from "./setka.js?v=01807c69";
+import { zapisTurnira } from "./zapis.js?v=01807c69";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=01807c69";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -98,6 +98,12 @@ export function schet(L, id) {
     const pravit = mozhet(st, "pravit", t);
     if (vnesti) h += `<p class="sub">Нажмите на матч, чтобы ${pravit ? "внести или исправить" : "внести"} счёт.</p>`;
     h += pokazTurnira(L, t, ms, { vnesti, pravit, otkryto: true, zhdet: (fx) => zhdut.some((x) => para(x, fx)) });
+    // Матч внесли дважды (0.5.5): лишний виден тому, кто может его убрать.
+    const lishnie = plan(t, ms).lishnie;
+    if (lishnie.length && mozhet(st, "ubrat", t)) {
+      h += '<div class="stage">Лишние матчи</div><div class="pan" style="display:block"><p class="sub" style="margin:0 0 var(--s2)">Этим матчам нет места в расписании: похоже, счёт внесли дважды. Они идут в таблицу и рейтинг, пока их не убрать.</p>' +
+        lishnie.map((m) => strokaMatcha(L, m, kn("ubrat", m.id, "Убрать", "b3"))).join("") + "</div>";
+    }
     if (mozhet(st, "zhrebiy", { ...t, m: ms }) && !zhdut.length) h += `<div class="btns">${kn("zhrebiy", t.id, "Жеребьёвка заново")}</div>`;
   }
   if (zhdut.length) {
@@ -149,11 +155,15 @@ export function bindSchet(root, ctx, id) {
       toast(gotovo);
     } catch (e) {
       toast(oshibkaTekst(e));
+      // Нет связи (0.5.5): окно счёта остаётся, введённое не пропадает, можно нажать ещё раз.
+      if (netSvyazi(e)) { const k = root.querySelector('form[data-forma="match"] button[type=submit]'); if (k) k.disabled = false; return; }
     }
     pravka = null;
     vybran = null;
     await ctx.obnovit();
   };
+  // Матч уже есть в расписании (0.5.5): второй раз тот же матч не вносим.
+  const dvoinoi = (t, m) => !!t.vid && plan(t, [...ctx.L.matchesOf(id), { ...m, id: "novyi" }]).lishnie.some((x) => x.id === "novyi");
   const f = root.querySelector('form[data-forma="match"]');
   if (f) f.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -161,6 +171,7 @@ export function bindSchet(root, ctx, id) {
     const m = izFormy(f);
     const oshibka = proverkaMatcha(m, t);
     if (oshibka) return toast(oshibka);
+    if (!pravka && dvoinoi(t, m)) return toast("Этот матч уже внесён. Чтобы изменить счёт, нажмите на него в расписании.");
     f.querySelector("button[type=submit]").disabled = true;
     // Судья исправляет: исправление ждёт подтверждения админа (решение автора 2026-12-10).
     if (pravka && SOST.rol === "sudya") return zapisat(opsSchet(s(), uid(), t, { ...m, id: pravka.id }, true), "Исправление отправлено админу");
@@ -199,7 +210,9 @@ export function bindSchet(root, ctx, id) {
         } catch (e) { toast(oshibkaTekst(e)); }
         return;
       }
-      case "podtverdit": return score && zapisat(opsPodtverdit(score, ctx.Z.tours[id]), "Счёт подтверждён");
+      case "podtverdit":
+        if (score && !ctx.L.matchesOf(id).some((y) => y.id === score.id) && dvoinoi(L.tour(id), score)) return toast("Этот матч уже внесён. Уберите запись судьи кнопкой «Нет».");
+        return score && zapisat(opsPodtverdit(score, ctx.Z.tours[id]), "Счёт подтверждён");
       case "otklonit": return score && zapisat(opsOtklonit(score), "Счёт убран");
       case "ubrat": if (await sprosit("Убрать матч из турнира?")) zapisat(opsSpisok(ctx.Z.tours[id], x, null), "Матч убран"); return;
       case "zakryt": if (await sprosit("Закрыть турнир? После этого счёт меняет только организатор.")) zapisat(opsZakryt(id), "Турнир закрыт"); return;

@@ -4,15 +4,15 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=5a15a310";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=5a15a310";
-import { pokazTurnira } from "./setka.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
-import { zapis } from "../fb.js?v=5a15a310";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=5a15a310";
-import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=5a15a310";
-import { bezChempiona } from "./sezon.js?v=5a15a310";
-import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=5a15a310";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=01807c69";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=01807c69";
+import { pokazTurnira } from "./setka.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { zapis } from "../fb.js?v=01807c69";
+import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=01807c69";
+import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=01807c69";
+import { bezChempiona } from "./sezon.js?v=01807c69";
+import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=01807c69";
 
 const segodnya = segodnyaMestnoe;
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -85,7 +85,7 @@ function shag4() {
     h += '<div class="lbl">Сколько групп</div><div class="pan">' + variantyGrupp(n).map((G) => {
       const r = razmery(n, G);
       const po = r[0] === r[G - 1] ? `по ${r[0]}` : `по ${r[G - 1]}-${r[0]}`;
-      return `<button class="btn ${G === g ? "b1" : "b2"} var" type="button" data-do="grupp" data-n="${G}">${G === 1 ? "Одна группа" : G + " группы"} ${po}${G === sovetGrupp(n) ? " (совет)" : ""}</button>`;
+      return `<button class="btn ${G === g ? "b1" : "b2"} var" type="button" data-do="grupp" data-n="${G}">${G === 1 ? "Одна группа" : G + (G > 4 ? " групп" : " группы")} ${po}${G === sovetGrupp(n) ? " (совет)" : ""}</button>`;
     }).join("") + "</div>";
     const vyhod = 2 * g;
     h += `<p class="sub">Из каждой группы выходят двое: ${vyhod} игроков, дальше ${vyhod === 2 ? "сразу финал" : vyhod === 4 ? "1/2 финала" : vyhod === 8 ? "1/4 финала" : "1/8 финала"}. Проигравшие в 1/2 играют за 3-е место.</p>`;
@@ -188,7 +188,7 @@ export function bindNovyi(root, ctx) {
   if (fi) fi.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const name = (new FormData(fi).get("name") || "").trim();
-    if (!name) return;
+    if (!name || await imyaZanyato(L(), name, W.club)) return;
     fi.querySelector("button").disabled = true;
     const id = novyiId("p");
     try {
@@ -252,6 +252,7 @@ export function bindNovyi(root, ctx) {
         } catch (e) {
           toast(oshibkaTekst(e));
           b.disabled = false;
+          if (izmenilos(e)) await ctx.obnovit();
         }
       }
     }

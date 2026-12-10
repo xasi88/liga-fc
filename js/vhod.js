@@ -4,8 +4,8 @@
 // Обе записи идут разом, правила базы (firestore.rules) пропускают их, только если код жив.
 // Имя и фото берём из Telegram: это подпись к роли, роль от них не зависит.
 
-import { SOST } from "./sostoyanie.js?v=5a15a310";
-import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=5a15a310";
+import { SOST } from "./sostoyanie.js?v=01807c69";
+import { doc, uid, vhod, vhodBylo, zapis } from "./fb.js?v=01807c69";
 
 export function tgUser() {
   const tg = globalThis.Telegram && Telegram.WebApp;
@@ -20,26 +20,56 @@ export function kodPriglasheniya() {
   return new URLSearchParams(location.search).get("inv");
 }
 
-// Принять приглашение. Возвращает текст ошибки или null.
+// Старшинство ролей: по ссылке роль не понижается.
+const VES = { gost: 0, igrok: 1, sudya: 2, admin: 3, org: 4 };
+
+// Что записать пользователю по приглашению (0.5.5, решение автора 2026-12-10: у человека может быть
+// и роль в клубе, и свой профиль игрока). u: пользователь из базы или null. Возвращает { data } или { oshibka }.
+//   человека ещё нет: новая запись с ролью из ссылки;
+//   ссылка игроку: к роли добавляется профиль игрока, роль и клуб остаются;
+//   ссылка админа или судьи: роль и клуб из ссылки, профиль игрока остаётся.
+export function poPriglasheniyu(u, inv, kod, tg) {
+  const podpis = { tg: tg.tg, name: tg.name, photo: tg.photo, at: new Date() };
+  if (!u) {
+    const data = { role: inv.role, inv: kod, ...podpis };
+    if (inv.club) data.club = inv.club;
+    if (inv.player) data.player = inv.player;
+    return { data, novyi: true };
+  }
+  if (inv.role === "igrok") {
+    if (!inv.player) return { oshibka: "В ссылке нет игрока. Попросите новую." };
+    if (u.player && u.player !== inv.player) return { oshibka: "К вам уже привязан другой профиль игрока. Объединить профили может организатор." };
+    return { data: { player: inv.player, inv: kod, ...podpis } };
+  }
+  if (u.role === "org") return { oshibka: "Вы организатор: эта ссылка вам не нужна." };
+  if (u.role === inv.role && (u.club || null) === (inv.club || null)) return { oshibka: "Эта роль у вас уже есть." };
+  if ((VES[u.role] || 0) > (VES[inv.role] || 0)) return { oshibka: "У вас роль выше, чем в ссылке. Сменить роль может организатор." };
+  const data = { role: inv.role, inv: kod, ...podpis };
+  if (inv.club) data.club = inv.club;
+  return { data };
+}
+
+// Принять приглашение. Возвращает текст ошибки, null (принято) или "" (эту ссылку человек уже принял раньше).
 export async function prinyat(kod) {
   await vhod();
+  const me = uid();
   const inv = await doc("invites/" + kod).catch(() => null);
   if (!inv) return "Ссылка не найдена. Попросите новую.";
+  // Ту же ссылку открыли снова (кнопка в чате Telegram остаётся): роль уже выдана, ошибки нет.
+  if (inv.used && inv.by === me) return "";
   if (inv.used) return "Ссылка уже использована. Попросите новую.";
   if (inv.until && inv.until < new Date().toISOString()) return "Срок ссылки прошёл. Попросите новую.";
-  const me = uid();
-  const u = tgUser() || { tg: 0, name: "", photo: "" };
-  const user = { role: inv.role, inv: kod, tg: u.tg, name: u.name, photo: u.photo, at: new Date() };
-  if (inv.club) user.club = inv.club;
-  if (inv.player) user.player = inv.player;
+  const u = await doc("users/" + me).catch(() => null);
+  const r = poPriglasheniyu(u, inv, kod, tgUser() || { tg: 0, name: "", photo: "" });
+  if (r.oshibka) return r.oshibka;
   const { upd, id, ...staroe } = inv;
   try {
     await zapis([
-      { path: "users/" + me, data: user, est: false },
+      r.novyi ? { path: "users/" + me, data: r.data, est: false } : { path: "users/" + me, data: r.data, chast: true, est: true },
       { path: "invites/" + kod, data: { ...staroe, until: staroe.until ? new Date(staroe.until) : undefined, used: true, by: me, at: new Date() }, est: true },
     ]);
   } catch (e) {
-    return "Не получилось принять ссылку (" + e.message + ").";
+    return /PERMISSION/i.test(e.message) ? "Ссылка не подошла. Попросите новую у того, кто её дал." : "Не получилось принять ссылку. Проверьте интернет и откройте её ещё раз.";
   }
   return null;
 }
@@ -50,8 +80,8 @@ export async function ktoVoshel() {
   SOST.rol = "gost";
   const kod = kodPriglasheniya();
   if (kod) {
-    const oshibka = await prinyat(kod);
-    SOST.priglashenie = oshibka || "ok";
+    const oshibka = await prinyat(kod).catch(() => "Не получилось принять ссылку. Проверьте интернет и откройте её ещё раз.");
+    SOST.priglashenie = oshibka === "" ? null : oshibka || "ok";
     history.replaceState(null, "", location.pathname + location.hash);
   }
   try {

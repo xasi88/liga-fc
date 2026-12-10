@@ -1,8 +1,8 @@
 // Статистика игрока, паутинка и общий рейтинг карточки. Всё считается из матчей.
 // Блоки карточки и веса рейтинга: спецификация, «Статистика и ачивки» (утверждено 2026-12-07).
 
-import { byTime, goals, plays, result, winner } from "./match.js?v=5a15a310";
-import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=5a15a310";
+import { byTime, goals, plays, result, winner } from "./match.js?v=01807c69";
+import { battleResult, isFinished, placements, podium, POINTS, stageRank, tourMatches } from "./turnir.js?v=01807c69";
 
 // Веса общего рейтинга (сумма 1).
 export const WEIGHTS = { res: 0.30, form: 0.20, atk: 0.15, def: 0.15, stab: 0.10, tours: 0.10 };
@@ -65,7 +65,8 @@ export function spider(my, tourPts) {
 
 // Полная статистика игрока. ctx: { tours, matches, clubs, elo, eloRank, playersById }.
 export function playerStats(pid, ctx) {
-  const all = ctx.matches.filter((m) => plays(m, pid)).sort(byTime);
+  // Неявка (техническое 0:3) в личную статистику не идёт (решение автора 2026-12-10, 0.5.5): только в таблицу турнира.
+  const all = ctx.matches.filter((m) => plays(m, pid) && !m.teh).sort(byTime);
   const my = all.map((m) => ({ m, pid, r: result(m, pid) }));
   const rs = my.map((x) => x.r);
   const w = rs.filter((r) => r === "w").length, d = rs.filter((r) => r === "d").length;
@@ -144,7 +145,7 @@ export function playerStats(pid, ctx) {
 
 // Личные встречи двух игроков.
 export function headToHead(a, b, matches) {
-  const ms = matches.filter((m) => plays(m, a) && plays(m, b)).sort(byTime);
+  const ms = matches.filter((m) => plays(m, a) && plays(m, b) && !m.teh).sort(byTime);
   let wa = 0, wb = 0, dr = 0, ga = 0, gb = 0;
   for (const m of ms) {
     const r = result(m, a);

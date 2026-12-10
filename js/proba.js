@@ -51,7 +51,7 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
-import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=5a15a310";
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=01807c69";
 
 export function makeProba() {
   const r = rng(SEED);

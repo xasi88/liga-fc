@@ -7,7 +7,7 @@
 // scores: счёт, который внёс судья и ещё не подтвердил админ. В расчёты не идёт.
 // Удалённое помечено полем del: true, чтобы запас на телефоне тоже его убрал.
 
-import { izmeneniya, LS } from "./fb.js?v=5a15a310";
+import { izmeneniya, LS } from "./fb.js?v=01807c69";
 
 // Запас v2 (шаг 3): у документов есть _t, время записи. Старый запас без _t не берём.
 const ZAPAS = "liga-fc-baza2";
@@ -28,13 +28,15 @@ export function zapas() {
 // Догрузить изменения в запас. Возвращает запас и сколько документов пришло.
 // Время последнего изменения своё у каждой коллекции: не прочиталась одна, другие не теряют своё.
 // scores (счёт, ждёт админа) не обязателен: без него лига всё равно открывается.
-export async function obnovit(z = zapas()) {
+// kol (0.5.5): какие коллекции догружать. Тихая догрузка берёт только то, что меняется во время турнира.
+export const ZHIVYE = ["players", "tours", "scores", "zayavki"];
+export async function obnovit(z = zapas(), kol = KOLLEKCII) {
   if (typeof z.since !== "object") z.since = {};
-  const prishlo = await Promise.all(KOLLEKCII.map((c) =>
+  const prishlo = await Promise.all(kol.map((c) =>
     izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores" || c === "zayavki") return []; throw e; })));
   let n = 0;
   prishlo.forEach((docs, i) => {
-    const c = KOLLEKCII[i];
+    const c = kol[i];
     const col = (z[c] = z[c] || {});
     for (const d of docs) {
       n++;

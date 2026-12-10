@@ -6,8 +6,8 @@
 // остальное случай; нечётное число: в туре один отдыхает, в олимпийке сильнейшие проходят первый круг без игры;
 // матч за 3-е место и в олимпийке.
 
-import { loser, STAGES, winner } from "./match.js?v=5a15a310";
-import { groupTable } from "./turnir.js?v=5a15a310";
+import { loser, STAGES, winner } from "./match.js?v=01807c69";
+import { groupTable } from "./turnir.js?v=01807c69";
 
 export const VIDY = {
   gp: ["Группы и плей-офф", "Сначала группы, из каждой выходят двое. Дальше на вылет до финала."],
@@ -119,7 +119,7 @@ export function gruppyTurnira(t) {
 const nazv = (stage) => (STAGES[stage] || "").replace(" финала", "");
 
 // Полный план турнира из жеребьёвки и сыгранных матчей.
-// tury: [{ n, matches: [fx], otdyh: [id] }]; gruppy: { A: { done, table } }; setka: [{ stage, fxs }]; third: fx.
+// tury: [{ n, matches: [fx], otdyh: [id] }]; gruppy: { A: { done, table } }; setka: [{ stage, fxs }]; third: fx; lishnie: [матчи].
 // fx: { stage, g, a, b, la, lb, m, w, lo, bye }. a или b null: соперник ещё не известен, la/lb подсказка.
 export function plan(t, ms) {
   const used = new Set();
@@ -129,7 +129,7 @@ export function plan(t, ms) {
     if (m) used.add(m);
     return m || null;
   };
-  if (t.vid === "bitva") return planBitvy(t, naiti);
+  if (t.vid === "bitva") return { ...planBitvy(t, naiti), lishnie: ms.filter((x) => !used.has(x)) };
   const gr = gruppyTurnira(t);
   const krugi = t.vid === "krug" ? t.krugi || 1 : 1;
   const tury = [], gruppy = {};
@@ -211,7 +211,8 @@ export function plan(t, ms) {
     if (r.stage === "f" && third) third.n = ++n;
     for (const fx of r.fxs) if (!fx.bye) fx.n = ++n;
   }
-  return { tury, gruppy, setka, third };
+  // Лишние (0.5.5): матчи, которым нет места в расписании. Так бывает, когда один матч внесли дважды.
+  return { tury, gruppy, setka, third, lishnie: ms.filter((x) => !used.has(x)) };
 }
 
 // Битва чемпионов: матчи серии по одному, пока у кого-то нет 3 побед. Гость слева, как на экране битвы.

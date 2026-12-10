@@ -2,8 +2,8 @@
 // новый значок не добавляется (спецификация, «Как ачивки видны на экране»).
 // Считаются из матчей: новая ачивка здесь сразу учитывает все старые матчи.
 
-import { byTime, goals, plays, result } from "./match.js?v=5a15a310";
-import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=5a15a310";
+import { byTime, goals, plays, result } from "./match.js?v=01807c69";
+import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=01807c69";
 
 const B = "bronze", S = "silver", G = "gold";
 
@@ -30,7 +30,8 @@ export const LEVEL_NAMES = { bronze: "Бронза", silver: "Серебро", g
 // События игрока по времени: матчи и концы турниров.
 function events(pid, tours, matches) {
   const ev = [];
-  for (const m of matches) if (plays(m, pid)) ev.push({ date: m.date, n: m.n, type: "m", m });
+  // Неявка (техническое 0:3) в счётчики матчей, голов и серий не идёт (0.5.5).
+  for (const m of matches) if (plays(m, pid) && !m.teh) ev.push({ date: m.date, n: m.n, type: "m", m });
   for (const t of tours) {
     const ms = tourMatches(t.id, matches);
     if (!ms.some((m) => plays(m, pid))) continue;

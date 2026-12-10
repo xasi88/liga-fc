@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=5a15a310";
+import { byTime, goals, loser, result, winner } from "./match.js?v=01807c69";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -18,8 +18,20 @@ export function stageRank(s) {
   return STAGE_RANK[s] || 0;
 }
 
+// Матчи турнира по времени. Список матчей разбираем по турнирам один раз (0.5.5): экраны спрашивают
+// матчи турнира сотни раз, перебор всех матчей каждый раз тормозил бы большую лигу.
+const POLKI = new WeakMap();
 export function tourMatches(tid, matches) {
-  return matches.filter((m) => m.t === tid).sort(byTime);
+  let p = POLKI.get(matches);
+  if (!p || p.n !== matches.length) {
+    p = { n: matches.length, t: new Map() };
+    for (const m of [...matches].sort(byTime)) {
+      if (!p.t.has(m.t)) p.t.set(m.t, []);
+      p.t.get(m.t).push(m);
+    }
+    POLKI.set(matches, p);
+  }
+  return p.t.get(tid) || [];
 }
 
 export function participants(ms) {
@@ -123,22 +135,26 @@ export function isFinished(ms, t) {
 }
 
 // Таблица клуба за сезон: сумма лучших 6 турниров клуба. Только законченные турниры клуба.
-export function clubSeasonTable(clubId, season, tours, matches) {
+// Равные очки (решение автора 2026-12-10, 0.5.5): выше тот, у кого больше побед в турнирах сезона,
+// потом тот, у кого выше Эло (elo: Map из computeElo). Место на экране у равных по очкам одно.
+export function clubSeasonTable(clubId, season, tours, matches, elo = null) {
   const rows = new Map();
   for (const t of tours) {
     if (t.kind !== "club" || t.club !== clubId || t.season !== season) continue;
     const ms = tourMatches(t.id, matches);
     if (!isFinished(ms, t)) continue;
-    for (const [id, pts] of tourPoints(t, ms)) {
-      if (!rows.has(id)) rows.set(id, { id, all: [] });
-      rows.get(id).all.push(pts);
+    for (const [id, st] of placements(ms, t)) {
+      if (!rows.has(id)) rows.set(id, { id, all: [], wins: 0 });
+      rows.get(id).all.push(POINTS.club[st]);
+      if (st === "win") rows.get(id).wins++;
     }
   }
+  const e = (id) => (elo && elo.get(id) ? elo.get(id).elo : 1500);
   const list = [...rows.values()].map((r) => {
     const best = [...r.all].sort((a, b) => b - a).slice(0, BEST_OF_SEASON);
-    return { id: r.id, tours: r.all.length, pts: best.reduce((s, x) => s + x, 0) };
+    return { id: r.id, tours: r.all.length, wins: r.wins, pts: best.reduce((s, x) => s + x, 0) };
   });
-  list.sort((x, y) => y.pts - x.pts || y.tours - x.tours || (x.id < y.id ? -1 : 1));
+  list.sort((x, y) => y.pts - x.pts || y.wins - x.wins || e(y.id) - e(x.id) || y.tours - x.tours || (x.id < y.id ? -1 : 1));
   // Равные очки: одно место на всех (1, 2, 2, 4).
   list.forEach((r, i) => { r.place = i && r.pts === list[i - 1].pts ? list[i - 1].place : i + 1; });
   return list;
@@ -146,9 +162,9 @@ export function clubSeasonTable(clubId, season, tours, matches) {
 
 // Чемпион зала (решение автора 2026-12-10): первый в таблице клуба за сезон.
 // Победитель одного турнира: чемпион турнира. seasons: сезоны от новых к старым; первый сезон с таблицей.
-export function clubChampion(clubId, seasons, tours, matches) {
+export function clubChampion(clubId, seasons, tours, matches, elo = null) {
   for (const s of seasons) {
-    const tb = clubSeasonTable(clubId, s, tours, matches);
+    const tb = clubSeasonTable(clubId, s, tours, matches, elo);
     if (tb.length) return { id: tb[0].id, pts: tb[0].pts, season: s };
   }
   return null;

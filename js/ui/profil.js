@@ -1,11 +1,12 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=5a15a310";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=5a15a310";
-import { eloChangeSince } from "../calc/elo.js?v=5a15a310";
-import { STAGE_NAMES } from "../calc/turnir.js?v=5a15a310";
-import { VERSII } from "../version.js?v=5a15a310";
-import { SOST } from "../sostoyanie.js?v=5a15a310";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=01807c69";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=01807c69";
+import { eloChangeSince } from "../calc/elo.js?v=01807c69";
+import { STAGE_NAMES } from "../calc/turnir.js?v=01807c69";
+import { VERSII } from "../version.js?v=01807c69";
+import { SOST } from "../sostoyanie.js?v=01807c69";
+import { mozhet } from "../deystviya.js?v=01807c69";
 
 // Роли по спецификации: организатор, админ клуба, судья, игрок, гость.
 export const ROLI = { org: "организатор", admin: "админ клуба", sudya: "судья клуба", igrok: "игрок", gost: "гость" };
@@ -60,6 +61,8 @@ export function igrok(L, id, back) {
   h += blk("Лига чемпионов", kv([["Участий", s.cl.n], ["Лучший этап", s.cl.best ? STAGE_NAMES[s.cl.best] : "нет"], ["Победы", s.cl.wins]]));
   h += blk("География", kv([["Залов, где играл", s.geo.clubs], ["Лучший зал", s.geo.best ? esc(L.club(s.geo.best).name) : "нет"]]));
   if (isMe) {
+    // Роль в клубе и свой профиль игрока вместе (0.5.5): пульт открывается из профиля.
+    if (mozhet({ rol: SOST.rol, klub: SOST.klub }, "pult")) h += '<div class="btns" style="margin-top:var(--s4)"><a class="btn b1" href="#/pult">Пульт: турниры и счёт</a></div>';
     if (SOST.rezhim !== "proba") {
       h += `<p class="sub" style="margin-top:var(--s4)">Вы вошли через Telegram${SOST.polzovatel ? ": " + esc(SOST.polzovatel.name) : ""}. Роль: ${ROLI[SOST.rol] || "игрок"}.</p>`;
     } else {
