@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=d4dd13b5";
+import { byTime, goals, loser, result, winner } from "./match.js?v=8299d6e2";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -28,13 +28,15 @@ export function participants(ms) {
   return [...s];
 }
 
-// Таблица группы: 3 очка за победу, 1 за ничью. Порядок: очки, разница, забитые, имя игрока (id).
-export function groupTable(ms) {
+// Таблица группы: 3 очка за победу, 1 за ничью. ids: все игроки группы, и без матчей.
+// Равенство очков (решение автора 2026-12-10): личная встреча, разница голов, забитые, потом id.
+export function groupTable(ms, ids = []) {
   const rows = new Map();
   const row = (id) => {
     if (!rows.has(id)) rows.set(id, { id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 });
     return rows.get(id);
   };
+  for (const id of ids) row(id);
   for (const m of ms) {
     for (const id of [m.a, m.b]) {
       const r = row(id);
@@ -44,8 +46,19 @@ export function groupTable(ms) {
       if (res === "w") { r.w++; r.pts += 3; } else if (res === "d") { r.d++; r.pts += 1; } else r.l++;
     }
   }
-  return [...rows.values()].sort((x, y) =>
-    y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || (x.id < y.id ? -1 : 1));
+  const list = [...rows.values()];
+  // Очки в матчах между игроками с равными очками.
+  for (const r of list) {
+    const ravnye = new Set(list.filter((x) => x.pts === r.pts).map((x) => x.id));
+    r.lv = 0;
+    for (const m of ms) {
+      if (!(m.a === r.id || m.b === r.id) || !ravnye.has(m.a) || !ravnye.has(m.b)) continue;
+      const res = result(m, r.id);
+      r.lv += res === "w" ? 3 : res === "d" ? 1 : 0;
+    }
+  }
+  return list.sort((x, y) =>
+    y.pts - x.pts || y.lv - x.lv || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || (x.id < y.id ? -1 : 1));
 }
 
 // Группы турнира: { A: [строки], B: [...] }.
@@ -57,9 +70,18 @@ export function groups(ms) {
   return out;
 }
 
+// Круговой турнир (0.4.0): места по таблице, очки как у этапов: 1-е 100, 2-е 70, 3-е 45, 4-е 25, остальные 10.
+const MESTO_KRUG = ["win", "final", "sf", "qf"];
+const krug = (t) => !!t && t.vid === "krug";
+const tablicaKruga = (ms, t) => groupTable(ms.filter((m) => m.stage === "group"), t.sostav || []);
+
 // Докуда дошёл каждый участник: win, final, sf, qf, part. Турнир без финала: все part.
-export function placements(ms) {
+export function placements(ms, t) {
   const out = new Map();
+  if (krug(t)) {
+    tablicaKruga(ms, t).forEach((r, i) => out.set(r.id, MESTO_KRUG[i] || "part"));
+    return out;
+  }
   for (const id of participants(ms)) out.set(id, "part");
   const set = (id, s) => { if (id && stageRank(s) > stageRank(out.get(id))) out.set(id, s); };
   for (const m of ms) {
@@ -71,8 +93,12 @@ export function placements(ms) {
   return out;
 }
 
-// Места 1-3: победитель финала, проигравший финала, победитель матча за 3-е место.
-export function podium(ms) {
+// Места 1-3: победитель финала, проигравший финала, победитель матча за 3-е место. Круговой: по таблице.
+export function podium(ms, t) {
+  if (krug(t)) {
+    const tb = tablicaKruga(ms, t);
+    return { 1: tb[0] ? tb[0].id : null, 2: tb[1] ? tb[1].id : null, 3: tb[2] ? tb[2].id : null };
+  }
   const f = ms.find((m) => m.stage === "f");
   const t3 = ms.find((m) => m.stage === "3rd");
   return { 1: f ? winner(f) : null, 2: f ? loser(f) : null, 3: t3 ? winner(t3) : null };
@@ -82,11 +108,16 @@ export function tourPoints(t, ms) {
   const table = POINTS[t.kind];
   const out = new Map();
   if (!table) return out;
-  for (const [id, s] of placements(ms)) out.set(id, table[s]);
+  for (const [id, s] of placements(ms, t)) out.set(id, table[s]);
   return out;
 }
 
-export function isFinished(ms) {
+// Турнир закончен: сыгран финал. Круговой: сыграны все матчи всех кругов.
+export function isFinished(ms, t) {
+  if (krug(t)) {
+    const n = (t.sostav || []).length;
+    return n > 1 && ms.filter((m) => m.stage === "group").length >= (n * (n - 1) / 2) * (t.krugi || 1);
+  }
   return ms.some((m) => m.stage === "f");
 }
 
@@ -96,7 +127,7 @@ export function clubSeasonTable(clubId, season, tours, matches) {
   for (const t of tours) {
     if (t.kind !== "club" || t.club !== clubId || t.season !== season) continue;
     const ms = tourMatches(t.id, matches);
-    if (!isFinished(ms)) continue;
+    if (!isFinished(ms, t)) continue;
     for (const [id, pts] of tourPoints(t, ms)) {
       if (!rows.has(id)) rows.set(id, { id, all: [] });
       rows.get(id).all.push(pts);
@@ -117,11 +148,10 @@ export function clubChampion(clubId, tours, matches) {
   const done = tours
     .filter((t) => t.kind === "club" && t.club === clubId)
     .map((t) => ({ t, ms: tourMatches(t.id, matches) }))
-    .filter((x) => isFinished(x.ms))
+    .filter((x) => isFinished(x.ms, x.t))
     .sort((x, y) => (x.t.date < y.t.date ? 1 : -1));
   if (!done.length) return null;
-  const f = done[0].ms.find((m) => m.stage === "f");
-  return { id: winner(f), tour: done[0].t };
+  return { id: podium(done[0].ms, done[0].t)[1], tour: done[0].t };
 }
 
 // Итог серии Битвы чемпионов: до 3 побед. Ничьих нет: победа по счёту или по пенальти.

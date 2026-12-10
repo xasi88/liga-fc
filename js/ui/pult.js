@@ -3,16 +3,15 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=d4dd13b5";
-import { ROLI } from "./profil.js?v=d4dd13b5";
-import { SOST } from "../sostoyanie.js?v=d4dd13b5";
-import { uid, zapis } from "../fb.js?v=d4dd13b5";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, opsTurnir, ssylka, ssylkaSait } from "../deystviya.js?v=d4dd13b5";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=8299d6e2";
+import { ROLI } from "./profil.js?v=8299d6e2";
+import { SOST } from "../sostoyanie.js?v=8299d6e2";
+import { uid, zapis } from "../fb.js?v=8299d6e2";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=8299d6e2";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
   `<select name="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
-const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 // Клубы, где вошедший может действовать: организатор во всех, остальные в своём.
 const moiKluby = (L) => (SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub));
@@ -56,10 +55,8 @@ export function pult(L) {
 
   if (mozhet(s, "turnir")) {
     const net = !L.currentSeason ? '<p class="sub">Сезона ещё нет: его задаёт организатор.</p>' : "";
-    h += `<details class="blk"><summary>Новый турнир${icon("down")}</summary><form class="forma" data-forma="turnir">${net}
-      ${fld("Название", '<input name="name" maxlength="40" required placeholder="Кубок недели">')}
-      ${fld("Дата", `<input name="date" type="date" required value="${segodnya()}">`)}${klubPole(L)}
-      <button class="btn b1" type="submit">Создать турнир</button></form></details>`;
+    // Новый турнир по шагам с жеребьёвкой (0.4.0): экран js/ui/novyi.js.
+    h += `${net}<a class="btn b1" href="#/novyi/new" style="margin-bottom:var(--s3)">${icon("cup")}Новый турнир</a>`;
   }
   if (mozhet(s, "igrok")) {
     h += `<details class="blk"><summary>Новый игрок${icon("down")}</summary><form class="forma" data-forma="igrok">
@@ -120,11 +117,6 @@ export function bindPult(root, ctx) {
         await zapis(opsPriglashenie(d.role, d.club, uid(), k));
         f.querySelector(".itog").innerHTML = pokazSsylku(k);
         toast("Ссылка создана");
-      } else if (vid === "turnir") {
-        if (!L.currentSeason) throw new Error("Сезона ещё нет.");
-        await zapis(opsTurnir(novyiId("t"), { name, club: d.club, season: L.currentSeason, date: d.date }));
-        toast("Турнир создан");
-        await ctx.obnovit();
       } else if (vid === "igrok") {
         await zapis(opsIgrok(novyiId("p"), name, d.club));
         toast("Игрок добавлен");

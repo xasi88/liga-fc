@@ -1,10 +1,10 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=d4dd13b5";
-import { playerStats } from "./igrok.js?v=d4dd13b5";
-import { achievements } from "./achivki.js?v=d4dd13b5";
-import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=d4dd13b5";
+import { computeElo } from "./elo.js?v=8299d6e2";
+import { playerStats } from "./igrok.js?v=8299d6e2";
+import { achievements } from "./achivki.js?v=8299d6e2";
+import { battleResult, clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=8299d6e2";
 
 export function buildLiga(db) {
   const playersById = new Map(db.players.map((p) => [p.id, p]));
@@ -46,7 +46,7 @@ export function buildLiga(db) {
     club: (id) => clubsById.get(id),
     tour: (id) => toursById.get(id),
     matchesOf: (tid) => tourMatches(tid, db.matches),
-    finished: (tid) => isFinished(tourMatches(tid, db.matches)),
+    finished: (tid) => isFinished(tourMatches(tid, db.matches), toursById.get(tid)),
     stats(id) {
       if (!statsCache.has(id)) statsCache.set(id, playerStats(id, ctx));
       return statsCache.get(id);
@@ -64,6 +64,6 @@ export function buildLiga(db) {
     // Ближайший открытый турнир клуба.
     nextTour: (clubId) => db.tours.filter((t) => t.club === clubId && t.open).sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null,
     // Сезоны, в которых у клуба есть законченные турниры, новые сначала.
-    seasonsOf: (clubId) => db.seasons.filter((s) => db.tours.some((t) => t.club === clubId && t.season === s.id && t.kind === "club" && isFinished(tourMatches(t.id, db.matches)))).reverse(),
+    seasonsOf: (clubId) => db.seasons.filter((s) => db.tours.some((t) => t.club === clubId && t.season === s.id && t.kind === "club" && isFinished(tourMatches(t.id, db.matches), t))).reverse(),
   };
 }

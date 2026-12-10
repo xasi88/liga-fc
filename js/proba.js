@@ -51,6 +51,8 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=8299d6e2";
+
 export function makeProba() {
   const r = rng(SEED);
   const players = NAMES.map(([name, club], i) => ({ id: "p" + String(i + 1).padStart(2, "0"), name, club, skill: 0.65 + r() * 0.9 }));
@@ -155,6 +157,11 @@ export function makeProba() {
     runTour(t, pick(c.id, 8));
     tours.push({ id: `t-${c.id}-z2`, name: `Кубок ${c.name}, декабрь`, club: c.id, kind: "club", season: "2026-zima", date: addDays("2026-12-13", clubDay[c.id]), time: "18:00", open: true, signed: 3 + clubDay[c.id] });
   }
+  // Турнир с жеребьёвкой (0.4.0): группы и плей-офф, сыграны два тура из трёх.
+  const ids = pick("jumma", 8);
+  const gt = { id: "t-jumma-zh", name: "Кубок жеребьёвки", club: "jumma", kind: "club", season: "2026-zima", date: "2026-12-10", vid: "gp", sostav: ids, gr: zhrebiyGrupp(ids, 2, null, r) };
+  tours.push(gt);
+  for (const g of Object.keys(gt.gr)) krugovoi(gt.gr[g]).slice(0, 2).forEach((tur) => tur.pary.forEach(([a, b]) => play(gt, a, b, "group", g)));
   // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
   const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
   return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, me: ME };

@@ -2,8 +2,8 @@
 // новый значок не добавляется (спецификация, «Как ачивки видны на экране»).
 // Считаются из матчей: новая ачивка здесь сразу учитывает все старые матчи.
 
-import { byTime, goals, plays, result } from "./match.js?v=d4dd13b5";
-import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=d4dd13b5";
+import { byTime, goals, plays, result } from "./match.js?v=8299d6e2";
+import { battleResult, isFinished, placements, tourMatches } from "./turnir.js?v=8299d6e2";
 
 const B = "bronze", S = "silver", G = "gold";
 
@@ -40,8 +40,8 @@ function events(pid, tours, matches) {
       if (r.winner) ev.push({ date: last.date, n: last.n + 0.5, type: "battle", won: r.winner === pid });
       continue;
     }
-    if (!isFinished(ms)) continue;
-    ev.push({ date: last.date, n: last.n + 0.5, type: "t", t, st: placements(ms).get(pid) });
+    if (!isFinished(ms, t)) continue;
+    ev.push({ date: last.date, n: last.n + 0.5, type: "t", t, st: placements(ms, t).get(pid) });
   }
   return ev.sort(byTime);
 }

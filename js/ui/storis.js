@@ -2,9 +2,9 @@
 // После свежей победы: заголовок победы и цифры этого турнира. Без победы: «Игрок Лиги FC» и цифры сезона.
 // Ачивок на картинке нет: её размер всегда один.
 
-import { bar, dateLong, icon, title, toast } from "./vid.js?v=d4dd13b5";
-import { battleResult, placements } from "../calc/turnir.js?v=d4dd13b5";
-import { goals, plays, result, winner } from "../calc/match.js?v=d4dd13b5";
+import { bar, dateLong, icon, title, toast } from "./vid.js?v=8299d6e2";
+import { battleResult, placements } from "../calc/turnir.js?v=8299d6e2";
+import { goals, plays, result, winner } from "../calc/match.js?v=8299d6e2";
 
 const W = 1080, H = 1920, FRESH_DAYS = 7;
 
@@ -20,7 +20,7 @@ export function storyData(L, id, today = new Date().toISOString().slice(0, 10)) 
     if (!ms.some((m) => plays(m, id))) continue;
     if (t.kind === "battle") {
       if (battleResult(ms).winner === id) wins.push({ t, ms, head: id === t.guest ? "Покорил зал" : "Отстоял зал" });
-    } else if (L.finished(t.id) && placements(ms).get(id) === "win") {
+    } else if (L.finished(t.id) && placements(ms, t).get(id) === "win") {
       wins.push({ t, ms, head: t.kind === "cl" ? "Победитель Лиги чемпионов" : "Победитель турнира" });
     }
   }

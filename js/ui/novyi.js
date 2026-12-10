@@ -1,0 +1,195 @@
+// Экран «Новый турнир» (0.4.0): создание по шагам и жеребьёвка.
+// 1 название и дата; 2 вид турнира; 3 участники; 4 настройка; 5 жеребьёвка, «Ещё раз» или «Утвердить».
+// Турнир пишется в базу одной записью после «Утвердить». Права: админ клуба и организатор.
+
+import { bar, esc, icon, title, toast } from "./vid.js?v=8299d6e2";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=8299d6e2";
+import { pokazTurnira } from "./setka.js?v=8299d6e2";
+import { SOST } from "../sostoyanie.js?v=8299d6e2";
+import { zapis } from "../fb.js?v=8299d6e2";
+import { MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=8299d6e2";
+import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=8299d6e2";
+
+const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+let W = null; // черновик: { shag, name, date, club, vid, sostav: [], grupp, krugi, z, poisk }
+
+const nachalo = () => ({ shag: 1, name: "", date: segodnya(), club: SOST.klub || "", vid: "", sostav: [], grupp: 0, krugi: 1, z: null, poisk: "" });
+const shagi = (n) => `<div class="shagi">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}<span>Шаг ${n} из 5</span></div>`;
+const nazad = '<button class="btn b2" type="button" data-do="nazad">Назад</button>';
+const grupp = (n) => (W.grupp && variantyGrupp(n).includes(W.grupp) ? W.grupp : sovetGrupp(n));
+
+function shag1(L) {
+  const kluby = SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub);
+  if (!W.club && kluby[0]) W.club = kluby[0].id;
+  const klub = kluby.length > 1 ? fld("Клуб", vybor("club", kluby.map((c) => [c.id, c.name]), W.club)) : "";
+  const net = !L.currentSeason ? '<p class="sub">Сезона ещё нет: его задаёт организатор.</p>' : "";
+  return `<form class="forma pan" data-forma="shag1">${net}
+    ${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name)}">`)}
+    ${fld("Дата", `<input name="date" type="date" required value="${esc(W.date)}">`)}${klub}
+    <button class="btn b1" type="submit">Дальше</button></form>`;
+}
+
+function shag2() {
+  return Object.entries(VIDY).map(([v, [n, pod]]) => `<button class="pan vidt ${W.vid === v ? "on" : ""}" type="button" data-do="vid" data-v="${v}">
+    <b>${esc(n)}</b><span>${esc(pod)}</span></button>`).join("") + `<div class="btns">${nazad}</div>`;
+}
+
+const galka = (L, p) => `<label class="galka"><input type="checkbox" name="u" value="${esc(p.id)}" ${W.sostav.includes(p.id) ? "checked" : ""}>
+  <span>${esc(p.name)}${p.club !== W.club && L.club(p.club) ? `<small>${esc(L.club(p.club).name)}</small>` : ""}</span>${p.elo ? `<i class="num">${p.elo}</i>` : ""}</label>`;
+
+function naidennye(L) {
+  const q = W.poisk.trim().toLowerCase();
+  if (q.length < 2) return "";
+  const list = L.db.players.filter((p) => p.club !== W.club && p.name.toLowerCase().includes(q)).slice(0, 8)
+    .map((p) => ({ ...p, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null }));
+  return list.length ? list.map((p) => galka(L, p)).join("") : '<p class="sub">Никого не нашли.</p>';
+}
+
+function shag3(L) {
+  const svoi = L.clubPlayers(W.club).map((p) => ({ ...p, club: W.club }));
+  // Выбранные из других клубов: сверху списка, чтобы их было видно.
+  const chuzhie = W.sostav.filter((id) => !svoi.some((p) => p.id === id)).map((id) => L.player(id)).filter(Boolean)
+    .map((p) => ({ ...p, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null }));
+  return `<div class="pan uch">${[...chuzhie, ...svoi].map((p) => galka(L, p)).join("") || '<p class="sub">В клубе пока нет игроков. Добавьте ниже.</p>'}</div>
+    <div class="pan">${fld("Игрок из другого клуба", `<input name="poisk" type="search" placeholder="Начните имя" value="${esc(W.poisk)}" autocomplete="off">`)}<div class="naid">${naidennye(L)}</div></div>
+    <details class="blk"><summary>Новый игрок${icon("down")}</summary><form class="forma" data-forma="igrok">
+      ${fld("Имя и фамилия", '<input name="name" maxlength="40" required placeholder="Ахмед Исаев">')}
+      <button class="btn b1" type="submit">Добавить и отметить</button></form></details>
+    <div class="niz"><span class="schetchik">Выбрано: <b class="num">${W.sostav.length}</b></span><div class="btns">${nazad}<button class="btn b1" type="button" data-do="dalshe3">Дальше</button></div></div>`;
+}
+
+function shag4() {
+  const n = W.sostav.length;
+  let h = "";
+  if (W.vid === "gp") {
+    const g = grupp(n);
+    h += '<div class="lbl">Сколько групп</div><div class="pan">' + variantyGrupp(n).map((G) => {
+      const r = razmery(n, G);
+      const po = r[0] === r[G - 1] ? `по ${r[0]}` : `по ${r[G - 1]}-${r[0]}`;
+      return `<button class="btn ${G === g ? "b1" : "b2"} var" type="button" data-do="grupp" data-n="${G}">${G === 1 ? "Одна группа" : G + " группы"} ${po}${G === sovetGrupp(n) ? " (совет)" : ""}</button>`;
+    }).join("") + "</div>";
+    const vyhod = 2 * g;
+    h += `<p class="sub">Из каждой группы выходят двое: ${vyhod} игроков, дальше ${vyhod === 2 ? "сразу финал" : vyhod === 4 ? "1/2 финала" : vyhod === 8 ? "1/4 финала" : "1/8 финала"}. Проигравшие в 1/2 играют за 3-е место.</p>`;
+  } else if (W.vid === "krug") {
+    h += '<div class="lbl">Сколько кругов</div><div class="pan">' + [1, 2].map((k) =>
+      `<button class="btn ${W.krugi === k ? "b1" : "b2"} var" type="button" data-do="krugi" data-n="${k}">${k === 1 ? "Один круг: каждый с каждым раз" : "Два круга: каждый с каждым дважды"}</button>`).join("") + "</div>";
+    h += `<p class="sub">${n % 2 ? "Игроков нечётное число: в каждом туре один отдыхает, это видно в расписании. " : ""}Места по таблице: 100, 70, 45, 25 очков, остальным 10.</p>`;
+  } else {
+    const P = Math.max(2, step2(n)), bez = P - n;
+    h += `<div class="pan"><p>${n} игроков, сетка на ${P}.</p>${bez ? `<p>${bez} сильнейших по рейтингу проходят первый круг без игры.</p>` : ""}<p>Проигравшие в 1/2 играют за 3-е место.</p></div>`;
+  }
+  return h + `<div class="btns">${nazad}<button class="btn b1" type="button" data-do="dalshe4">Дальше</button></div>`;
+}
+
+function chernovik() {
+  return { id: "novyi", name: W.name, club: W.club, kind: "club", vid: W.vid, sostav: W.sostav, ...W.z };
+}
+
+function shag5(L) {
+  if (!W.z) {
+    return `<div class="pan"><p>Сильные по рейтингу попадут в разные группы и половины сетки. Остальное решит случай.</p></div>
+      <button class="btn b1" type="button" data-do="zhrebiy">${icon("ball")}Провести жеребьёвку</button><div class="btns">${nazad}</div>`;
+  }
+  return `<div class="sub">Итог жеребьёвки. Не нравится: «Ещё раз». После первого счёта жеребьёвка закрыта.</div>` +
+    pokazTurnira(L, chernovik(), [], { otkryto: W.vid === "krug" }) +
+    `<div class="btns niz"><button class="btn b2" type="button" data-do="zhrebiy">Ещё раз</button><button class="btn b1" type="button" data-do="utverdit">Утвердить</button></div><div class="btns">${nazad}</div>`;
+}
+
+export function novyi(L) {
+  const s = { rol: SOST.rol, klub: SOST.klub };
+  if (!mozhet(s, "turnir")) return bar("#/pult") + title("Новый турнир") + '<div class="empty">Турнир создаёт админ клуба или организатор.</div>';
+  if (!W) W = nachalo();
+  const zag = ["", "Название и дата", "Вид турнира", "Участники", "Настройка", "Жеребьёвка"][W.shag];
+  let h = bar("#/pult") + title("Новый турнир", W.shag > 1 ? `${W.name}${W.vid ? ", " + VIDY[W.vid][0].toLowerCase() : ""}` : "") + shagi(W.shag) + `<div class="stage">${zag}</div>`;
+  h += [null, shag1, shag2, shag3, shag4, shag5][W.shag](L);
+  return h;
+}
+
+// ctx: { L, obnovit, pokazat } от app.js.
+export function bindNovyi(root, ctx) {
+  if (!W) return;
+  const L = () => ctx.L;
+  const idti = (n) => { W.shag = n; ctx.pokazat(); window.scrollTo(0, 0); };
+  const f1 = root.querySelector('form[data-forma="shag1"]');
+  if (f1) f1.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(f1));
+    W.name = (d.name || "").trim();
+    W.date = d.date;
+    if (d.club && d.club !== W.club) { W.club = d.club; W.sostav = []; }
+    if (!L().currentSeason) return toast("Сезона ещё нет: его задаёт организатор.");
+    idti(2);
+  });
+  const fi = root.querySelector('form[data-forma="igrok"]');
+  if (fi) fi.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const name = (new FormData(fi).get("name") || "").trim();
+    if (!name) return;
+    fi.querySelector("button").disabled = true;
+    const id = novyiId("p");
+    try {
+      await zapis(opsIgrok(id, name, W.club));
+      W.sostav.push(id);
+      toast("Игрок добавлен");
+      await ctx.obnovit();
+    } catch (e) {
+      toast(oshibkaTekst(e));
+      fi.querySelector("button").disabled = false;
+    }
+  });
+  const poisk = root.querySelector('input[name="poisk"]');
+  if (poisk) poisk.addEventListener("input", () => { W.poisk = poisk.value; root.querySelector(".naid").innerHTML = naidennye(L()); });
+  root.onchange = (ev) => {
+    const c = ev.target.closest('input[name="u"]');
+    if (!c) return;
+    W.sostav = W.sostav.filter((id) => id !== c.value);
+    if (c.checked) W.sostav.push(c.value);
+    root.querySelectorAll(`input[name="u"][value="${CSS.escape(c.value)}"]`).forEach((x) => { x.checked = c.checked; });
+    const b = root.querySelector(".schetchik b");
+    if (b) b.textContent = W.sostav.length;
+  };
+  root.onclick = async (ev) => {
+    const b = ev.target.closest("[data-do]");
+    if (!b) return;
+    const n = W.sostav.length;
+    switch (b.dataset.do) {
+      case "nazad": W.z = null; return W.shag > 1 ? idti(W.shag - 1) : null;
+      case "vid": W.vid = b.dataset.v; W.z = null; return idti(3);
+      case "dalshe3":
+        if (n < MIN[W.vid]) return toast(`Нужно хотя бы ${MIN[W.vid]} участника.`);
+        if (n > MAX) return toast(`Не больше ${MAX} участников.`);
+        if (W.vid === "gp" && !variantyGrupp(n).length) return toast("Для групп нужно хотя бы 3 участника.");
+        return idti(4);
+      case "grupp": W.grupp = +b.dataset.n; return ctx.pokazat();
+      case "krugi": W.krugi = +b.dataset.n; return ctx.pokazat();
+      case "dalshe4": W.z = null; return idti(5);
+      case "zhrebiy":
+        W.z = zhrebiy(W.vid, W.sostav, { grupp: grupp(n), krugi: W.krugi }, L().elo);
+        return ctx.pokazat();
+      case "utverdit": {
+        b.disabled = true;
+        const id = novyiId("t");
+        try {
+          await zapis(opsTurnir(id, { name: W.name, club: W.club, season: L().currentSeason, date: W.date, vid: W.vid, sostav: W.sostav, ...W.z }));
+          toast("Турнир создан");
+          W = null;
+          await ctx.obnovit();
+          location.hash = "#/schet/" + id;
+        } catch (e) {
+          toast(oshibkaTekst(e));
+          b.disabled = false;
+        }
+      }
+    }
+  };
+}
+
+// Снимки экранов (только пробные данные, адрес novyi/<шаг>): черновик Jumma, 8 игроков, группы.
+export function probaNovyi(L, shag) {
+  W = { ...nachalo(), shag: Math.min(5, Math.max(1, shag)), name: "Кубок недели", club: "jumma", vid: "gp" };
+  W.sostav = L.clubPlayers("jumma").slice(0, 8).map((p) => p.id);
+  if (W.shag === 5) W.z = zhrebiy("gp", W.sostav, { grupp: 2 }, L.elo);
+}
+
+// «Новый турнир» из пульта: черновик с начала.
+export const sbrosNovyi = () => { W = null; };

@@ -1,10 +1,12 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=d4dd13b5";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=d4dd13b5";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=d4dd13b5";
-import { SOST } from "../sostoyanie.js?v=d4dd13b5";
-import { mozhet } from "../deystviya.js?v=d4dd13b5";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=8299d6e2";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=8299d6e2";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=8299d6e2";
+import { SOST } from "../sostoyanie.js?v=8299d6e2";
+import { mozhet } from "../deystviya.js?v=8299d6e2";
+import { pokazTurnira } from "./setka.js?v=8299d6e2";
+import { VIDY } from "../calc/setka.js?v=8299d6e2";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -12,7 +14,7 @@ function tourRow(L, t) {
   const done = L.finished(t.id) || t.kind === "battle";
   let right = t.open ? `<span class="live tw">Запись открыта</span>` : "";
   if (done && t.kind !== "battle") {
-    const w = podium(L.matchesOf(t.id))[1];
+    const w = podium(L.matchesOf(t.id), t)[1];
     right = `<span class="g tw">${icon("cup", 18)} ${esc(L.player(w).name)}</span>`;
   }
   if (t.kind === "battle") right = `<span class="g tw">${icon("castle", 18)} ${esc(L.player(battleResult(L.matchesOf(t.id)).winner).name)}</span>`;
@@ -42,6 +44,13 @@ function matchRow(L, m) {
     <span class="sc num">${m.ga}:${m.gb}${pen}</span><a class="b ${w === m.b ? "wn" : ""}" href="#/igrok/${m.b}">${esc(L.player(m.b).name)}</a></div>`;
 }
 
+// Места 1-3 законченного турнира.
+function pedestal(L, pod) {
+  if (!pod[1]) return "";
+  return `<div class="pan">${[1, 2, 3].filter((k) => pod[k]).map((k) =>
+    `<div class="m" style="grid-template-columns:32px 1fr"><span class="p ${placeClass(k)}" style="font:800 20px var(--font-head)">${k}</span><a href="#/igrok/${pod[k]}">${esc(L.player(pod[k]).name)}</a></div>`).join("")}</div>`;
+}
+
 export function turnir(L, id) {
   const t = L.tour(id);
   if (!t) return turniry(L);
@@ -51,16 +60,18 @@ export function turnir(L, id) {
   // Админ, судья и организатор: переход к вводу счёта.
   const st = { rol: SOST.rol, klub: SOST.klub };
   if (mozhet(st, "schet", t) || mozhet(st, "otkryt", t)) h += `<a class="btn b1" href="#/schet/${t.id}" style="margin-bottom:var(--s4)">Счёт турнира</a>`;
+  // Турнир с жеребьёвкой (0.4.0): места, таблицы, расписание по турам, сетка.
+  if (t.vid) {
+    const pod = L.finished(t.id) ? podium(ms, t) : {};
+    h += pedestal(L, pod) + `<p class="sub">${esc(VIDY[t.vid][0])}. Участников: ${(t.sostav || []).length}.</p>`;
+    return h + pokazTurnira(L, t, ms);
+  }
   if (!ms.length && !t.open) return h + '<div class="empty">Матчей пока нет.</div>';
   if (!ms.length) {
     return h + `<div class="pan"><div class="lbl">Запись</div><p>Записано ${t.signed || 0} из 8. Начало ${dateLong(t.date)} в ${esc(t.time || "")}.</p>
       <div class="btns"><a class="btn b1" href="#/klub/${t.club}">Записаться в клубе</a></div></div>`;
   }
-  const pod = podium(ms);
-  if (pod[1]) {
-    h += `<div class="pan">${[1, 2, 3].filter((k) => pod[k]).map((k) =>
-      `<div class="m" style="grid-template-columns:32px 1fr"><span class="p ${placeClass(k)}" style="font:800 20px var(--font-head)">${k}</span><a href="#/igrok/${pod[k]}">${esc(L.player(pod[k]).name)}</a></div>`).join("")}</div>`;
-  }
+  h += pedestal(L, podium(ms));
   for (const st of ["f", "3rd", "sf", "qf"]) {
     const list = ms.filter((m) => m.stage === st);
     if (list.length) h += `<div class="stage">${STAGES[st]}</div><div class="pan">${list.map((m) => matchRow(L, m)).join("")}</div>`;
@@ -99,7 +110,7 @@ export function lch(L) {
   }).join("") + "</div>";
   for (const t of cl) {
     const ms = L.matchesOf(t.id);
-    const pl = placements(ms);
+    const pl = placements(ms, t);
     const win = [...pl].find(([, s]) => s === "win");
     h += `<a class="pan goldp" href="#/turnir/${t.id}">${icon("ring", 44)}<div><div class="lbl">${esc(t.name)}, ${dateLong(t.date)}, хозяин ${esc(L.club(t.club).name)}</div>
       <b>${win ? esc(L.player(win[0]).name) : ""}</b></div></a>`;

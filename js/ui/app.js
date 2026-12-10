@@ -1,22 +1,23 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=d4dd13b5";
-import { buildLiga } from "../calc/liga.js?v=d4dd13b5";
-import { bar, nav, title } from "./vid.js?v=d4dd13b5";
-import { bindKlub, klub, kluby } from "./klub.js?v=d4dd13b5";
-import { tablicy } from "./tablicy.js?v=d4dd13b5";
-import { lch, turnir, turniry } from "./turniry.js?v=d4dd13b5";
-import { achivki, igrok } from "./profil.js?v=d4dd13b5";
-import { sravnit } from "./sravnenie.js?v=d4dd13b5";
-import { bindStoris, storis } from "./storis.js?v=d4dd13b5";
-import { proverkaAchivok } from "./proverka.js?v=d4dd13b5";
-import { SOST } from "../sostoyanie.js?v=d4dd13b5";
-import { ktoVoshel } from "../vhod.js?v=d4dd13b5";
-import { obnovit, vDb, zapas } from "../baza.js?v=d4dd13b5";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=d4dd13b5";
-import { bindPult, pult } from "./pult.js?v=d4dd13b5";
-import { bindSchet, schet } from "./schet.js?v=d4dd13b5";
+import { makeProba } from "../proba.js?v=8299d6e2";
+import { buildLiga } from "../calc/liga.js?v=8299d6e2";
+import { bar, nav, title } from "./vid.js?v=8299d6e2";
+import { bindKlub, klub, kluby } from "./klub.js?v=8299d6e2";
+import { tablicy } from "./tablicy.js?v=8299d6e2";
+import { lch, turnir, turniry } from "./turniry.js?v=8299d6e2";
+import { achivki, igrok } from "./profil.js?v=8299d6e2";
+import { sravnit } from "./sravnenie.js?v=8299d6e2";
+import { bindStoris, storis } from "./storis.js?v=8299d6e2";
+import { proverkaAchivok } from "./proverka.js?v=8299d6e2";
+import { SOST } from "../sostoyanie.js?v=8299d6e2";
+import { ktoVoshel } from "../vhod.js?v=8299d6e2";
+import { obnovit, vDb, zapas } from "../baza.js?v=8299d6e2";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=8299d6e2";
+import { bindPult, pult } from "./pult.js?v=8299d6e2";
+import { bindSchet, schet } from "./schet.js?v=8299d6e2";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=8299d6e2";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -63,6 +64,10 @@ function route(ev, sam = false) {
     case "proverka": tab = "profil"; html = proverkaAchivok(L, +a || 0); break;
     case "pult": tab = "profil"; html = pult(L); break;
     case "schet": tab = "profil"; html = schet(L, a); break;
+    case "novyi":
+      if (a === "new") { sbrosNovyi(); history.replaceState(null, "", "#/novyi"); }
+      else if (a && SOST.rezhim === "proba") probaNovyi(L, +a);
+      tab = "profil"; html = novyi(L); break;
     default: html = bar() + title("Нет такого экрана") + '<a class="btn b1" href="#/klub">На главную</a>';
   }
   app.innerHTML = html;
@@ -72,6 +77,7 @@ function route(ev, sam = false) {
   bindKlub(app);
   if (r === "pult") bindPult(app, CTX);
   if (r === "schet") bindSchet(app, CTX, a);
+  if (r === "novyi") bindNovyi(app, CTX);
   if (r === "storis") bindStoris(app, L, a);
 }
 

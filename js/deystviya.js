@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=d4dd13b5";
+import { STAGES } from "./calc/match.js?v=8299d6e2";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -38,6 +38,8 @@ export function mozhet(s, chto, tour) {
     case "klub": case "priglasit-admin": return org;
     case "priglasit-sudya": case "turnir": case "igrok": return org || admin;
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
+    // Жеребьёвка заново: только до первого счёта (решение автора 2026-12-10).
+    case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
     case "podtverdit": case "pravit": case "zakryt": return !!tour && (org || (admin && svoi && otkryt));
     // Исправить имя игрока: третий аргумент здесь игрок ({ club }).
     case "imya": return !!tour && (org || (admin && tour.club === s.klub));
@@ -53,6 +55,7 @@ export function proverkaMatcha(m) {
   if (!m.a || !m.b) return "Выберите обоих игроков.";
   if (m.a === m.b) return "Игрок не может играть сам с собой.";
   for (const x of [m.ga, m.gb]) if (!Number.isInteger(x) || x < 0 || x > 99) return "Счёт: целые числа от 0 до 99.";
+  if (m.teh && !((m.ga === 3 && m.gb === 0) || (m.ga === 0 && m.gb === 3))) return "Неявка: техническое 0:3.";
   if (m.stage !== "group" && m.ga === m.gb && m.pw !== m.a && m.pw !== m.b) return "Ничья в плей-офф: выберите, кто победил по пенальти.";
   return null;
 }
@@ -62,6 +65,7 @@ export function chistyiMatch(m) {
   const x = { id: m.id || novyiId("m"), stage: m.stage, a: m.a, b: m.b, ga: m.ga, gb: m.gb };
   if (m.stage === "group") x.g = m.g;
   if (m.stage !== "group" && m.ga === m.gb) x.pw = m.pw;
+  if (m.teh) x.teh = true;
   return x;
 }
 
@@ -86,8 +90,17 @@ export function opsImya(id, name) {
   return [{ path: "players/" + id, data: { name }, chast: true, est: true }];
 }
 
-export function opsTurnir(id, { name, club, season, date }) {
-  return [{ path: "tours/" + id, data: { name, club, season, date, kind: "club", m: [] }, est: false }];
+// Турнир. С жеребьёвкой (0.4.0): vid (gp, olimp, krug), sostav, и gr, posev или krugi.
+export function opsTurnir(id, { name, club, season, date, vid, sostav, gr, posev, krugi }) {
+  const data = { name, club, season, date, kind: "club", m: [] };
+  if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {});
+  return [{ path: "tours/" + id, data, est: false }];
+}
+
+// Жеребьёвка заново: только итог жеребьёвки, турнир без матчей.
+// t: время записи турнира (_t): кто-то успел внести счёт, запись отклонится.
+export function opsZhrebiy(tourId, z, t) {
+  return [{ path: "tours/" + tourId, data: z, chast: true, t }];
 }
 
 // Счёт. Судья: в «ждёт подтверждения» (scores). Админ и организатор: сразу в турнир.

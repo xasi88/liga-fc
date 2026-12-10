@@ -115,3 +115,36 @@ a.pan.ryad{padding:var(--s3) var(--s4);border:0}
 .igr-p summary small{display:block;color:var(--text-2);font-size:12px}
 .igr-p .ispr{font-family:var(--font-body);flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700;font-size:14px}
 .igr-p[open] .ispr{color:var(--text-2)}
+
+/* Новый турнир по шагам и жеребьёвка (0.4.0) */
+.shagi{display:flex;align-items:center;gap:6px;margin-bottom:var(--s2)}
+.shagi i{width:28px;height:6px;background:var(--panel-2);clip-path:var(--clip-sm)}
+.shagi i.on{background:var(--act)}
+.shagi span{margin-left:var(--s2);color:var(--text-2);font:600 13px var(--font-head);text-transform:uppercase}
+.vidt{display:grid;gap:var(--s1);width:100%;min-height:88px;text-align:left;color:var(--text)}
+.vidt b{font:italic 800 22px/1 var(--font-head);text-transform:uppercase}
+.vidt span{color:var(--text-2);font-size:var(--fs-small)}
+.vidt.on b{color:var(--act)}
+.galka{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:var(--s2);min-height:52px;border-bottom:1px solid var(--line)}
+.galka:last-child{border-bottom:0}
+.galka input{width:24px;height:24px;accent-color:var(--act)}
+.galka small{display:block;color:var(--text-2);font-size:12px}
+.galka i{font-style:normal;color:var(--text-2);font-size:var(--fs-small)}
+.uch{padding-top:var(--s1);padding-bottom:var(--s1)}
+.niz{position:sticky;bottom:calc(var(--tap) + 28px);z-index:2;background:var(--panel-solid);padding:var(--s3);margin:var(--s3) calc(-1 * var(--s3)) 0;clip-path:var(--clip)}
+.schetchik{display:block;font:800 18px var(--font-head);text-transform:uppercase;margin-bottom:var(--s2)}
+.niz .btns,.btns.niz{grid-template-columns:1fr 1.6fr;margin-top:0}
+.sostav{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s3)}
+.sostav span{min-height:36px;display:flex;align-items:center;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schetchik b{color:var(--act)}
+.var{margin-bottom:var(--s2)}.var:last-child{margin-bottom:0}
+button.m{width:100%;background:none;color:inherit;font:inherit;padding:0;text-align:inherit}
+.m.fx{position:relative;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+.m.vn .sc{color:var(--act)}
+.m.vn:active{background:var(--panel-2)}
+.m .mesto{color:var(--text-2);font-size:13px;font-style:italic;white-space:normal;line-height:1.15}
+.m .gb{position:absolute;right:0;top:2px;font:600 10px var(--font-head);color:var(--text-2);font-style:normal}
+.rasp{padding:0 var(--s4) var(--s3)}
+.rasp .tur{margin:var(--s3) 0 0}
+.otd{color:var(--text-2);font-size:var(--fs-small);padding:var(--s2) 0}
+.setka{padding-top:var(--s1);padding-bottom:var(--s1)}
