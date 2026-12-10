@@ -1,7 +1,9 @@
-// Экран «Клуб»: чемпион зала (первый в таблице сезона), топ таблицы, ближайший турнир. И список всех клубов.
+// Экран «Клуб» (главный): чемпион зала (первый в таблице сезона), ближайший турнир, идут сейчас, последние события,
+// топ таблицы, игроки свёрнуто. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=a9403bc7";
-import { SOST } from "../sostoyanie.js?v=a9403bc7";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=b467fac1";
+import { SOST } from "../sostoyanie.js?v=b467fac1";
+import { battleResult, podium } from "../calc/turnir.js?v=b467fac1";
 
 const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
@@ -34,6 +36,7 @@ export function klub(L, id) {
       <div class="sub num" style="margin:0;text-align:right">${dateShort(nt.date)}, ${esc(nt.time || "")}<br>записано ${nt.signed} из 8</div></div>
       <button class="btn b1" data-act="zapis">Записаться</button></div>`;
   }
+  h += aktualnoe(L, id);
   if (tbl.length) {
     h += `<div class="pan"><div class="lbl">Таблица, ${esc(season.name)}</div><div class="list">` +
       HEAD + tbl.map((r) => row(L, { ...r, club: id })).join("") +
@@ -43,13 +46,37 @@ export function klub(L, id) {
   return h + igrokiKluba(L, id);
 }
 
-// Все игроки клуба, и без матчей тоже: только что добавленный игрок виден сразу.
+// Главный экран (0.5.1, решение автора 2026-12-10): сверху актуальное. Идут сейчас: турниры клуба, где ещё играют.
+// Последние события: три последних законченных турнира и Битвы в этом зале, с победителем.
+function aktualnoe(L, id) {
+  const svoi = L.db.tours.filter((t) => t.club === id && !t.open);
+  const idut = svoi.filter((t) => !t.closed && t.vid && !L.finished(t.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  let h = "";
+  if (idut.length) {
+    h += '<div class="stage">Идут сейчас</div>' + idut.map((t) => {
+      const n = L.matchesOf(t.id).length;
+      return `<a class="pan ryad" href="#/turnir/${esc(t.id)}"><div><div class="lbl" style="margin:0">${dateShort(t.date)} · сыграно матчей: ${n}</div><b class="ttl">${esc(t.name)}</b></div>${icon("next")}</a>`;
+    }).join("");
+  }
+  const konec = (t) => { const ms = L.matchesOf(t.id); return ms.length ? ms[ms.length - 1].date : t.date; };
+  const bylo = svoi.filter((t) => L.finished(t.id)).sort((a, b) => (konec(a) < konec(b) ? 1 : -1)).slice(0, 3);
+  if (bylo.length) {
+    h += '<div class="stage">Последние события</div><div class="pan">' + bylo.map((t) => {
+      const w = t.kind === "battle" ? battleResult(L.matchesOf(t.id)).winner : podium(L.matchesOf(t.id), t)[1];
+      const kto = w && L.player(w) ? `<a class="g" href="#/igrok/${esc(w)}">${esc(L.player(w).name)}</a>` : "";
+      return `<div class="m" style="grid-template-columns:1fr auto"><a href="#/turnir/${esc(t.id)}">${esc(t.name)}<small style="display:block;color:var(--text-2)">${dateShort(konec(t))}</small></a><span>${icon(t.kind === "battle" ? "castle" : "cup", 18)} ${kto}</span></div>`;
+    }).join("") + "</div>";
+  }
+  return h;
+}
+
+// Все игроки клуба, и без матчей тоже: только что добавленный игрок виден сразу. Свёрнуты, чтобы не мешать актуальному.
 function igrokiKluba(L, id) {
   const list = L.clubPlayers(id);
   if (!list.length) return "";
-  return `<div class="pan"><div class="lbl">Игроки клуба (${list.length})</div><div class="list">` +
+  return `<details class="blk"><summary>Игроки клуба (${list.length})${icon("down")}</summary><div class="list">` +
     list.map((p) => `<a class="r igr" href="#/igrok/${esc(p.id)}"><span class="nm">${esc(p.name)}</span>` +
-      `<span class="o">${p.elo === null ? '<small>нет матчей</small>' : p.elo}</span></a>`).join("") + "</div></div>";
+      `<span class="o">${p.elo === null ? '<small>нет матчей</small>' : p.elo}</span></a>`).join("") + "</div></details>";
 }
 
 export function row(L, r) {

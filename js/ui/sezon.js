@@ -1,8 +1,8 @@
 // Сезон в пульте организатора и предупреждение о залах без чемпиона.
 // Сезоны по календарю (0.4.5): js/calc/sezony.js.
 
-import { dateLong, esc, icon } from "./vid.js?v=a9403bc7";
-import { sleduyushiy } from "../calc/sezony.js?v=a9403bc7";
+import { dateLong, esc, icon } from "./vid.js?v=b467fac1";
+import { sleduyushiy } from "../calc/sezony.js?v=b467fac1";
 
 // Чемпионы залов: [{ club, id }] и залы без чемпиона.
 export function chempionyZalov(L) {

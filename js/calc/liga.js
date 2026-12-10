@@ -1,11 +1,11 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=a9403bc7";
-import { playerStats } from "./igrok.js?v=a9403bc7";
-import { achievements } from "./achivki.js?v=a9403bc7";
-import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=a9403bc7";
-import { clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=a9403bc7";
+import { computeElo } from "./elo.js?v=b467fac1";
+import { playerStats } from "./igrok.js?v=b467fac1";
+import { achievements } from "./achivki.js?v=b467fac1";
+import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=b467fac1";
+import { clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=b467fac1";
 
 export function buildLiga(db, segodnya = segodnyaMestnoe()) {
   // Сезоны по календарю (0.4.5): сезон турнира по его дате, записанные в базе сезоны не нужны.

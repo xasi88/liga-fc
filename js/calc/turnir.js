@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=a9403bc7";
+import { byTime, goals, loser, result, winner } from "./match.js?v=b467fac1";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {

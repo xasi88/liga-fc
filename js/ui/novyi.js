@@ -4,15 +4,15 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, esc, icon, title, toast } from "./vid.js?v=a9403bc7";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=a9403bc7";
-import { pokazTurnira } from "./setka.js?v=a9403bc7";
-import { SOST } from "../sostoyanie.js?v=a9403bc7";
-import { zapis } from "../fb.js?v=a9403bc7";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=a9403bc7";
-import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=a9403bc7";
-import { bezChempiona } from "./sezon.js?v=a9403bc7";
-import { sezonPoDate } from "../calc/sezony.js?v=a9403bc7";
+import { bar, esc, icon, title, toast } from "./vid.js?v=b467fac1";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=b467fac1";
+import { pokazTurnira } from "./setka.js?v=b467fac1";
+import { SOST } from "../sostoyanie.js?v=b467fac1";
+import { zapis } from "../fb.js?v=b467fac1";
+import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=b467fac1";
+import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=b467fac1";
+import { bezChempiona } from "./sezon.js?v=b467fac1";
+import { sezonPoDate } from "../calc/sezony.js?v=b467fac1";
 
 const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
