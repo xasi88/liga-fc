@@ -139,12 +139,13 @@ a.pan.ryad{padding:var(--s3) var(--s4);border:0}
 .schetchik b{color:var(--act)}
 .var{margin-bottom:var(--s2)}.var:last-child{margin-bottom:0}
 button.m{width:100%;background:none;color:inherit;font:inherit;padding:0;text-align:inherit}
-.m.fx{position:relative;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+.m.fx{position:relative;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);padding-top:12px}
 .m.vn .sc{color:var(--act)}
 .m.vn:active{background:var(--panel-2)}
 .m .mesto{color:var(--text-2);font-size:13px;font-style:italic;white-space:normal;line-height:1.15}
-.m .gb{position:absolute;right:0;top:2px;font:600 10px var(--font-head);color:var(--text-2);font-style:normal}
+.m .gb{position:absolute;right:0;top:1px;font:600 10px var(--font-head);color:var(--text-2);font-style:normal}
 .rasp{padding:0 var(--s4) var(--s3)}
 .rasp .tur{margin:var(--s3) 0 0}
+.nazad{justify-content:flex-start;margin-bottom:var(--s3);font-size:15px}
 .otd{color:var(--text-2);font-size:var(--fs-small);padding:var(--s2) 0}
 .setka{padding-top:var(--s1);padding-bottom:var(--s1)}

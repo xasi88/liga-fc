@@ -6,8 +6,8 @@
 // остальное случай; нечётное число: в туре один отдыхает, в олимпийке сильнейшие проходят первый круг без игры;
 // матч за 3-е место и в олимпийке.
 
-import { loser, STAGES, winner } from "./match.js?v=8299d6e2";
-import { groupTable } from "./turnir.js?v=8299d6e2";
+import { loser, STAGES, winner } from "./match.js?v=11e37da3";
+import { groupTable } from "./turnir.js?v=11e37da3";
 
 export const VIDY = {
   gp: ["Группы и плей-офф", "Сначала группы, из каждой выходят двое. Дальше на вылет до финала."],
@@ -143,6 +143,21 @@ export function plan(t, ms) {
     gruppy[g] = { done: vse, table: groupTable(ms.filter((x) => x.stage === "group" && x.g === g), gr[g]) };
   }
 
+  // Порядок игры (0.4.1): никто не играет два матча подряд, если можно иначе; группы чередуются.
+  let prev = null;
+  for (const tur of tury) {
+    const rest = [...tur.matches], out = [];
+    while (rest.length) {
+      const svob = (fx) => !prev || (fx.a !== prev.a && fx.a !== prev.b && fx.b !== prev.a && fx.b !== prev.b);
+      let i = rest.findIndex((fx) => svob(fx) && (!prev || fx.g !== prev.g));
+      if (i < 0) i = rest.findIndex(svob);
+      if (i < 0) i = 0;
+      prev = rest.splice(i, 1)[0];
+      out.push(prev);
+    }
+    tur.matches = out;
+  }
+
   let raund = [];
   if (t.vid === "gp") {
     const G = Object.keys(gr).sort();
@@ -185,11 +200,31 @@ export function plan(t, ms) {
     third = { stage: "3rd", a: sf.fxs[0].lo, b: sf.fxs[1].lo, la: "Проигравший 1/2 №1", lb: "Проигравший 1/2 №2", m: null, w: null };
     if (third.a && third.b) { third.m = naiti("3rd", null, third.a, third.b); if (third.m) third.w = winner(third.m); }
   }
+  // Номер матча по порядку игры: туры, потом сетка; матч за 3-е место перед финалом.
+  let n = 0;
+  for (const tur of tury) for (const fx of tur.matches) fx.n = ++n;
+  for (const r of setka) {
+    if (r.stage === "f" && third) third.n = ++n;
+    for (const fx of r.fxs) if (!fx.bye) fx.n = ++n;
+  }
   return { tury, gruppy, setka, third };
+}
+
+// Порядок этапов: счёт матча нельзя менять, когда сыграны матчи следующего этапа (от него зависят пары).
+const ETAP_N = { group: 0, r32: 1, r16: 2, qf: 3, sf: 4, "3rd": 5, f: 5 };
+export function mozhnoPravit(m, ms) {
+  return !ms.some((x) => x !== m && x.id !== m.id && ETAP_N[x.stage] > ETAP_N[m.stage]);
+}
+
+// Все матчи турнира сыграны: финал и матч за 3-е место, круговой: все туры.
+export function vseSygrany(p) {
+  return p.tury.every((t) => t.matches.every((fx) => fx.m))
+    && p.setka.every((r) => r.fxs.every((fx) => fx.bye || fx.m)) && (!p.third || !!p.third.m);
 }
 
 // Матчи, которые можно вносить сейчас: оба игрока известны, счёта ещё нет.
 export function zhdutSchyota(p) {
-  const all = [...p.tury.flatMap((t) => t.matches.map((fx) => ({ ...fx, tur: t.n }))), ...p.setka.flatMap((r) => r.fxs), ...(p.third ? [p.third] : [])];
+  const all = [...p.tury.flatMap((t) => t.matches.map((fx) => ({ ...fx, tur: t.n }))), ...p.setka.flatMap((r) => r.fxs), ...(p.third ? [p.third] : [])]
+    .sort((x, y) => (x.n || 0) - (y.n || 0));
   return all.filter((fx) => !fx.bye && fx.a && fx.b && !fx.m);
 }

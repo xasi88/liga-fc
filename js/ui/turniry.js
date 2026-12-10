@@ -1,12 +1,12 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=8299d6e2";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=8299d6e2";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=8299d6e2";
-import { SOST } from "../sostoyanie.js?v=8299d6e2";
-import { mozhet } from "../deystviya.js?v=8299d6e2";
-import { pokazTurnira } from "./setka.js?v=8299d6e2";
-import { VIDY } from "../calc/setka.js?v=8299d6e2";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=11e37da3";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=11e37da3";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=11e37da3";
+import { SOST } from "../sostoyanie.js?v=11e37da3";
+import { mozhet } from "../deystviya.js?v=11e37da3";
+import { pokazTurnira } from "./setka.js?v=11e37da3";
+import { VIDY } from "../calc/setka.js?v=11e37da3";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 

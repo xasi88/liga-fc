@@ -2,14 +2,14 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, title, toast } from "./vid.js?v=8299d6e2";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=8299d6e2";
-import { SOST } from "../sostoyanie.js?v=8299d6e2";
-import { uid, zapis } from "../fb.js?v=8299d6e2";
-import { STAGES, scoreText } from "../calc/match.js?v=8299d6e2";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=8299d6e2";
-import { pokazTurnira } from "./setka.js?v=8299d6e2";
-import { zhrebiy } from "../calc/setka.js?v=8299d6e2";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=11e37da3";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=11e37da3";
+import { SOST } from "../sostoyanie.js?v=11e37da3";
+import { uid, zapis } from "../fb.js?v=11e37da3";
+import { STAGES, scoreText } from "../calc/match.js?v=11e37da3";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=11e37da3";
+import { pokazTurnira } from "./setka.js?v=11e37da3";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=11e37da3";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -53,13 +53,14 @@ function formaFx(L, t, fx) {
   const skr = ["stage", "g", "a", "b"].map((k) => `<input type="hidden" name="${k}" value="${esc(fx[k] || "")}">`).join("");
   const gol = (n, v) => `<input name="${n}" type="number" inputmode="numeric" min="0" max="99" value="${v ?? ""}">`;
   const teh = m.teh ? (m.ga === 0 ? "a" : "b") : "";
-  return `<form class="forma pan" data-forma="match">${skr}
+  return `<button class="btn b2 nazad" type="button" data-do="otmena">${icon("back")}К расписанию, без сохранения</button>
+    <form class="forma pan" data-forma="match">${skr}
     <div class="lbl">${pravka ? "Правка матча" : "Счёт матча"}: ${etap(fx)}</div>
     <div class="duo">${fld((L.player(fx.a) || {}).name || "?", gol("ga", m.ga))}${fld((L.player(fx.b) || {}).name || "?", gol("gb", m.gb))}</div>
     ${fx.stage !== "group" ? fld("Ничья: кто победил по пенальти", vybor("pw", [["", "Нет ничьей"], ["a", a], ["b", b]], m.pw ? (m.pw === m.a ? "a" : "b") : "")) : ""}
     ${fld("Неявка: техническое 0:3, в рейтинг не идёт", vybor("teh", [["", "Нет, матч сыгран"], ["a", "Не пришёл: " + a], ["b", "Не пришёл: " + b]], teh))}
     <div class="btns"><button class="btn b1" type="submit">${pravka ? "Сохранить матч" : sudya ? "Отправить админу" : "Записать матч"}</button>
-    <button class="btn b2" type="button" data-do="otmena">Отмена</button>
+    <button class="btn b2" type="button" data-do="otmena">Назад без сохранения</button>
     ${pravka ? `<button class="btn b3" type="button" data-do="ubrat" data-id="${esc(pravka.id)}">Убрать матч из турнира</button>` : ""}</div>
     ${sudya ? '<p class="sub" style="margin:var(--s2) 0 0">Счёт появится в таблицах, когда его подтвердит админ клуба.</p>' : ""}</form>`;
 }
@@ -72,9 +73,16 @@ export function schet(L, id) {
   const t = L.tour(id);
   if (!t) return bar("#/pult") + title("Турнир не найден");
   const st = s();
-  let h = bar("#/pult") + title(t.name, `${L.club(t.club) ? L.club(t.club).name : ""}, ${dateLong(t.date)}${t.closed ? ". Турнир закрыт" : ""}`);
+  // Открыто окно счёта: стрелка «назад» закрывает его без сохранения (и кнопка «Назад» Telegram тоже).
+  const okno = !!(vybran || pravka);
+  let h = (okno ? bar("#/pult").replace('<a class="back"', '<a class="back" data-do="otmena"') : bar("#/pult")) + title(t.name, `${L.club(t.club) ? L.club(t.club).name : ""}, ${dateLong(t.date)}${t.closed ? ". Турнир закрыт" : ""}`);
   const zhdut = (L.db.pending || []).filter((x) => x.tour === t.id);
   const ms = L.matchesOf(t.id);
+  // Все матчи сыграны: подсказка закрыть турнир.
+  if (t.vid && !t.closed && !okno && ms.length && vseSygrany(plan(t, ms)) && mozhet(st, "zakryt", t)) {
+    h += `<div class="pan goldp" style="display:block"><div class="lbl">Все матчи сыграны</div>
+      <p style="color:#3A2C08;margin:var(--s2) 0">Проверьте счёт и закройте турнир. После этого счёт меняет только организатор.</p>${kn("zakryt", t.id, "Закрыть турнир", "b1")}</div>`;
+  }
   if (!mozhet(st, "schet", t)) {
     h += `<p class="sub">${t.closed ? "Турнир закрыт: счёт меняет только организатор." : "Вносить счёт в этот турнир может админ или судья его клуба."}</p>`;
   } else if (!t.vid) h += forma(L, t);
@@ -106,6 +114,7 @@ export function schet(L, id) {
   h += `<div class="btns"><a class="btn b2" href="#/turnir/${esc(t.id)}">Таблица турнира</a>`;
   if (mozhet(st, "zakryt", t)) h += kn("zakryt", t.id, "Закрыть турнир", "b3");
   if (mozhet(st, "otkryt", t)) h += kn("otkryt", t.id, "Открыть турнир снова", "b3");
+  if (mozhet(st, "udalit", t)) h += kn("udalit", t.id, "Удалить турнир", "b3");
   return h + "</div>";
 }
 
@@ -154,6 +163,7 @@ export function bindSchet(root, ctx, id) {
   root.onclick = async (ev) => {
     const b = ev.target.closest("[data-do]");
     if (!b) return;
+    if (b.tagName === "A") ev.preventDefault();
     const L = ctx.L, x = b.dataset.id;
     const score = (L.db.pending || []).find((p) => p.id === x);
     switch (b.dataset.do) {
@@ -165,7 +175,23 @@ export function bindSchet(root, ctx, id) {
         const z = zhrebiy(t.vid, t.sostav, { grupp: Object.keys(t.gr || {}).length || 1, krugi: t.krugi }, L.elo);
         return zapisat(opsZhrebiy(id, z, raw._t), "Жеребьёвка проведена заново");
       }
-      case "pravit": pravka = { ...L.matchesOf(id).find((m) => m.id === x), tour: id }; ctx.pokazat(); return window.scrollTo(0, 0);
+      case "pravit": {
+        const ms = L.matchesOf(id), m = ms.find((y) => y.id === x);
+        // От счёта зависят пары следующего этапа: сначала убрать их счёт.
+        if (L.tour(id).vid && m && !mozhnoPravit(m, ms)) return toast("Сначала уберите счёт матчей следующего этапа.");
+        pravka = { ...m, tour: id }; ctx.pokazat(); return window.scrollTo(0, 0);
+      }
+      case "udalit": {
+        const t = L.tour(id);
+        if (!(await sprosit(`Удалить турнир «${t.name}»? Матчи и счёт пропадут, таблицы и рейтинг пересчитаются.`))) return;
+        try {
+          await zapis(opsUdalit(id, (L.db.pending || []).filter((p) => p.tour === id).map((p) => p.id)));
+          toast("Турнир удалён");
+          location.hash = "#/pult";
+          await ctx.obnovit();
+        } catch (e) { toast(oshibkaTekst(e)); }
+        return;
+      }
       case "podtverdit": return score && zapisat(opsPodtverdit(score), "Счёт подтверждён");
       case "otklonit": return score && zapisat(opsOtklonit(score), "Счёт убран");
       case "ubrat": if (await sprosit("Убрать матч из турнира?")) zapisat(opsSpisok(ctx.Z.tours[id], x, null), "Матч убран"); return;

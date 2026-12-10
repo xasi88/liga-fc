@@ -1,9 +1,9 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon } from "./vid.js?v=8299d6e2";
-import { STAGES } from "../calc/match.js?v=8299d6e2";
-import { plan } from "../calc/setka.js?v=8299d6e2";
+import { esc, icon } from "./vid.js?v=11e37da3";
+import { STAGES } from "../calc/match.js?v=11e37da3";
+import { plan } from "../calc/setka.js?v=11e37da3";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 
@@ -14,7 +14,7 @@ function stroka(L, fx, o) {
   let sc = "-:-";
   if (fx.m) sc = `${fx.m.ga}:${fx.m.gb}${fx.m.teh ? "<small>неявка</small>" : fx.m.ga === fx.m.gb && fx.m.pw ? "<small>пен.</small>" : ""}`;
   else if (zhdet) sc = "-:-<small>у админа</small>";
-  const gr = fx.g && o.gp ? `<i class="gb">${esc(fx.g)}</i>` : "";
+  const gr = fx.n ? `<i class="gb">№${fx.n}${fx.g && o.gp ? " · " + esc(fx.g) : ""}</i>` : "";
   const row = `${side(fx.a, fx.la, "a")}<span class="sc num">${sc}</span>${side(fx.b, fx.lb, "b")}${gr}`;
   if (o.vnesti && !fx.m && fx.a && fx.b && !zhdet) {
     const d = esc(JSON.stringify({ stage: fx.stage, g: fx.g || "", a: fx.a, b: fx.b }));
@@ -54,12 +54,13 @@ export function pokazTurnira(L, t, ms, o = {}) {
 
   if (p.setka.length) {
     h += '<div class="stage">Плей-офф</div>';
+    // Матч за 3-е место играют перед финалом: он и стоит выше.
     for (const r of p.setka) {
+      if (r.stage === "f" && p.third) h += `<div class="lbl" style="margin-top:var(--s3)">${STAGES["3rd"]}</div><div class="pan setka">${stroka(L, p.third, o)}</div>`;
       h += `<div class="lbl" style="margin-top:var(--s3)">${esc(STAGES[r.stage])}</div><div class="pan setka">` + r.fxs.map((fx) => fx.bye
         ? `<div class="m fx"><span class="a wn">${imya(L, fx.w)}</span><span class="sc"><small>без игры</small></span><span class="b mesto">дальше</span></div>`
         : stroka(L, fx, o)).join("") + "</div>";
     }
-    if (p.third) h += `<div class="lbl" style="margin-top:var(--s3)">${STAGES["3rd"]}</div><div class="pan setka">${stroka(L, p.third, o)}</div>`;
   }
   return h;
 }

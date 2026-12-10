@@ -1,23 +1,23 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=8299d6e2";
-import { buildLiga } from "../calc/liga.js?v=8299d6e2";
-import { bar, nav, title } from "./vid.js?v=8299d6e2";
-import { bindKlub, klub, kluby } from "./klub.js?v=8299d6e2";
-import { tablicy } from "./tablicy.js?v=8299d6e2";
-import { lch, turnir, turniry } from "./turniry.js?v=8299d6e2";
-import { achivki, igrok } from "./profil.js?v=8299d6e2";
-import { sravnit } from "./sravnenie.js?v=8299d6e2";
-import { bindStoris, storis } from "./storis.js?v=8299d6e2";
-import { proverkaAchivok } from "./proverka.js?v=8299d6e2";
-import { SOST } from "../sostoyanie.js?v=8299d6e2";
-import { ktoVoshel } from "../vhod.js?v=8299d6e2";
-import { obnovit, vDb, zapas } from "../baza.js?v=8299d6e2";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=8299d6e2";
-import { bindPult, pult } from "./pult.js?v=8299d6e2";
-import { bindSchet, schet } from "./schet.js?v=8299d6e2";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=8299d6e2";
+import { makeProba } from "../proba.js?v=11e37da3";
+import { buildLiga } from "../calc/liga.js?v=11e37da3";
+import { bar, nav, title } from "./vid.js?v=11e37da3";
+import { bindKlub, klub, kluby } from "./klub.js?v=11e37da3";
+import { tablicy } from "./tablicy.js?v=11e37da3";
+import { lch, turnir, turniry } from "./turniry.js?v=11e37da3";
+import { achivki, igrok } from "./profil.js?v=11e37da3";
+import { sravnit } from "./sravnenie.js?v=11e37da3";
+import { bindStoris, storis } from "./storis.js?v=11e37da3";
+import { proverkaAchivok } from "./proverka.js?v=11e37da3";
+import { SOST } from "../sostoyanie.js?v=11e37da3";
+import { ktoVoshel } from "../vhod.js?v=11e37da3";
+import { obnovit, vDb, zapas } from "../baza.js?v=11e37da3";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=11e37da3";
+import { bindPult, pult } from "./pult.js?v=11e37da3";
+import { bindSchet, schet } from "./schet.js?v=11e37da3";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi } from "./novyi.js?v=11e37da3";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -37,6 +37,9 @@ let L = buildLiga(PROBA ? makeProba() : vDb(Z, SOST.igrok));
 // Внутри Telegram: развернуть на весь экран. Вне Telegram ничего не делает.
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+// Кнопка «Назад» Telegram (0.4.1): делает то же, что стрелка в шапке экрана. Нет стрелки: кнопки нет.
+const tgNazad = tg && tg.BackButton && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1") ? tg.BackButton : null;
+if (tgNazad) tgNazad.onClick(() => { const s = document.querySelector("#app .bar .back"); if (s) s.click(); });
 
 function route(ev, sam = false) {
   const parts = (location.hash.replace(/^#\/?/, "") || "klub").split("/").map(decodeURIComponent);
@@ -78,6 +81,7 @@ function route(ev, sam = false) {
   if (r === "pult") bindPult(app, CTX);
   if (r === "schet") bindSchet(app, CTX, a);
   if (r === "novyi") bindNovyi(app, CTX);
+  if (tgNazad) { if (app.querySelector(".bar .back")) tgNazad.show(); else tgNazad.hide(); }
   if (r === "storis") bindStoris(app, L, a);
 }
 

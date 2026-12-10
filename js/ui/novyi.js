@@ -2,13 +2,13 @@
 // 1 название и дата; 2 вид турнира; 3 участники; 4 настройка; 5 жеребьёвка, «Ещё раз» или «Утвердить».
 // Турнир пишется в базу одной записью после «Утвердить». Права: админ клуба и организатор.
 
-import { bar, esc, icon, title, toast } from "./vid.js?v=8299d6e2";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=8299d6e2";
-import { pokazTurnira } from "./setka.js?v=8299d6e2";
-import { SOST } from "../sostoyanie.js?v=8299d6e2";
-import { zapis } from "../fb.js?v=8299d6e2";
-import { MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=8299d6e2";
-import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=8299d6e2";
+import { bar, esc, icon, title, toast } from "./vid.js?v=11e37da3";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=11e37da3";
+import { pokazTurnira } from "./setka.js?v=11e37da3";
+import { SOST } from "../sostoyanie.js?v=11e37da3";
+import { zapis } from "../fb.js?v=11e37da3";
+import { MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=11e37da3";
+import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=11e37da3";
 
 const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let W = null; // черновик: { shag, name, date, club, vid, sostav: [], grupp, krugi, z, poisk }
@@ -100,7 +100,9 @@ export function novyi(L) {
   if (!mozhet(s, "turnir")) return bar("#/pult") + title("Новый турнир") + '<div class="empty">Турнир создаёт админ клуба или организатор.</div>';
   if (!W) W = nachalo();
   const zag = ["", "Название и дата", "Вид турнира", "Участники", "Настройка", "Жеребьёвка"][W.shag];
-  let h = bar("#/pult") + title("Новый турнир", W.shag > 1 ? `${W.name}${W.vid ? ", " + VIDY[W.vid][0].toLowerCase() : ""}` : "") + shagi(W.shag) + `<div class="stage">${zag}</div>`;
+  // Стрелка «назад» на шагах 2-5 ведёт на шаг назад, на шаге 1 в пульт.
+  const b = bar("#/pult");
+  let h = (W.shag > 1 ? b.replace('<a class="back"', '<a class="back" data-do="nazad"') : b) + title("Новый турнир", W.shag > 1 ? `${W.name}${W.vid ? ", " + VIDY[W.vid][0].toLowerCase() : ""}` : "") + shagi(W.shag) + `<div class="stage">${zag}</div>`;
   h += [null, shag1, shag2, shag3, shag4, shag5][W.shag](L);
   return h;
 }
@@ -151,6 +153,7 @@ export function bindNovyi(root, ctx) {
   root.onclick = async (ev) => {
     const b = ev.target.closest("[data-do]");
     if (!b) return;
+    if (b.tagName === "A") ev.preventDefault();
     const n = W.sostav.length;
     switch (b.dataset.do) {
       case "nazad": W.z = null; return W.shag > 1 ? idti(W.shag - 1) : null;

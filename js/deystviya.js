@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=8299d6e2";
+import { STAGES } from "./calc/match.js?v=11e37da3";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -44,6 +44,8 @@ export function mozhet(s, chto, tour) {
     // Исправить имя игрока: третий аргумент здесь игрок ({ club }).
     case "imya": return !!tour && (org || (admin && tour.club === s.klub));
     case "otkryt": return !!tour && org && !!tour.closed;
+    // Удалить турнир со всеми матчами (0.4.1): организатор любой, админ открытый турнир своего клуба.
+    case "udalit": return !!tour && (org || (admin && svoi && otkryt));
     default: return false;
   }
 }
@@ -130,6 +132,12 @@ export function opsOtklonit(score) {
 export function opsSpisok(tourRaw, mId, novyi) {
   const m = (tourRaw.m || []).flatMap((x) => (x.id !== mId ? [x] : novyi ? [chistyiMatch({ ...novyi, id: mId })] : []));
   return [{ path: "tours/" + tourRaw.id, data: { m }, chast: true, t: tourRaw._t }];
+}
+
+// Удалить турнир: пометка del, телефоны уберут его из запаса, таблицы и рейтинг пересчитаются без его матчей.
+// Счёт судьи, который ждал подтверждения в этом турнире, тоже убрать.
+export function opsUdalit(tourId, zhdutIds = []) {
+  return [{ path: "tours/" + tourId, data: { del: true }, chast: true }, ...zhdutIds.map((id) => ({ path: "scores/" + id, data: { del: true }, chast: true }))];
 }
 
 export function opsZakryt(tourId, closed = true) {
