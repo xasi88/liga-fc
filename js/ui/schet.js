@@ -2,15 +2,15 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=f2d06991";
-import { fld, netSvyazi, oshibkaTekst, vybor } from "./pult.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { uid, zapis } from "../fb.js?v=f2d06991";
-import { STAGES, scoreText } from "../calc/match.js?v=f2d06991";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=f2d06991";
-import { pokazTurnira } from "./setka.js?v=f2d06991";
-import { zapisTurnira } from "./zapis.js?v=f2d06991";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=f2d06991";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=3cf6d78c";
+import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { uid, zapis } from "../fb.js?v=3cf6d78c";
+import { STAGES, scoreText } from "../calc/match.js?v=3cf6d78c";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=3cf6d78c";
+import { pokazTurnira } from "./setka.js?v=3cf6d78c";
+import { zapisTurnira } from "./zapis.js?v=3cf6d78c";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=3cf6d78c";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -129,12 +129,6 @@ export function schet(L, id) {
   return h + "</div>";
 }
 
-// Вопрос «вы уверены?»: в Telegram своим окном, в браузере обычным.
-export function sprosit(text) {
-  const tg = globalThis.Telegram && Telegram.WebApp;
-  if (tg && tg.initData && tg.showConfirm) return new Promise((r) => tg.showConfirm(text, r));
-  return Promise.resolve(confirm(text));
-}
 
 function izFormy(f) {
   const d = Object.fromEntries(new FormData(f));

@@ -1,12 +1,12 @@
 // Профиль игрока: золотая карточка, паутинка, Эло, ачивки, 10 блоков статистики (свёрнуты), сравнение, сторис.
 
-import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=f2d06991";
-import { achGrid, achRow, goldCard, radar } from "./karta.js?v=f2d06991";
-import { eloChangeSince } from "../calc/elo.js?v=f2d06991";
-import { STAGE_NAMES } from "../calc/turnir.js?v=f2d06991";
-import { VERSII } from "../version.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { mozhet } from "../deystviya.js?v=f2d06991";
+import { bar, dateLong, esc, formDots, icon, title } from "./vid.js?v=3cf6d78c";
+import { achGrid, achRow, goldCard, radar } from "./karta.js?v=3cf6d78c";
+import { eloChangeSince } from "../calc/elo.js?v=3cf6d78c";
+import { STAGE_NAMES } from "../calc/turnir.js?v=3cf6d78c";
+import { VERSII } from "../version.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { mozhet } from "../deystviya.js?v=3cf6d78c";
 
 // Роли по спецификации: организатор, админ клуба, судья, игрок, гость.
 export const ROLI = { org: "организатор", admin: "админ клуба", sudya: "судья клуба", igrok: "игрок", gost: "гость" };
@@ -68,6 +68,7 @@ export function igrok(L, id, back) {
     } else {
       h += `<p class="sub" style="margin-top:var(--s4)">Это ваш профиль для пробы. Со входом через Telegram здесь будет ваш настоящий профиль.</p>`;
     }
+    h += '<a class="btn b3" href="#/reglament">Регламент лиги</a>';
     h += blk("Что нового, версия " + VERSII[0].v, `<ul class="vers" style="padding:0 var(--s4) var(--s4)">${VERSII[0].items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
   }
   return h;

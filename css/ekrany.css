@@ -149,3 +149,18 @@ button.m{width:100%;background:none;color:inherit;font:inherit;padding:0;text-al
 .nazad{justify-content:flex-start;margin-bottom:var(--s3);font-size:15px}
 .otd{color:var(--text-2);font-size:var(--fs-small);padding:var(--s2) 0}
 .setka{padding-top:var(--s1);padding-bottom:var(--s1)}
+
+/* Пульт по разделам (0.7.0): переключатель внизу, над меню, под большим пальцем. */
+.razd{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:center;gap:var(--s1);padding:var(--s2);background:rgba(4,12,18,.96);border-top:1px solid var(--line)}
+.razd a{flex:1;max-width:130px;min-width:0;min-height:var(--tap);display:grid;place-items:center;background:var(--panel-2);clip-path:var(--clip-sm);font:800 15px var(--font-head);text-transform:uppercase;color:var(--text-2)}
+.razd a.on{background:var(--act);color:var(--on-act)}
+.razd-mesto{height:calc(var(--tap) + var(--s6))}
+/* Удаление: цвет поражения из брендбука, без заливки. */
+.bd{background:transparent;color:var(--loss)}
+.blk>summary small{display:block;margin-top:2px;font:500 12px var(--font-body);text-transform:none;color:var(--text-2)}
+.blk>summary small.vykl{color:var(--loss)}
+.pusto{padding:0 var(--s4) var(--s4);margin:0}
+.vern{padding:var(--s2) var(--s4);border-top:1px solid var(--line);border-bottom:0}
+.vern small{display:block;color:var(--text-2);font-size:12px}
+.regl{padding:0 var(--s4) var(--s4)}
+.regl li{margin:0 0 var(--s2) var(--s5);color:var(--text)}

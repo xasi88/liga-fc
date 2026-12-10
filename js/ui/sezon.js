@@ -9,8 +9,8 @@ export function oknoPanel(L, segodnya, knopka) {
 // Сезон в пульте организатора и предупреждение о залах без чемпиона.
 // Сезоны по календарю (0.4.5): js/calc/sezony.js.
 
-import { dateLong, esc, icon } from "./vid.js?v=f2d06991";
-import { oknoLCh, sleduyushiy, vOkneLCh } from "../calc/sezony.js?v=f2d06991";
+import { dateLong, esc, icon } from "./vid.js?v=3cf6d78c";
+import { oknoLCh, sleduyushiy, vOkneLCh } from "../calc/sezony.js?v=3cf6d78c";
 
 // Чемпионы залов: [{ club, id }] и залы без чемпиона.
 export function chempionyZalov(L) {

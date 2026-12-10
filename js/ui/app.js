@@ -1,30 +1,31 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=f2d06991";
-import { buildLiga } from "../calc/liga.js?v=f2d06991";
-import { bar, nav, title } from "./vid.js?v=f2d06991";
-import { bindKlub, klub, kluby } from "./klub.js?v=f2d06991";
-import { tablicy } from "./tablicy.js?v=f2d06991";
-import { lch, turnir, turniry } from "./turniry.js?v=f2d06991";
-import { achivki, igrok } from "./profil.js?v=f2d06991";
-import { sravnit } from "./sravnenie.js?v=f2d06991";
-import { bindStoris, storis } from "./storis.js?v=f2d06991";
-import { proverkaAchivok } from "./proverka.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { ktoVoshel } from "../vhod.js?v=f2d06991";
-import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=f2d06991";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=f2d06991";
-import { bindPult, pult } from "./pult.js?v=f2d06991";
-import { bindSchet, schet } from "./schet.js?v=f2d06991";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=f2d06991";
-import { bindZapis } from "./zapis.js?v=f2d06991";
-import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=f2d06991";
-import { vklyuchit, vosstanovit } from "../kak.js?v=f2d06991";
-import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=f2d06991";
-import { bindUstroystvo, blokUstroystva, ekranPerenosa, itogPerenosa } from "./ustroystvo.js?v=f2d06991";
-import { ozhidanie, zabrat } from "../perenos.js?v=f2d06991";
-import { ustanovka } from "../ustanovka.js?v=f2d06991";
+import { makeProba } from "../proba.js?v=3cf6d78c";
+import { buildLiga } from "../calc/liga.js?v=3cf6d78c";
+import { bar, nav, title } from "./vid.js?v=3cf6d78c";
+import { bindKlub, klub, klubZakryt, kluby } from "./klub.js?v=3cf6d78c";
+import { tablicy } from "./tablicy.js?v=3cf6d78c";
+import { lch, turnir, turniry } from "./turniry.js?v=3cf6d78c";
+import { achivki, igrok } from "./profil.js?v=3cf6d78c";
+import { sravnit } from "./sravnenie.js?v=3cf6d78c";
+import { bindStoris, storis } from "./storis.js?v=3cf6d78c";
+import { proverkaAchivok } from "./proverka.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { ktoVoshel } from "../vhod.js?v=3cf6d78c";
+import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=3cf6d78c";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=3cf6d78c";
+import { bindPult, pult } from "./pult.js?v=3cf6d78c";
+import { bindSchet, schet } from "./schet.js?v=3cf6d78c";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=3cf6d78c";
+import { bindZapis } from "./zapis.js?v=3cf6d78c";
+import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=3cf6d78c";
+import { vklyuchit, vosstanovit } from "../kak.js?v=3cf6d78c";
+import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=3cf6d78c";
+import { reglament } from "./reglament.js?v=3cf6d78c";
+import { bindUstroystvo, blokUstroystva, ekranPerenosa, itogPerenosa } from "./ustroystvo.js?v=3cf6d78c";
+import { ozhidanie, zabrat } from "../perenos.js?v=3cf6d78c";
+import { ustanovka } from "../ustanovka.js?v=3cf6d78c";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");
@@ -42,12 +43,21 @@ if (PROBA) {
   const den = new URLSearchParams(location.search).get("den");
   if (/^\d{4}-\d\d-\d\d$/.test(den || "")) globalThis.LIGA_DEN = den;
 }
+// Пробный режим для снимков: ?proba&vykl=urus выключает клуб, &udal=p07 удаляет игрока, &udalklub=urus удаляет клуб.
+function probaVid(d) {
+  const q = new URLSearchParams(location.search), v = q.get("vykl"), u = q.get("udal"), uk = q.get("udalklub");
+  d.clubs = d.clubs.map((c) => (c.id === v ? { ...c, off: true } : c.id === uk ? { ...c, arh: true } : c));
+  d.players = d.players.map((p) => (p.id === u ? { ...p, arh: true } : p));
+}
 let Z = PROBA ? null : zapas();
 let gotovo = PROBA || Object.keys(Z.clubs).length > 0;
 // Модель лиги. В пробном режиме «Смотреть как игрок» подменяет «меня» выбранным игроком.
 const sobrat = () => {
   const d = PROBA ? makeProba() : vDb(Z, SOST.igrok);
   if (PROBA && SOST.kak) d.me = SOST.igrok;
+  // Выключенные клубы (0.7.0) видит только организатор. «Смотреть как»: как видит выбранная роль.
+  d.vse = SOST.rol === "org";
+  if (PROBA) probaVid(d);
   return buildLiga(d);
 };
 let L = sobrat();
@@ -91,6 +101,10 @@ function risovat(sam) {
   const [r, a, b, c] = parts;
   const myClub = L.myClub;
   let tab = "klub", html;
+  // Клуб выключен или удалён (0.7.0): его экраны, таблица и турниры закрыты.
+  const tz = (r === "turnir" || r === "schet") && L.tour(a);
+  const zakryt = r === "klub" ? a || SOST.klub || myClub : r === "tablicy" && a === "klub" ? b || myClub
+    : tz && tz.kind === "club" ? tz.club : (r === "schet" || r === "novyi") && SOST.rol !== "org" ? SOST.klub : null;
   // Вход на устройстве (0.6.0): человек пришёл из приложения по ссылке бота, вопрос «Это вы?».
   if (SOST.perenos) {
     app.innerHTML = ekranPerenosa();
@@ -104,7 +118,8 @@ function risovat(sam) {
     menu.innerHTML = nav(tab);
     return;
   }
-  switch (r) {
+  if (zakryt && L.vyklyuchen(zakryt)) { html = klubZakryt(L, zakryt); tab = r === "tablicy" ? "tablicy" : r === "klub" ? "klub" : "turniry"; }
+  else switch (r) {
     case "klub": html = klub(L, a || SOST.klub || myClub); break;
     case "kluby": html = kluby(L); break;
     case "tablicy": tab = "tablicy"; html = tablicy(L, a || "liga", b, c); break;
@@ -117,7 +132,8 @@ function risovat(sam) {
     case "sravnit": tab = "profil"; html = sravnit(L, a, b); break;
     case "storis": tab = "profil"; html = storis(L, a, b); break;
     case "proverka": tab = "profil"; html = proverkaAchivok(L, +a || 0); break;
-    case "pult": tab = "profil"; html = pult(L, lyudiPulta(L) + kakPulta(L)); break;
+    case "pult": tab = "profil"; html = pult(L, a, { roli: lyudiPulta(L), kak: kakPulta(L) }); break;
+    case "reglament": tab = "turniry"; html = reglament(); break;
     case "schet": tab = "profil"; html = schet(L, a); break;
     case "novyi":
       if (a === "new" || a === "cl" || a === "battle") { sbrosNovyi(a === "new" ? null : a); history.replaceState(null, "", "#/novyi"); }
@@ -180,7 +196,7 @@ async function dogruzit(neChashche) {
     if (n) {
       L = sobrat();
       const a = document.activeElement;
-      const zanyat = (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || app.querySelector('form[data-forma="match"]') || /^#\/?novyi/.test(location.hash);
+      const zanyat = (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || app.querySelector(".blk[open] .forma") || app.querySelector('form[data-forma="match"]') || /^#\/?novyi/.test(location.hash);
       if (!zanyat) route(null, true);
     }
   } catch { /* нет связи: человек видит прежние данные */ }

@@ -1,8 +1,8 @@
 // Экран «Таблицы»: таблица клуба за сезон (6 лучших турниров) и общая таблица лиги по Эло.
 
-import { bar, esc, placeClass, title } from "./vid.js?v=f2d06991";
-import { HEAD, row } from "./klub.js?v=f2d06991";
-import { BEST_OF_SEASON } from "../calc/turnir.js?v=f2d06991";
+import { bar, esc, placeClass, title } from "./vid.js?v=3cf6d78c";
+import { HEAD, row } from "./klub.js?v=3cf6d78c";
+import { BEST_OF_SEASON } from "../calc/turnir.js?v=3cf6d78c";
 
 function modeChips(mode, clubId) {
   return `<div class="chips"><a class="chip ${mode === "liga" ? "on" : ""}" href="#/tablicy/liga">Лига</a>` +
@@ -13,6 +13,7 @@ export function tablicy(L, mode, clubId, seasonId) {
   const myClub = L.myClub;
   if (mode !== "klub") return liga(L, myClub);
   const c = L.club(clubId) || L.club(myClub);
+  if (!c) return liga(L, myClub);
   const seasons = L.seasonsOf(c.id);
   const season = seasons.find((s) => s.id === seasonId) || seasons[0];
   let h = bar() + modeChips("klub", c.id) + title("Таблица клуба", `${c.name}, ${season ? season.name : "нет турниров"}`);

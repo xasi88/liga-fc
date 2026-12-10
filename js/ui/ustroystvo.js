@@ -3,10 +3,10 @@
 //     В Telegram: «Открыть как приложение».
 //   ekranPerenosa: в Telegram, когда человек пришёл по ссылке vhod_КОД. Вопрос «Это вы?».
 
-import { bar, esc, title, toast } from "./vid.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { cifry, nachat, otdat, otmenit, ozhidanie, ssylkaVhoda } from "../perenos.js?v=f2d06991";
-import { postavit, SAIT, vidUstanovki } from "../ustanovka.js?v=f2d06991";
+import { bar, esc, title, toast } from "./vid.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { cifry, nachat, otdat, otmenit, ozhidanie, ssylkaVhoda } from "../perenos.js?v=3cf6d78c";
+import { postavit, SAIT, vidUstanovki } from "../ustanovka.js?v=3cf6d78c";
 
 const p = (t) => `<p class="sub" style="margin-top:var(--s2)">${t}</p>`;
 const kod4 = (k) => `<b style="display:block;font:italic 800 44px/1.1 var(--font-head);letter-spacing:.12em">${cifry(k)}</b>`;

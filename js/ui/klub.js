@@ -1,9 +1,9 @@
 // Экран «Клуб» (главный): чемпион зала (первый в таблице сезона), ближайший турнир, идут сейчас, последние события,
 // топ таблицы, игроки свёрнуто. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, slovo, title, toast } from "./vid.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { battleResult, podium } from "../calc/turnir.js?v=f2d06991";
+import { bar, dateLong, dateShort, esc, icon, placeClass, slovo, title, toast } from "./vid.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { battleResult, podium } from "../calc/turnir.js?v=3cf6d78c";
 
 const sezonImya = (L, id) => (L.db.seasons.find((s) => s.id === id) || { name: "" }).name.toLowerCase();
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
@@ -11,9 +11,18 @@ export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span
 export function kluby(L) {
   const rows = L.db.clubs.map((c) => {
     const ch = L.champion(c.id);
-    return `<a class="pan club-list" href="#/klub/${c.id}"><span><b>${esc(c.name)}</b><small>${esc(c.town)}${ch ? " · чемпион " + esc(L.player(ch.id).name) : ""}</small></span>${icon("next")}</a>`;
+    return `<a class="pan club-list" href="#/klub/${c.id}"><span><b>${esc(c.name)}</b><small>${esc(c.town)}${c.off ? " · выключен" : ""}${ch ? " · чемпион " + esc(L.player(ch.id).name) : ""}</small></span>${icon("next")}</a>`;
   }).join("");
   return bar() + title("Клубы лиги", `${L.db.clubs.length} ${slovo(L.db.clubs.length, "игротека", "игротеки", "игротек")} в лиге.`) + rows;
+}
+
+// Клуб выключен или удалён (0.7.0): вместо экрана клуба, его таблицы и турниров.
+export function klubZakryt(L, id) {
+  const c = L.club(id);
+  return bar() + (L.db.clubs.length ? `<div class="chips">${L.db.clubs.map((x) => `<a class="chip" href="#/klub/${x.id}">${esc(x.name)}</a>`).join("")}</div>` : "") +
+    title(c ? c.name : "Клуб", c ? c.town : "") +
+    `<div class="pan"><div class="lbl">Клуб выключен</div><p>Клуб, его таблица и турниры сейчас не видны. Ваши матчи и очки сохранены: они вернутся, когда клуб включат.</p>
+    <p class="sub" style="margin:var(--s2) 0 0">Вопросы: к владельцу клуба.</p></div><a class="btn b2" href="#/tablicy/liga">Общая таблица лиги</a>`;
 }
 
 export function klub(L, id) {
@@ -25,7 +34,7 @@ export function klub(L, id) {
   const tbl = season ? L.clubTable(id, season.id).slice(0, 10) : [];
 
   let h = bar() + `<div class="chips">${L.db.clubs.map((x) => `<a class="chip ${x.id === id ? "on" : ""}" href="#/klub/${x.id}">${esc(x.name)}</a>`).join("")}<a class="chip" href="#/kluby">Все клубы</a></div>`;
-  h += title(c.name, c.town + (c.proba ? " · пробный клуб" : ""));
+  h += title(c.name, c.town + (c.proba ? " · пробный клуб" : "") + (c.off ? " · выключен, видите только вы" : ""));
 
   if (ch) {
     h += `<a class="pan goldp" href="#/igrok/${ch.id}">${icon("cup", 44)}<div><div class="lbl">Чемпион зала</div><b>${esc(L.player(ch.id).name)}</b>

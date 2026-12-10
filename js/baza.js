@@ -7,7 +7,7 @@
 // scores: счёт, который внёс судья и ещё не подтвердил админ. В расчёты не идёт.
 // Удалённое помечено полем del: true, чтобы запас на телефоне тоже его убрал.
 
-import { izmeneniya, LS } from "./fb.js?v=f2d06991";
+import { izmeneniya, LS } from "./fb.js?v=3cf6d78c";
 
 // Запас v2 (шаг 3): у документов есть _t, время записи. Старый запас без _t не берём.
 const ZAPAS = "liga-fc-baza2";
@@ -29,7 +29,10 @@ export function zapas() {
 // Время последнего изменения своё у каждой коллекции: не прочиталась одна, другие не теряют своё.
 // scores (счёт, ждёт админа) не обязателен: без него лига всё равно открывается.
 // kol (0.5.5): какие коллекции догружать. Тихая догрузка берёт только то, что меняется во время турнира.
-export const ZHIVYE = ["players", "tours", "scores", "zayavki"];
+export const ZHIVYE = ["clubs", "players", "tours", "scores", "zayavki"];
+// Удалённые клубы и игроки остаются в запасе с пометкой (0.7.0): их имена нужны сыгранным матчам,
+// и организатор может вернуть удалённое. С экранов их убирает js/calc/liga.js.
+const HRANIM = ["clubs", "players"];
 export async function obnovit(z = zapas(), kol = KOLLEKCII) {
   if (typeof z.since !== "object") z.since = {};
   const prishlo = await Promise.all(kol.map((c) =>
@@ -41,7 +44,7 @@ export async function obnovit(z = zapas(), kol = KOLLEKCII) {
     for (const d of docs) {
       n++;
       if (d.upd && (!z.since[c] || Date.parse(d.upd) >= Date.parse(z.since[c]))) z.since[c] = d.upd;
-      if (d.del) delete col[d.id];
+      if (d.del && !HRANIM.includes(c)) delete col[d.id];
       else col[d.id] = d;
     }
   });
@@ -53,7 +56,7 @@ const poDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.
 
 // Запас в формат расчётов (js/calc/liga.js): { clubs, players, tours, matches, seasons, pending, me }.
 export function vDb(z, me = null) {
-  const bez = ({ upd, del, m, _t, ...x }) => x;
+  const bez = ({ upd, del, m, _t, ...x }) => (del ? { ...x, arh: true } : x);
   const tours = Object.values(z.tours).sort(poDate);
   const matches = [];
   for (const t of tours) {

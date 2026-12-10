@@ -1,15 +1,15 @@
 // Экран «Турниры»: список, турнир (группы и сетка), Лига чемпионов, Битва чемпионов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=f2d06991";
-import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=f2d06991";
-import { STAGES, scoreText, winner } from "../calc/match.js?v=f2d06991";
-import { SOST } from "../sostoyanie.js?v=f2d06991";
-import { mozhet } from "../deystviya.js?v=f2d06991";
-import { pokazTurnira } from "./setka.js?v=f2d06991";
-import { VIDY } from "../calc/setka.js?v=f2d06991";
-import { zapisTurnira } from "./zapis.js?v=f2d06991";
-import { oknoPanel } from "./sezon.js?v=f2d06991";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=f2d06991";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title } from "./vid.js?v=3cf6d78c";
+import { groups, placements, podium, battleResult, STAGE_NAMES } from "../calc/turnir.js?v=3cf6d78c";
+import { STAGES, scoreText, winner } from "../calc/match.js?v=3cf6d78c";
+import { SOST } from "../sostoyanie.js?v=3cf6d78c";
+import { mozhet } from "../deystviya.js?v=3cf6d78c";
+import { pokazTurnira } from "./setka.js?v=3cf6d78c";
+import { VIDY } from "../calc/setka.js?v=3cf6d78c";
+import { zapisTurnira } from "./zapis.js?v=3cf6d78c";
+import { oknoPanel } from "./sezon.js?v=3cf6d78c";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=3cf6d78c";
 
 const KIND = { club: "Турнир клуба", league: "Турнир лиги", cl: "Лига чемпионов", battle: "Битва чемпионов" };
 
@@ -40,7 +40,7 @@ export function turniry(L) {
   if (club.length) h += '<div class="stage">Клубы</div>' + club.slice(0, 12).map((t) => tourRow(L, t)).join("");
   if (!tours.length) h += '<div class="empty">Турниров пока нет. Первый турнир появится здесь.</div>';
   if (club.length > 12) h += `<p class="sub">Показаны 12 последних из ${club.length}. Все турниры клуба: в таблице клуба.</p>`;
-  return h;
+  return h + '<a class="btn b3" href="#/reglament">Регламент лиги</a>';
 }
 
 function matchRow(L, m) {

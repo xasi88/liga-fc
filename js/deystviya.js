@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=f2d06991";
+import { STAGES } from "./calc/match.js?v=3cf6d78c";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -99,6 +99,29 @@ export function opsSnyat(u) {
 
 export function opsKlub(id, name, town, order) {
   return [{ path: "clubs/" + id, data: { name, town, order }, est: false }];
+}
+
+// Клуб (0.7.0): исправить название и село, выключить (off), удалить и вернуть (del). Только организатор.
+// Выключенный клуб: данные целы, клуб, его таблица и турниры не видны никому, кроме организатора.
+export function opsKlubPravka(id, data) {
+  return [{ path: "clubs/" + id, data, chast: true, est: true }];
+}
+
+// Удалить игрока или вернуть (del false). Запись остаётся в базе: имя нужно сыгранным матчам.
+export function opsIgrokUdalit(id, del = true) {
+  return [{ path: "players/" + id, data: { del }, chast: true, est: true }];
+}
+
+// Отвязать профиль игрока от человека: просто игрок становится гостем, админ и судья остаются с ролью.
+export function opsOtvyazat(u) {
+  return [{ path: "users/" + u.id, data: { player: null, role: u.role === "igrok" ? "gost" : u.role }, chast: true, est: true }];
+}
+
+// Ссылки-приглашения, которые ещё никто не принял и срок не вышел. Отмена: ссылка гасится.
+export const zhdutSsylki = (invites, now = Date.now()) =>
+  invites.filter((i) => !i.used && !i.del && (!i.until || Date.parse(i.until) > now));
+export function opsOtmenitSsylku(k) {
+  return [{ path: "invites/" + k, data: { used: true, by: "otmena" }, chast: true, est: true }];
 }
 
 export function opsIgrok(id, name, club) {
