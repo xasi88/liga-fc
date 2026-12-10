@@ -3,12 +3,12 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=76d003c6";
-import { ROLI } from "./profil.js?v=76d003c6";
-import { SOST } from "../sostoyanie.js?v=76d003c6";
-import { uid, zapis } from "../fb.js?v=76d003c6";
-import { sezonPulta } from "./sezon.js?v=76d003c6";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=76d003c6";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=a9403bc7";
+import { ROLI } from "./profil.js?v=a9403bc7";
+import { SOST } from "../sostoyanie.js?v=a9403bc7";
+import { uid, zapis } from "../fb.js?v=a9403bc7";
+import { sezonPulta } from "./sezon.js?v=a9403bc7";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=a9403bc7";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>

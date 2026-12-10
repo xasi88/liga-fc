@@ -6,8 +6,8 @@
 // остальное случай; нечётное число: в туре один отдыхает, в олимпийке сильнейшие проходят первый круг без игры;
 // матч за 3-е место и в олимпийке.
 
-import { loser, STAGES, winner } from "./match.js?v=76d003c6";
-import { groupTable } from "./turnir.js?v=76d003c6";
+import { loser, STAGES, winner } from "./match.js?v=a9403bc7";
+import { groupTable } from "./turnir.js?v=a9403bc7";
 
 export const VIDY = {
   gp: ["Группы и плей-офф", "Сначала группы, из каждой выходят двое. Дальше на вылет до финала."],
