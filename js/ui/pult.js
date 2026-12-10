@@ -3,12 +3,12 @@
 // Админ: турниры и игроки своего клуба, приглашение судьи. Судья: только открытые турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=5749552a";
-import { ROLI } from "./profil.js?v=5749552a";
-import { SOST } from "../sostoyanie.js?v=5749552a";
-import { uid, zapis } from "../fb.js?v=5749552a";
-import { bindSezon, sezonPulta } from "./sezon.js?v=5749552a";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=5749552a";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=40bb89a0";
+import { ROLI } from "./profil.js?v=40bb89a0";
+import { SOST } from "../sostoyanie.js?v=40bb89a0";
+import { uid, zapis } from "../fb.js?v=40bb89a0";
+import { bindSezon, sezonPulta } from "./sezon.js?v=40bb89a0";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=40bb89a0";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>
@@ -23,15 +23,24 @@ const klubPole = (L) => {
 
 function turniryKluba(L) {
   const sudya = SOST.rol === "sudya";
-  const list = L.db.tours
+  const vse = L.db.tours
     // Организатор видит все турниры: клубов, лиги, Лигу чемпионов и битвы (0.4.2).
     .filter((t) => (SOST.rol === "org" || (t.kind === "club" && t.club === SOST.klub)) && !(sudya && t.closed))
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
-    .slice(0, 12);
-  if (!list.length) return '<div class="empty">Турниров пока нет.</div>';
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  // Идёт: не закрыт и не сыгран до конца, или ждёт подтверждения счёта (0.4.4).
+  const zhdet = (t) => (L.db.pending || []).some((s) => s.tour === t.id);
+  const idet = vse.filter((t) => !t.closed && (!L.finished(t.id) || zhdet(t)));
+  const proshli = vse.filter((t) => !idet.includes(t)).slice(0, 12);
+  if (!vse.length) return '<div class="empty">Турниров пока нет.</div>';
+  let h = idet.length ? stroki(L, idet) : `<div class="empty">${sudya ? "Сейчас нет турниров, где нужен счёт." : "Идущих турниров нет."}</div>`;
+  if (!sudya && proshli.length) h += `<details class="blk"><summary>Сыгранные и закрытые (${proshli.length})${icon("down")}</summary>${stroki(L, proshli)}</details>`;
+  return h;
+}
+
+function stroki(L, list) {
   return list.map((t) => {
     const zhdut = (L.db.pending || []).filter((s) => s.tour === t.id).length;
-    const status = t.closed ? "закрыт" : zhdut ? `ждут подтверждения: ${zhdut}` : "открыт";
+    const status = t.closed ? "закрыт" : zhdut ? `ждут подтверждения: ${zhdut}` : L.finished(t.id) ? "сыгран" : "идёт";
     return `<a class="pan ryad" href="#/schet/${esc(t.id)}"><div><div class="lbl" style="margin:0">${esc(L.club(t.club) ? L.club(t.club).name : "")} · ${dateShort(t.date)} · ${status}</div>
       <b class="ttl">${esc(t.name)}</b></div>${icon("next")}</a>`;
   }).join("");
@@ -83,7 +92,7 @@ export function pult(L) {
   // Сезоны (0.4.3): только организатор.
   if (SOST.rol === "org") h += sezonPulta(L);
   // Свёрнутые действия сверху, список турниров ниже: так «Пригласить» не уходит вниз.
-  return h + '<div class="stage">Турниры и счёт</div>' + turniryKluba(L);
+  return h + `<div class="stage">${SOST.rol === "sudya" ? "Внести счёт" : "Турниры и счёт"}</div>` + turniryKluba(L);
 }
 
 const pokazSsylku = (k) => {

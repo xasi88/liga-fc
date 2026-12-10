@@ -1,7 +1,7 @@
 // Экран «Клуб»: чемпион зала, флаг покорителя, топ таблицы, ближайший турнир. И список всех клубов.
 
-import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=5749552a";
-import { SOST } from "../sostoyanie.js?v=5749552a";
+import { bar, dateLong, dateShort, esc, icon, placeClass, title, toast } from "./vid.js?v=40bb89a0";
+import { SOST } from "../sostoyanie.js?v=40bb89a0";
 
 export const HEAD = '<div class="r h"><span>#</span><span>Игрок</span><span class="t">Турниры</span><span class="t">Очки</span></div>';
 
@@ -31,7 +31,7 @@ export function klub(L, id) {
   }
   if (fl) {
     h += `<a class="pan flag" href="#/turnir/${fl.tour}">${icon("flag", 32)}<div><div class="lbl" style="margin:0">Зал покорён</div>
-      <div>${esc(L.player(fl.by).name)} из клуба ${esc(L.club(fl.byClub).name)}, ${dateLong(fl.date)}. Флаг стоит до реванша.</div></div></a>`;
+      <div>${esc(L.player(fl.by).name)} из клуба ${esc(L.club(fl.byClub).name)}, ${dateLong(fl.date)}. Флаг стоит до следующей Битвы в этом зале.</div></div></a>`;
   }
   if (nt) {
     h += `<div class="pan"><div class="tour"><div><div class="lbl">Ближайший турнир</div><b>${esc(nt.name)}</b></div>

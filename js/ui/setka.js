@@ -1,9 +1,9 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon } from "./vid.js?v=5749552a";
-import { STAGES } from "../calc/match.js?v=5749552a";
-import { plan } from "../calc/setka.js?v=5749552a";
+import { esc, icon } from "./vid.js?v=40bb89a0";
+import { STAGES } from "../calc/match.js?v=40bb89a0";
+import { plan } from "../calc/setka.js?v=40bb89a0";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 
@@ -16,6 +16,8 @@ function stroka(L, fx, o) {
   else if (zhdet) sc = "-:-<small>у админа</small>";
   const gr = fx.n ? `<i class="gb">№${fx.n}${fx.g && o.gp ? " · " + esc(fx.g) : ""}</i>` : "";
   const row = `${side(fx.a, fx.la, "a")}<span class="sc num">${sc}</span>${side(fx.b, fx.lb, "b")}${gr}`;
+  // Сыгранный матч (0.4.4): нажатие открывает исправление счёта, отдельного списка матчей больше нет.
+  if (o.pravit && fx.m && fx.m.id) return `<button class="m fx vn" type="button" data-do="pravit" data-id="${esc(fx.m.id)}">${row}</button>`;
   if (o.vnesti && !fx.m && fx.a && fx.b && !zhdet) {
     const d = esc(JSON.stringify({ stage: fx.stage, g: fx.g || "", a: fx.a, b: fx.b }));
     return `<button class="m fx vn" type="button" data-do="vnesti" data-fx="${d}">${row}</button>`;
@@ -32,7 +34,7 @@ function tablica(L, rows, zagolovok) {
 }
 
 // t: турнир (или черновик жеребьёвки), ms: подтверждённые матчи.
-// o: { vnesti, zhdet(fx), otkryto }: кнопки ввода счёта, матч ждёт админа, расписание раскрыто.
+// o: { vnesti, pravit, zhdet(fx), otkryto }: ввод счёта, исправление сыгранного, матч ждёт админа, расписание раскрыто.
 export function pokazTurnira(L, t, ms, o = {}) {
   const p = plan(t, ms);
   const gp = t.vid === "gp";

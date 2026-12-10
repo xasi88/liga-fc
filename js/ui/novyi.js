@@ -4,14 +4,14 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, esc, icon, title, toast } from "./vid.js?v=5749552a";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=5749552a";
-import { pokazTurnira } from "./setka.js?v=5749552a";
-import { SOST } from "../sostoyanie.js?v=5749552a";
-import { zapis } from "../fb.js?v=5749552a";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=5749552a";
-import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=5749552a";
-import { bezChempiona } from "./sezon.js?v=5749552a";
+import { bar, esc, icon, title, toast } from "./vid.js?v=40bb89a0";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=40bb89a0";
+import { pokazTurnira } from "./setka.js?v=40bb89a0";
+import { SOST } from "../sostoyanie.js?v=40bb89a0";
+import { zapis } from "../fb.js?v=40bb89a0";
+import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=40bb89a0";
+import { mozhet, novyiId, opsIgrok, opsTurnir } from "../deystviya.js?v=40bb89a0";
+import { bezChempiona } from "./sezon.js?v=40bb89a0";
 // Сезон турнира: турниры клуба и лиги только в открытый сезон. Лига чемпионов и битва: и после закрытия сезона.
 const sezon = (L, kind) => L.currentSeason || (kind === "cl" || kind === "battle" ? (L.lastSeason || {}).id || null : null);
 

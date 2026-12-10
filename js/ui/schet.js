@@ -2,14 +2,14 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=5749552a";
-import { fld, oshibkaTekst, vybor } from "./pult.js?v=5749552a";
-import { SOST } from "../sostoyanie.js?v=5749552a";
-import { uid, zapis } from "../fb.js?v=5749552a";
-import { STAGES, scoreText } from "../calc/match.js?v=5749552a";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=5749552a";
-import { pokazTurnira } from "./setka.js?v=5749552a";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=5749552a";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=40bb89a0";
+import { fld, oshibkaTekst, vybor } from "./pult.js?v=40bb89a0";
+import { SOST } from "../sostoyanie.js?v=40bb89a0";
+import { uid, zapis } from "../fb.js?v=40bb89a0";
+import { STAGES, scoreText } from "../calc/match.js?v=40bb89a0";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=40bb89a0";
+import { pokazTurnira } from "./setka.js?v=40bb89a0";
+import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=40bb89a0";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -92,8 +92,9 @@ export function schet(L, id) {
   if (t.vid && !(vybran || pravka)) {
     const para = (x, fx) => x.stage === fx.stage && ((x.a === fx.a && x.b === fx.b) || (x.a === fx.b && x.b === fx.a));
     const vnesti = mozhet(st, "schet", t);
-    if (vnesti) h += '<p class="sub">Нажмите на матч, чтобы внести счёт.</p>';
-    h += pokazTurnira(L, t, ms, { vnesti, otkryto: true, zhdet: (fx) => zhdut.some((x) => para(x, fx)) });
+    const pravit = mozhet(st, "pravit", t);
+    if (vnesti) h += `<p class="sub">Нажмите на матч, чтобы ${pravit ? "внести или исправить" : "внести"} счёт.</p>`;
+    h += pokazTurnira(L, t, ms, { vnesti, pravit, otkryto: true, zhdet: (fx) => zhdut.some((x) => para(x, fx)) });
     if (mozhet(st, "zhrebiy", { ...t, m: ms }) && !zhdut.length) h += `<div class="btns">${kn("zhrebiy", t.id, "Жеребьёвка заново")}</div>`;
   }
   if (zhdut.length) {
@@ -105,8 +106,9 @@ export function schet(L, id) {
     }).join("") + "</div>";
   }
 
-  h += '<div class="stage">Матчи турнира</div>';
-  if (!ms.length) h += '<div class="empty">Подтверждённых матчей пока нет.</div>';
+  // Турнир с жеребьёвкой: все матчи уже в расписании выше, второй список не нужен.
+  if (!t.vid) h += '<div class="stage">Матчи турнира</div>';
+  if (t.vid) { /* матчи в расписании */ } else if (!ms.length) h += '<div class="empty">Подтверждённых матчей пока нет.</div>';
   else {
     const pravit = mozhet(st, "pravit", t);
     h += '<div class="pan">' + ms.map((m) => strokaMatcha(L, m, pravit ? kn("pravit", m.id, "Изменить") : "")).join("") + "</div>";

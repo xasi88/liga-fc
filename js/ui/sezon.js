@@ -2,10 +2,10 @@
 // После закрытия: чемпионы залов и кнопка «Провести Лигу чемпионов». Залы без чемпиона названы отдельно.
 // Новые турниры клубов идут только в открытый сезон. Права в базе: сезоны пишет только организатор.
 
-import { dateLong, esc, icon, toast } from "./vid.js?v=5749552a";
-import { zapis } from "../fb.js?v=5749552a";
-import { novyiId, opsSezonNovyi, opsSezonZakryt } from "../deystviya.js?v=5749552a";
-import { sprosit } from "./schet.js?v=5749552a";
+import { dateLong, esc, icon, toast } from "./vid.js?v=40bb89a0";
+import { zapis } from "../fb.js?v=40bb89a0";
+import { novyiId, opsSezonNovyi, opsSezonZakryt } from "../deystviya.js?v=40bb89a0";
+import { sprosit } from "./schet.js?v=40bb89a0";
 
 const segodnya = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const pole = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;

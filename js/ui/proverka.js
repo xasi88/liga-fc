@@ -1,9 +1,9 @@
 // Служебный экран для проверки вида: карточка с N ачивками (0, 1, 6, 40).
 // Адрес: #/proverka/40. В меню его нет. Правило: спецификация, «Как ачивки видны на экране», п. 6.
 
-import { bar, title } from "./vid.js?v=5749552a";
-import { achGrid, achRow } from "./karta.js?v=5749552a";
-import { ACHIVKI } from "../calc/achivki.js?v=5749552a";
+import { bar, title } from "./vid.js?v=40bb89a0";
+import { achGrid, achRow } from "./karta.js?v=40bb89a0";
+import { ACHIVKI } from "../calc/achivki.js?v=40bb89a0";
 
 export function proverkaAchivok(L, n) {
   const tiers = ["bronze", "silver", "gold"];
