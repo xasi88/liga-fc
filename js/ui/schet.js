@@ -2,16 +2,16 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=61029884";
-import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=61029884";
-import { SOST } from "../sostoyanie.js?v=61029884";
-import { uid, zapis } from "../fb.js?v=61029884";
-import { STAGES, scoreText } from "../calc/match.js?v=61029884";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSerii, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=61029884";
-import { POYASNENIE, vyborSerii } from "./serii.js?v=61029884";
-import { pokazTurnira } from "./setka.js?v=61029884";
-import { zapisTurnira } from "./zapis.js?v=61029884";
-import { chistyeSerii, etapyTurnira, mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=61029884";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=98140023";
+import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=98140023";
+import { SOST } from "../sostoyanie.js?v=98140023";
+import { uid, zapis } from "../fb.js?v=98140023";
+import { STAGES, scoreText } from "../calc/match.js?v=98140023";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSerii, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=98140023";
+import { POYASNENIE, vyborSerii } from "./serii.js?v=98140023";
+import { pokazTurnira } from "./setka.js?v=98140023";
+import { zapisTurnira } from "./zapis.js?v=98140023";
+import { chistyeSerii, etapyTurnira, mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=98140023";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);

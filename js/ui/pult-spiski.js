@@ -2,10 +2,10 @@
 // Любое действие можно отменить: удалённое лежит в блоке «Удалённые», кнопка «Вернуть».
 // Клуб можно выключить: данные целы, клуб не виден никому, кроме организатора (подписка не оплачена).
 
-import { esc, icon, toast } from "./vid.js?v=61029884";
-import { fld, oshibkaTekst, sprosit } from "./forma.js?v=61029884";
-import { zapis } from "../fb.js?v=61029884";
-import { mozhet, opsIgrokUdalit, opsKlubPravka } from "../deystviya.js?v=61029884";
+import { esc, icon, toast } from "./vid.js?v=98140023";
+import { fld, oshibkaTekst, sprosit } from "./forma.js?v=98140023";
+import { zapis } from "../fb.js?v=98140023";
+import { mozhet, opsIgrokUdalit, opsKlubPravka } from "../deystviya.js?v=98140023";
 
 const udalit = (act, id, text) => `<button class="btn bd" type="button" data-act="${act}" data-id="${esc(id)}">${text}</button>`;
 const vernut = (act, id, name, sub) => `<div class="ryad vern"><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
@@ -26,8 +26,16 @@ export function igrokiRazdel(L, s, kluby, klubPole) {
     h += `<details class="blk" ${kluby.length === 1 ? "open" : ""}><summary>${kluby.length > 1 ? esc(c.name) : "Игроки"} (${list.length})${icon("down")}</summary>
       ${list.map(ryad).join("") || '<p class="sub pusto">В клубе ещё нет игроков.</p>'}</details>`;
   }
+  // Игроки удалённого клуба (решение автора 2026-12-11): остаются в лиге, их видит организатор.
+  const org = s.rol === "org";
+  if (org && L.bezKluba.length) {
+    const list = L.bezKluba.map((p) => ({ id: p.id, name: p.name, elo: L.elo.has(p.id) ? L.elo.get(p.id).elo : null }))
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    h += `<details class="blk"><summary>Клуб удалён (${list.length})${icon("down")}</summary>
+      <p class="sub pusto">Клуб этих игроков удалён. Игроки остаются в лиге, пока вы не удалите их сами.</p>${list.map(ryad).join("")}</details>`;
+  }
   const svoi = new Set(kluby.map((c) => c.id));
-  const byli = L.udalennye.players.filter((p) => svoi.has(p.club));
+  const byli = L.udalennye.players.filter((p) => org || svoi.has(p.club));
   if (byli.length) {
     h += `<details class="blk"><summary>Удалённые игроки (${byli.length})${icon("down")}</summary>
       ${byli.map((p) => vernut("igrok-vernut", p.id, p.name, kluby.length > 1 ? (L.club(p.club) || { name: "" }).name : "")).join("")}</details>`;
@@ -79,7 +87,7 @@ export async function deystvieSpiska(ev, ctx) {
       ops = opsKlubPravka(id, { off: !c.off }); gotovo = c.off ? "Клуб включён" : "Клуб выключен"; break;
     case "klub-udalit": {
       const ig = L.clubPlayers(id).length, tu = L.db.tours.filter((t) => t.club === id).length;
-      vopros = `Удалить клуб «${c.name}»? Вместе с ним из списков пропадут его игроки (${ig}) и турниры (${tu}). Вернуть можно в блоке «Удалённые клубы».`;
+      vopros = `Удалить клуб «${c.name}»? Пропадут клуб и его турниры (${tu}). Игроки (${ig}) останутся в лиге, в пульте они будут в блоке «Клуб удалён». Вернуть клуб можно в блоке «Удалённые клубы».`;
       ops = opsKlubPravka(id, { del: true }); gotovo = "Клуб удалён"; break;
     }
     case "klub-vernut": ops = opsKlubPravka(id, { del: false }); gotovo = "Клуб возвращён"; break;

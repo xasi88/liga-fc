@@ -1,9 +1,9 @@
 // Серии плей-офф (0.8.0, решение автора 2026-12-11): для каждого этапа выбор «один матч, до 2 или до 3 побед».
 // Общий выбор для мастера турнира (шаг «Настройка») и экрана счёта. Расчёт: js/calc/setka.js, js/calc/turnir.js.
 
-import { esc } from "./vid.js?v=61029884";
-import { STAGES } from "../calc/match.js?v=61029884";
-import { etapySetki, razmery, SERII_SOVET, SERII_VAR, sovetGrupp, step2, variantyGrupp } from "../calc/setka.js?v=61029884";
+import { esc } from "./vid.js?v=98140023";
+import { STAGES } from "../calc/match.js?v=98140023";
+import { etapySetki, razmery, SERII_SOVET, SERII_VAR, sovetGrupp, step2, variantyGrupp } from "../calc/setka.js?v=98140023";
 
 // etapy: этапы турнира по порядку игры; serii: { этап: 2 или 3 }; zakryt(этап): в этапе уже есть счёт, менять нельзя.
 export function vyborSerii(etapy, serii, zakryt = () => false) {

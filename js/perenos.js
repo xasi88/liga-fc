@@ -7,8 +7,8 @@
 //   4. Приложение на телефоне читает запись по своему коду, берёт ключ и убирает запись.
 // Код знает только это устройство. Списком записи не читаются (firestore.rules).
 
-import { doc, klyuchVhoda, LS, postavitKlyuch, udalit, vhodBylo, zapis } from "./fb.js?v=61029884";
-import { BOT, kod } from "./deystviya.js?v=61029884";
+import { doc, klyuchVhoda, LS, postavitKlyuch, udalit, vhodBylo, zapis } from "./fb.js?v=98140023";
+import { BOT, kod } from "./deystviya.js?v=98140023";
 
 const MESTO = "liga-fc-perenos";
 export const SROK = 10 * 60 * 1000;

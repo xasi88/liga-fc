@@ -1,31 +1,31 @@
 // Лига FC: запуск мини-приложения и переходы между экранами (адрес после #).
 // Данные: база Firebase с запасом на телефоне (js/baza.js). Пробные (js/proba.js) только по адресу ?proba.
 
-import { makeProba } from "../proba.js?v=61029884";
-import { buildLiga } from "../calc/liga.js?v=61029884";
-import { bar, nav, title } from "./vid.js?v=61029884";
-import { bindKlub, klub, klubZakryt, kluby } from "./klub.js?v=61029884";
-import { tablicy } from "./tablicy.js?v=61029884";
-import { lch, turnir, turniry } from "./turniry.js?v=61029884";
-import { achivki, igrok } from "./profil.js?v=61029884";
-import { sravnit } from "./sravnenie.js?v=61029884";
-import { bindStoris, storis } from "./storis.js?v=61029884";
-import { proverkaAchivok } from "./proverka.js?v=61029884";
-import { SOST } from "../sostoyanie.js?v=61029884";
-import { ktoVoshel } from "../vhod.js?v=61029884";
-import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=61029884";
-import { bezIgroka, ekranVhoda } from "./vhod.js?v=61029884";
-import { bindPult, pult } from "./pult.js?v=61029884";
-import { bindSchet, schet } from "./schet.js?v=61029884";
-import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=61029884";
-import { bindZapis } from "./zapis.js?v=61029884";
-import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=61029884";
-import { vklyuchit, vosstanovit } from "../kak.js?v=61029884";
-import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=61029884";
-import { reglament } from "./reglament.js?v=61029884";
-import { bindUstroystvo, blokUstroystva, ekranPerenosa, itogPerenosa } from "./ustroystvo.js?v=61029884";
-import { ozhidanie, zabrat } from "../perenos.js?v=61029884";
-import { ustanovka } from "../ustanovka.js?v=61029884";
+import { makeProba } from "../proba.js?v=98140023";
+import { buildLiga } from "../calc/liga.js?v=98140023";
+import { bar, nav, title } from "./vid.js?v=98140023";
+import { bindKlub, klub, klubZakryt, kluby } from "./klub.js?v=98140023";
+import { tablicy } from "./tablicy.js?v=98140023";
+import { lch, turnir, turniry } from "./turniry.js?v=98140023";
+import { achivki, igrok } from "./profil.js?v=98140023";
+import { sravnit } from "./sravnenie.js?v=98140023";
+import { bindStoris, storis } from "./storis.js?v=98140023";
+import { proverkaAchivok } from "./proverka.js?v=98140023";
+import { SOST } from "../sostoyanie.js?v=98140023";
+import { ktoVoshel } from "../vhod.js?v=98140023";
+import { obnovit, vDb, zapas, ZHIVYE } from "../baza.js?v=98140023";
+import { bezIgroka, ekranVhoda } from "./vhod.js?v=98140023";
+import { bindPult, pult } from "./pult.js?v=98140023";
+import { bindSchet, schet } from "./schet.js?v=98140023";
+import { bindNovyi, novyi, probaNovyi, sbrosNovyi, zhrebiyZapisi } from "./novyi.js?v=98140023";
+import { bindZapis } from "./zapis.js?v=98140023";
+import { bindKak, bindVyiti, kakImyaPosle, kakPulta, polosaKak } from "./kak.js?v=98140023";
+import { vklyuchit, vosstanovit } from "../kak.js?v=98140023";
+import { bindLyudi, lyudiPulta, zagruzitLyudey } from "./lyudi.js?v=98140023";
+import { reglament } from "./reglament.js?v=98140023";
+import { bindUstroystvo, blokUstroystva, ekranPerenosa, itogPerenosa } from "./ustroystvo.js?v=98140023";
+import { ozhidanie, zabrat } from "../perenos.js?v=98140023";
+import { ustanovka } from "../ustanovka.js?v=98140023";
 
 const app = document.getElementById("app");
 const menu = document.getElementById("nav");

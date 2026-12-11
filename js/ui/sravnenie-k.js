@@ -1,8 +1,8 @@
 // Картинка сравнения двух игроков 9:16 (0.5.4, решение автора 2026-12-10): кнопка «Поделиться» на экране сравнения.
 // Слева первый игрок, справа второй. Лучшая цифра в строке салатовая. Общее для картинок: js/ui/kartinka.js.
 
-import { W, cut, holst, podval, tok } from "./kartinka.js?v=61029884";
-import { headToHead } from "../calc/igrok.js?v=61029884";
+import { W, cut, holst, podval, tok } from "./kartinka.js?v=98140023";
+import { headToHead } from "../calc/igrok.js?v=98140023";
 
 // Строки картинки: [название, у первого, у второго, лучше меньшее].
 export function strokiSravneniya(L, a, b) {

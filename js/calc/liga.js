@@ -1,11 +1,11 @@
 // Модель лиги: из клубов, игроков, турниров и матчей собирает всё, что показывают экраны.
 // Источник данных: база Firebase (js/baza.js) или пробные данные (js/proba.js). Формат один.
 
-import { computeElo } from "./elo.js?v=61029884";
-import { playerStats } from "./igrok.js?v=61029884";
-import { achievements } from "./achivki.js?v=61029884";
-import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=61029884";
-import { clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=61029884";
+import { computeElo } from "./elo.js?v=98140023";
+import { playerStats } from "./igrok.js?v=98140023";
+import { achievements } from "./achivki.js?v=98140023";
+import { segodnyaMestnoe, sezonPoDate, vseSezony } from "./sezony.js?v=98140023";
+import { clubChampion, clubSeasonTable, isFinished, tourMatches } from "./turnir.js?v=98140023";
 
 export function buildLiga(db, segodnya = segodnyaMestnoe()) {
   // Сезоны по календарю (0.4.5): сезон турнира по его дате, записанные в базе сезоны не нужны.
@@ -17,14 +17,17 @@ export function buildLiga(db, segodnya = segodnyaMestnoe()) {
 
   // Видимость (0.7.0). Расчёты идут по всем данным (full): Эло и статистика не меняются.
   // Экраны берут db: без удалённых клубов и игроков (arh) и без выключенных клубов (off).
-  // Выключенный клуб видит только организатор (db.vse). Удалённый клуб уносит со списков и своих игроков.
+  // Выключенный клуб видит только организатор (db.vse).
+  // Удалённый клуб игроков не уносит (решение автора 2026-12-11): игрок пропадает, только когда удалят его самого.
   const udal = new Set(full.clubs.filter((c) => c.arh).map((c) => c.id));
   const skryt = new Set(full.clubs.filter((c) => c.arh || (c.off && !full.vse)).map((c) => c.id));
   db = { ...full,
     clubs: full.clubs.filter((c) => !skryt.has(c.id)),
     tours: full.tours.filter((t) => !(t.kind === "club" && skryt.has(t.club))),
-    players: full.players.filter((p) => !p.arh && !udal.has(p.club)) };
-  const udalennye = { clubs: full.clubs.filter((c) => c.arh), players: full.players.filter((p) => p.arh && !udal.has(p.club)) };
+    players: full.players.filter((p) => !p.arh) };
+  const udalennye = { clubs: full.clubs.filter((c) => c.arh), players: full.players.filter((p) => p.arh) };
+  // Игроки, чей клуб удалён: в пульте организатора блок «Без клуба».
+  const bezKluba = db.players.filter((p) => udal.has(p.club));
 
   // Общая таблица лиги: все игроки с матчами, по Эло.
   const eloTable = db.players
@@ -62,7 +65,7 @@ export function buildLiga(db, segodnya = segodnyaMestnoe()) {
 
   return {
     db, playersById, clubsById, toursById, elo, eloTable, eloRank, tituly, currentSeason, sezon,
-    me: db.me, myClub, udalennye,
+    me: db.me, myClub, udalennye, bezKluba,
     // Клуб выключен или удалён: его экраны закрыты.
     vyklyuchen: (id) => skryt.has(id),
     player: (id) => playersById.get(id),
