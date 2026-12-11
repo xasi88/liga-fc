@@ -4,15 +4,16 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=3cf6d78c";
-import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=3cf6d78c";
-import { pokazTurnira } from "./setka.js?v=3cf6d78c";
-import { SOST } from "../sostoyanie.js?v=3cf6d78c";
-import { zapis } from "../fb.js?v=3cf6d78c";
-import { BITVA, MAX, MIN, razmery, sovetGrupp, step2, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=3cf6d78c";
-import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=3cf6d78c";
-import { bezChempiona } from "./sezon.js?v=3cf6d78c";
-import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=3cf6d78c";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=61029884";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=61029884";
+import { pokazTurnira } from "./setka.js?v=61029884";
+import { SOST } from "../sostoyanie.js?v=61029884";
+import { zapis } from "../fb.js?v=61029884";
+import { BITVA, chistyeSerii, etapySetki, MAX, MIN, sovetGrupp, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=61029884";
+import { nastroika, seriiChernovika } from "./serii.js?v=61029884";
+import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=61029884";
+import { bezChempiona } from "./sezon.js?v=61029884";
+import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=61029884";
 
 const segodnya = segodnyaMestnoe;
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -28,6 +29,8 @@ const kandidaty = (L) => (W.kind === "cl" ? troyki(L) : chempiony(L));
 const shagi = (n) => `<div class="shagi">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}<span>Шаг ${n} из 5</span></div>`;
 const nazad = '<button class="btn b2" type="button" data-do="nazad">Назад</button>';
 const grupp = (n) => (W.grupp && variantyGrupp(n).includes(W.grupp) ? W.grupp : sovetGrupp(n));
+// Серии плей-офф (0.8.0) для записи в турнир: только этапы этого турнира.
+const serii = () => chistyeSerii(seriiChernovika(W), etapySetki(W.vid, W.sostav.length, grupp(W.sostav.length)));
 
 function shag1(L) {
   const kluby = SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub);
@@ -77,28 +80,7 @@ function shag3(L) {
     <div class="niz"><span class="schetchik">Выбрано: <b class="num">${W.sostav.length}</b></span><div class="btns">${nazad}<button class="btn b1" type="button" data-do="dalshe3">Дальше</button></div></div>`;
 }
 
-function shag4() {
-  const n = W.sostav.length;
-  let h = "";
-  if (W.vid === "gp") {
-    const g = grupp(n);
-    h += '<div class="lbl">Сколько групп</div><div class="pan">' + variantyGrupp(n).map((G) => {
-      const r = razmery(n, G);
-      const po = r[0] === r[G - 1] ? `по ${r[0]}` : `по ${r[G - 1]}-${r[0]}`;
-      return `<button class="btn ${G === g ? "b1" : "b2"} var" type="button" data-do="grupp" data-n="${G}">${G === 1 ? "Одна группа" : G + (G > 4 ? " групп" : " группы")} ${po}${G === sovetGrupp(n) ? " (совет)" : ""}</button>`;
-    }).join("") + "</div>";
-    const vyhod = 2 * g;
-    h += `<p class="sub">Из каждой группы выходят двое: ${vyhod} игроков, дальше ${vyhod === 2 ? "сразу финал" : vyhod === 4 ? "1/2 финала" : vyhod === 8 ? "1/4 финала" : "1/8 финала"}. Проигравшие в 1/2 играют за 3-е место.</p>`;
-  } else if (W.vid === "krug") {
-    h += '<div class="lbl">Сколько кругов</div><div class="pan">' + [1, 2].map((k) =>
-      `<button class="btn ${W.krugi === k ? "b1" : "b2"} var" type="button" data-do="krugi" data-n="${k}">${k === 1 ? "Один круг: каждый с каждым раз" : "Два круга: каждый с каждым дважды"}</button>`).join("") + "</div>";
-    h += `<p class="sub">${n % 2 ? "Игроков нечётное число: в каждом туре один отдыхает, это видно в расписании. " : ""}Места по таблице: 100, 70, 45, 25 очков, остальным 10.</p>`;
-  } else {
-    const P = Math.max(2, step2(n)), bez = P - n;
-    h += `<div class="pan"><p>${n} игроков, сетка на ${P}.</p>${bez ? `<p>${bez} сильнейших по рейтингу проходят первый круг без игры.</p>` : ""}<p>Проигравшие в 1/2 играют за 3-е место.</p></div>`;
-  }
-  return h + `<div class="btns">${nazad}<button class="btn b1" type="button" data-do="dalshe4">Дальше</button></div>`;
-}
+const shag4 = () => nastroika(W, grupp(W.sostav.length), nazad);
 
 // Битва: первый в составе хозяин (игрок клуба-хозяина), второй гость.
 function sostavBitvy(L) {
@@ -107,7 +89,7 @@ function sostavBitvy(L) {
 }
 
 function chernovik() {
-  return { id: "novyi", name: W.name, club: W.club, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z };
+  return { id: "novyi", name: W.name, club: W.club, kind: W.kind, vid: W.vid, sostav: W.sostav, serii: serii(), ...W.z };
 }
 
 function shag5(L) {
@@ -233,6 +215,7 @@ export function bindNovyi(root, ctx) {
         return idti(4);
       case "grupp": W.grupp = +b.dataset.n; return ctx.pokazat();
       case "krugi": W.krugi = +b.dataset.n; return ctx.pokazat();
+      case "seriya": W.serii = { ...seriiChernovika(W), [b.dataset.st]: +b.dataset.n }; return ctx.pokazat();
       case "dalshe4": W.z = null; return idti(5);
       case "zhrebiy":
         W.z = zhrebiy(W.vid, W.sostav, { grupp: grupp(n), krugi: W.krugi }, L().elo);
@@ -243,8 +226,8 @@ export function bindNovyi(root, ctx) {
         try {
           const bit = W.vid === "bitva" ? { home: W.sostav[0], guest: W.sostav[1], guestClub: (L().player(W.sostav[1]) || {}).club || null } : {};
           const tid = W.tourId || id;
-          if (W.tourId) await zapis(opsZhrebiyZapisi(ctx.Z.tours[W.tourId], { vid: W.vid, sostav: W.sostav, ...W.z }));
-          else await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, ...W.z, ...bit }));
+          if (W.tourId) await zapis(opsZhrebiyZapisi(ctx.Z.tours[W.tourId], { vid: W.vid, sostav: W.sostav, serii: serii(), ...W.z }));
+          else await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: W.kind, vid: W.vid, sostav: W.sostav, serii: serii(), ...W.z, ...bit }));
           toast(W.tourId ? "Жеребьёвка проведена" : "Турнир создан");
           W = null;
           await ctx.obnovit();

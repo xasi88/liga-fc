@@ -1,14 +1,15 @@
 // Показ турнира с жеребьёвкой (0.4.0): таблицы групп, расписание по турам, сетка плей-офф.
 // Общий для экрана турнира, экрана счёта и итога жеребьёвки. Расчёт: js/calc/setka.js.
 
-import { esc, icon, slovo } from "./vid.js?v=3cf6d78c";
-import { STAGES } from "../calc/match.js?v=3cf6d78c";
-import { plan } from "../calc/setka.js?v=3cf6d78c";
+import { esc, icon, slovo } from "./vid.js?v=61029884";
+import { STAGES } from "../calc/match.js?v=61029884";
+import { plan } from "../calc/setka.js?v=61029884";
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
 
 // Одна строка матча. Соперник не известен: подсказка «1-й группы A». vnesti: кнопка внести счёт.
 function stroka(L, fx, o) {
+  if (fx.N > 1) return seriya(L, fx, o);
   const side = (id, l, cls) => (id ? `<span class="${cls} ${fx.w === id ? "wn" : ""}">${imya(L, id)}</span>` : `<span class="${cls} mesto">${esc(l || "?")}</span>`);
   const zhdet = !fx.m && o.zhdet && o.zhdet(fx);
   let sc = "-:-";
@@ -23,6 +24,30 @@ function stroka(L, fx, o) {
     return `<button class="m fx vn" type="button" data-do="vnesti" data-fx="${d}">${row}</button>`;
   }
   return `<div class="m fx">${row}</div>`;
+}
+
+// Серия (0.8.0): сверху счёт по победам, ниже матчи серии. Нажатие на матч: исправить счёт. Кнопка: внести следующий.
+function seriya(L, fx, o) {
+  const side = (id, l, cls) => (id ? `<span class="${cls} ${fx.w === id ? "wn" : ""}">${imya(L, id)}</span>` : `<span class="${cls} mesto">${esc(l || "?")}</span>`);
+  const ms = fx.ms || [], izv = fx.a && fx.b;
+  const zhdet = izv && !fx.w && o.zhdet && o.zhdet(fx);
+  const gr = fx.n ? `<i class="gb">№${fx.n}</i>` : "";
+  let h = `<div class="m fx">${side(fx.a, fx.la, "a")}<span class="sc num">${ms.length ? fx.pa + ":" + fx.pb : "-:-"}<small>до ${fx.N} побед</small></span>${side(fx.b, fx.lb, "b")}${gr}</div>`;
+  ms.forEach((m, i) => {
+    const [ga, gb] = m.a === fx.a ? [m.ga, m.gb] : [m.gb, m.ga];
+    const pod = m.teh ? "неявка" : ga === gb && m.pw ? "пен.: " + imya(L, m.pw) : "";
+    const row = `<span>Матч ${i + 1}</span><b class="num">${ga}:${gb}</b><small>${pod}</small>`;
+    h += o.pravit && m.id ? `<button class="sm vn" type="button" data-do="pravit" data-id="${esc(m.id)}">${row}</button>` : `<div class="sm">${row}</div>`;
+  });
+  if (izv && !fx.w) {
+    const k = ms.length + 1;
+    if (zhdet) h += `<div class="sm"><span>Матч ${k}</span><b class="num">-:-</b><small>у админа</small></div>`;
+    else if (o.vnesti) {
+      const d = esc(JSON.stringify({ stage: fx.stage, g: "", a: fx.a, b: fx.b }));
+      h += `<button class="sm dob" type="button" data-do="vnesti" data-fx="${d}">Внести матч ${k}</button>`;
+    }
+  }
+  return `<div class="ser">${h}</div>`;
 }
 
 const matchey = (n) => slovo(n, "матч", "матча", "матчей");

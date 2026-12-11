@@ -3,12 +3,12 @@
 // Ссылки, которые ещё никто не принял (0.7.0): отменить.
 // Права: организатор читает и правит пользователей и приглашения (firestore.rules, users и invites).
 
-import { dateShort, esc, icon, toast } from "./vid.js?v=3cf6d78c";
-import { ROLI } from "./profil.js?v=3cf6d78c";
-import { SOST } from "../sostoyanie.js?v=3cf6d78c";
-import { izmeneniya, zapis } from "../fb.js?v=3cf6d78c";
-import { opsOtmenitSsylku, opsOtvyazat, opsSnyat, sRolyu, zhdutSsylki } from "../deystviya.js?v=3cf6d78c";
-import { oshibkaTekst } from "./forma.js?v=3cf6d78c";
+import { dateShort, esc, icon, toast } from "./vid.js?v=61029884";
+import { ROLI } from "./profil.js?v=61029884";
+import { SOST } from "../sostoyanie.js?v=61029884";
+import { izmeneniya, zapis } from "../fb.js?v=61029884";
+import { opsOtmenitSsylku, opsOtvyazat, opsSnyat, sRolyu, zhdutSsylki } from "../deystviya.js?v=61029884";
+import { oshibkaTekst } from "./forma.js?v=61029884";
 
 // Список людей и ссылок: только настоящий организатор. Ошибка сети: блок покажет, что список не загрузился.
 export async function zagruzitLyudey() {

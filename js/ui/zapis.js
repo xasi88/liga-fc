@@ -3,11 +3,11 @@
 // админ принимает. Админ сам добавляет игроков, и из других клубов. До жеребьёвки все видят только,
 // сколько человек записано: имена появятся после жеребьёвки, чтобы сохранить интригу.
 
-import { esc, toast } from "./vid.js?v=3cf6d78c";
-import { SOST } from "../sostoyanie.js?v=3cf6d78c";
-import { uid, zapis } from "../fb.js?v=3cf6d78c";
-import { mozhet, opsVypisat, opsZapisat, opsZayavka, opsZayavkaUbrat } from "../deystviya.js?v=3cf6d78c";
-import { izmenilos, oshibkaTekst } from "./pult.js?v=3cf6d78c";
+import { esc, toast } from "./vid.js?v=61029884";
+import { SOST } from "../sostoyanie.js?v=61029884";
+import { uid, zapis } from "../fb.js?v=61029884";
+import { mozhet, opsVypisat, opsZapisat, opsZayavka, opsZayavkaUbrat } from "../deystviya.js?v=61029884";
+import { izmenilos, oshibkaTekst } from "./pult.js?v=61029884";
 
 const kn = (d, x, text, cls = "b2") => `<button class="btn ${cls}" type="button" data-z="${d}" data-x="${esc(x)}">${text}</button>`;
 const zayavkiTurnira = (L, t) => (L.db.zayavki || []).filter((z) => z.tour === t.id);

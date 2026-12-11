@@ -1,7 +1,7 @@
 // Турниры: группы, плей-офф, места, очки за этап, таблица клуба за сезон, чемпион зала.
 // Правила: спецификация, «Правила игры», пп. 1-4, 9.
 
-import { byTime, goals, loser, result, winner } from "./match.js?v=3cf6d78c";
+import { byTime, goals, opp, result, winner } from "./match.js?v=61029884";
 
 // Очки за этап (принято 2026-12-07). Лига чемпионов и Битва чемпионов очков в таблицу клуба не дают.
 export const POINTS = {
@@ -17,6 +17,27 @@ const STAGE_RANK = { win: 5, final: 4, sf: 3, qf: 2, part: 1 };
 export function stageRank(s) {
   return STAGE_RANK[s] || 0;
 }
+
+// Серии плей-офф (0.8.0, решение автора 2026-12-11): этап играют до 1, 2 или 3 побед.
+// Турнир хранит t.serii: { sf: 2, "3rd": 2, f: 2 }. Этапа нет в записи: один матч.
+export const doPobed = (t, stage) => { const n = t && t.serii ? t.serii[stage] : 1; return n === 2 || n === 3 ? n : 1; };
+
+// Серия одной пары: матчи по порядку, пока у кого-то нет N побед. Матчи после решённой серии в неё не идут.
+// { ms: матчи серии, wins: Map игрок → победы, w: победитель или null, lo: проигравший или null }.
+export function seriya(ms, N = 1) {
+  const wins = new Map(), out = [];
+  let w = null;
+  for (const m of ms) {
+    if (w) break;
+    out.push(m);
+    const x = winner(m);
+    if (!x) continue;
+    wins.set(x, (wins.get(x) || 0) + 1);
+    if (wins.get(x) >= N) w = x;
+  }
+  return { ms: out, wins, w, lo: w ? opp(out[out.length - 1], w) : null };
+}
+const etap = (ms, t, stage) => seriya(ms.filter((m) => m.stage === stage), doPobed(t, stage));
 
 // Матчи турнира по времени. Список матчей разбираем по турнирам один раз (0.5.5): экраны спрашивают
 // матчи турнира сотни раз, перебор всех матчей каждый раз тормозил бы большую лигу.
@@ -100,8 +121,8 @@ export function placements(ms, t) {
     if (m.stage === "qf") { set(m.a, "qf"); set(m.b, "qf"); }
     if (m.stage === "sf") { set(m.a, "sf"); set(m.b, "sf"); }
   }
-  const f = ms.find((m) => m.stage === "f");
-  if (f) { set(loser(f), "final"); set(winner(f), "win"); }
+  const f = etap(ms, t, "f");
+  if (f.w) { set(f.lo, "final"); set(f.w, "win"); }
   return out;
 }
 
@@ -111,9 +132,8 @@ export function podium(ms, t) {
     const tb = tablicaKruga(ms, t);
     return { 1: tb[0] ? tb[0].id : null, 2: tb[1] ? tb[1].id : null, 3: tb[2] ? tb[2].id : null };
   }
-  const f = ms.find((m) => m.stage === "f");
-  const t3 = ms.find((m) => m.stage === "3rd");
-  return { 1: f ? winner(f) : null, 2: f ? loser(f) : null, 3: t3 ? winner(t3) : null };
+  const f = etap(ms, t, "f");
+  return { 1: f.w, 2: f.lo, 3: etap(ms, t, "3rd").w };
 }
 
 export function tourPoints(t, ms) {
@@ -124,14 +144,14 @@ export function tourPoints(t, ms) {
   return out;
 }
 
-// Турнир закончен: сыгран финал. Круговой: сыграны все матчи всех кругов.
+// Турнир закончен: сыгран финал (серия финала решена). Круговой: сыграны все матчи всех кругов.
 export function isFinished(ms, t) {
   if (t && t.kind === "battle") return !!battleResult(ms).winner;
   if (krug(t)) {
     const n = (t.sostav || []).length;
     return n > 1 && ms.filter((m) => m.stage === "group").length >= (n * (n - 1) / 2) * (t.krugi || 1);
   }
-  return ms.some((m) => m.stage === "f");
+  return !!etap(ms, t, "f").w;
 }
 
 // Таблица клуба за сезон: сумма лучших 6 турниров клуба. Только законченные турниры клуба.

@@ -164,3 +164,14 @@ button.m{width:100%;background:none;color:inherit;font:inherit;padding:0;text-al
 .vern small{display:block;color:var(--text-2);font-size:12px}
 .regl{padding:0 var(--s4) var(--s4)}
 .regl li{margin:0 0 var(--s2) var(--s5);color:var(--text)}
+
+/* Серии плей-офф (0.8.0): выбор «до скольких побед» и матчи серии в сетке */
+.serv{margin-bottom:var(--s3)}.serv:last-of-type{margin-bottom:0}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.tri .btn{padding-left:4px;padding-right:4px;font-size:13px;white-space:nowrap}
+.tri .btn:disabled{opacity:.45}
+.ser{border-bottom:1px solid var(--line)}.ser:last-child{border-bottom:0}.ser .m{border-bottom:0}
+.sm{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:var(--s2);width:100%;min-height:var(--tap);padding:0;border:0;border-top:1px dashed var(--line);background:none;color:var(--text-2);font:inherit;font-size:var(--fs-small)}
+.sm span{text-align:right}.sm b{text-align:center;color:var(--text);font:italic 800 18px/1 var(--font-head)}.sm small{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.sm.vn b{color:var(--act)}button.sm:active{background:var(--panel-2)}
+.sm.dob{display:flex;justify-content:center;color:var(--act);font-weight:700}

@@ -1,8 +1,8 @@
 // Экран «Таблицы»: таблица клуба за сезон (6 лучших турниров) и общая таблица лиги по Эло.
 
-import { bar, esc, placeClass, title } from "./vid.js?v=3cf6d78c";
-import { HEAD, row } from "./klub.js?v=3cf6d78c";
-import { BEST_OF_SEASON } from "../calc/turnir.js?v=3cf6d78c";
+import { bar, esc, placeClass, title } from "./vid.js?v=61029884";
+import { HEAD, row } from "./klub.js?v=61029884";
+import { BEST_OF_SEASON } from "../calc/turnir.js?v=61029884";
 
 function modeChips(mode, clubId) {
   return `<div class="chips"><a class="chip ${mode === "liga" ? "on" : ""}" href="#/tablicy/liga">Лига</a>` +

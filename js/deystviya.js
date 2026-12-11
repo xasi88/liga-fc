@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=3cf6d78c";
+import { STAGES } from "./calc/match.js?v=61029884";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -42,6 +42,8 @@ export function mozhet(s, chto, tour) {
     case "schet": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
     // Жеребьёвка заново: только до первого счёта (решение автора 2026-12-10).
     case "zhrebiy": return !!tour && !!tour.vid && tour.vid !== "krug" && tour.vid !== "bitva" && !(tour.m && tour.m.length) && (org || (admin && svoi && otkryt));
+    // Серии плей-офф (0.8.0): до скольких побед играют этап. Этап со счётом экран не меняет.
+    case "serii": return !!tour && (tour.vid === "gp" || tour.vid === "olimp") && (org || (admin && svoi && otkryt));
     case "podtverdit": case "zakryt": case "ubrat": return !!tour && (org || (admin && svoi && otkryt));
     // Исправить сыгранный матч (решение автора 2026-12-10): судья тоже, исправление ждёт подтверждения админа.
     case "pravit": return !!tour && (org || ((admin || s.rol === "sudya") && !!s.klub && svoi && otkryt));
@@ -136,10 +138,12 @@ export function opsImya(id, name) {
 // Турнир. С жеребьёвкой (0.4.0): vid (gp, olimp, krug), sostav, и gr, posev или krugi.
 // Вид (0.4.2, только организатор): club, league, cl (Лига чемпионов), battle (Битва чемпионов: home, guest, guestClub).
 // zayavka (0.5.3): запись открыта, жеребьёвки ещё нет, участники в zapis.
-export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub, zayavka }) {
+// serii (0.8.0): до скольких побед играют этапы плей-офф, { sf: 2, "3rd": 2, f: 2 }.
+const estSerii = (serii) => !!serii && Object.keys(serii).length > 0;
+export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub, zayavka, serii }) {
   const data = { name, club, season, date, kind, m: [] };
   if (zayavka) Object.assign(data, { zayavka: true, zapis: [] });
-  if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {});
+  if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {}, estSerii(serii) ? { serii } : {});
   if (kind === "battle") Object.assign(data, { home, guest, guestClub });
   return [{ path: "tours/" + id, data, est: false }];
 }
@@ -148,6 +152,11 @@ export function opsTurnir(id, { name, club, season, date, kind = "club", vid, so
 // t: время записи турнира (_t): кто-то успел внести счёт, запись отклонится.
 export function opsZhrebiy(tourId, z, t) {
   return [{ path: "tours/" + tourId, data: z, chast: true, t }];
+}
+
+// Изменить серии плей-офф идущего турнира: поле serii целиком. t: время записи турнира (_t).
+export function opsSerii(tourRaw, serii) {
+  return [{ path: "tours/" + tourRaw.id, data: { serii: serii || {} }, chast: true, t: tourRaw._t }];
 }
 
 // Счёт. Судья: в «ждёт подтверждения» (scores). Админ и организатор: сразу в турнир.
@@ -203,11 +212,12 @@ export function opsVypisat(tourRaw, player) {
   return [{ path: "tours/" + tourRaw.id, data: { zapis: (tourRaw.zapis || []).filter((x) => x !== player) }, chast: true, t: tourRaw._t }];
 }
 // Жеребьёвка турнира с записью: участники и сетка в тот же турнир, запись закрыта.
-export function opsZhrebiyZapisi(tourRaw, { vid, sostav, gr, posev, krugi }) {
+export function opsZhrebiyZapisi(tourRaw, { vid, sostav, gr, posev, krugi, serii }) {
   const data = { vid, sostav, zayavka: false };
   if (gr) data.gr = gr;
   if (posev) data.posev = posev;
   if (krugi) data.krugi = krugi;
+  if (estSerii(serii)) data.serii = serii;
   return [{ path: "tours/" + tourRaw.id, data, chast: true, t: tourRaw._t }];
 }
 

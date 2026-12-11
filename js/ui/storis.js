@@ -4,11 +4,11 @@
 // После свежей победы: заголовок победы и счёт финала. Без победы: «Игрок Лиги FC» и сезон.
 // Сравнение двух игроков картинкой: js/ui/sravnenie-k.js. Общее для картинок: js/ui/kartinka.js.
 
-import { bar, dateLong, icon, title } from "./vid.js?v=3cf6d78c";
-import { W, flag, holst, plitka, podval, pokazatKartinku, tok } from "./kartinka.js?v=3cf6d78c";
-import { drawSravnenie } from "./sravnenie-k.js?v=3cf6d78c";
-import { battleResult, placements } from "../calc/turnir.js?v=3cf6d78c";
-import { goals, plays, result, winner } from "../calc/match.js?v=3cf6d78c";
+import { bar, dateLong, icon, title } from "./vid.js?v=61029884";
+import { W, flag, holst, plitka, podval, pokazatKartinku, tok } from "./kartinka.js?v=61029884";
+import { drawSravnenie } from "./sravnenie-k.js?v=61029884";
+import { battleResult, placements } from "../calc/turnir.js?v=61029884";
+import { goals, plays, result, winner } from "../calc/match.js?v=61029884";
 
 const FRESH_DAYS = 7;
 

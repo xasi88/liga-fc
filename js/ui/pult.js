@@ -4,18 +4,18 @@
 // Организатор видит все разделы, админ клуба первые три, судья только турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=3cf6d78c";
-import { ROLI } from "./profil.js?v=3cf6d78c";
-import { SOST } from "../sostoyanie.js?v=3cf6d78c";
-import { uid, zapis } from "../fb.js?v=3cf6d78c";
-import { sezonPulta } from "./sezon.js?v=3cf6d78c";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=3cf6d78c";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsKlubPravka, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=3cf6d78c";
-import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./forma.js?v=3cf6d78c";
-import { deystvieSpiska, igrokiRazdel, klubyRazdel } from "./pult-spiski.js?v=3cf6d78c";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=61029884";
+import { ROLI } from "./profil.js?v=61029884";
+import { SOST } from "../sostoyanie.js?v=61029884";
+import { uid, zapis } from "../fb.js?v=61029884";
+import { sezonPulta } from "./sezon.js?v=61029884";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=61029884";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsKlubPravka, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=61029884";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./forma.js?v=61029884";
+import { deystvieSpiska, igrokiRazdel, klubyRazdel } from "./pult-spiski.js?v=61029884";
 
 // Другие экраны берут эти кусочки отсюда.
-export { fld, imyaZanyato, izmenilos, netSvyazi, oshibkaTekst, vybor } from "./forma.js?v=3cf6d78c";
+export { fld, imyaZanyato, izmenilos, netSvyazi, oshibkaTekst, vybor } from "./forma.js?v=61029884";
 
 // Клубы, где вошедший может действовать: организатор во всех, остальные в своём.
 const moiKluby = (L) => (SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub));

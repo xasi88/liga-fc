@@ -51,7 +51,7 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
-import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=3cf6d78c";
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=61029884";
 
 export function makeProba() {
   const r = rng(SEED);
@@ -164,6 +164,15 @@ export function makeProba() {
   const gt = { id: "t-jumma-zh", name: "Кубок жеребьёвки", club: "jumma", kind: "club", season: "2026-zima", date: "2026-12-10", vid: "gp", sostav: ids, gr: zhrebiyGrupp(ids, 2, null, r) };
   tours.push(gt);
   for (const g of Object.keys(gt.gr)) krugovoi(gt.gr[g]).slice(0, 2).forEach((tur) => tur.pary.forEach(([a, b]) => play(gt, a, b, "group", g)));
+  // Серии плей-офф (0.8.0): олимпийка на четверых, с 1/2 до 2 побед. Первая пара сыграла 3 матча, вторая один.
+  const si = ["p01", "p02", "p03", "p04"];
+  const st = { id: "t-jumma-ser", name: "Кубок серий", club: "jumma", kind: "club", season: "2026-zima", date: "2026-12-11", vid: "olimp", sostav: si, posev: si, serii: { sf: 2, "3rd": 2, f: 2 } };
+  tours.push(st);
+  [[si[0], si[1], 2, 1], [si[0], si[1], 0, 1], [si[0], si[1], 3, 3], [si[2], si[3], 1, 2]].forEach(([a, b, ga, gb]) => {
+    const m = { id: "m" + ++n, n, t: st.id, date: st.date, club: st.club, kind: st.kind, stage: "sf", a, b, ga, gb };
+    if (ga === gb) m.pw = a;
+    matches.push(m);
+  });
   // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
   const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
   // Заявка игрока другого клуба ждёт админа Jumma.

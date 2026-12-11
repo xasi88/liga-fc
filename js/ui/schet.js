@@ -2,21 +2,24 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=3cf6d78c";
-import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=3cf6d78c";
-import { SOST } from "../sostoyanie.js?v=3cf6d78c";
-import { uid, zapis } from "../fb.js?v=3cf6d78c";
-import { STAGES, scoreText } from "../calc/match.js?v=3cf6d78c";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=3cf6d78c";
-import { pokazTurnira } from "./setka.js?v=3cf6d78c";
-import { zapisTurnira } from "./zapis.js?v=3cf6d78c";
-import { mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=3cf6d78c";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=61029884";
+import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=61029884";
+import { SOST } from "../sostoyanie.js?v=61029884";
+import { uid, zapis } from "../fb.js?v=61029884";
+import { STAGES, scoreText } from "../calc/match.js?v=61029884";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSerii, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=61029884";
+import { POYASNENIE, vyborSerii } from "./serii.js?v=61029884";
+import { pokazTurnira } from "./setka.js?v=61029884";
+import { zapisTurnira } from "./zapis.js?v=61029884";
+import { chistyeSerii, etapyTurnira, mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=61029884";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
 const s = () => ({ rol: SOST.rol, klub: SOST.klub });
 
 let pravka = null; // матч, который сейчас правят: { id, ... }
+// Серии плей-офф (0.8.0): в этапе уже есть счёт или счёт ждёт админа: формат этапа не меняем.
+const etapIgrayut = (L, t, e) => L.matchesOf(t.id).some((m) => m.stage === e) || (L.db.pending || []).some((x) => x.tour === t.id && x.stage === e);
 let vybran = null; // турнир с жеребьёвкой: матч из расписания, в который вносят счёт { tour, stage, g, a, b }
 
 const imya = (L, id) => esc((L.player(id) || { name: "?" }).name);
@@ -104,6 +107,10 @@ export function schet(L, id) {
       h += '<div class="stage">Лишние матчи</div><div class="pan" style="display:block"><p class="sub" style="margin:0 0 var(--s2)">Этим матчам нет места в расписании: похоже, счёт внесли дважды. Они идут в таблицу и рейтинг, пока их не убрать.</p>' +
         lishnie.map((m) => strokaMatcha(L, m, kn("ubrat", m.id, "Убрать", "b3"))).join("") + "</div>";
     }
+    const etapy = etapyTurnira(t);
+    if (etapy.length && mozhet(st, "serii", t)) {
+      h += `<details class="blk"><summary>Плей-офф: сколько матчей в паре${icon("down")}</summary><div style="padding:0 var(--s4) var(--s3)">${vyborSerii(etapy, t.serii, (e) => etapIgrayut(L, t, e))}<p class="sub" style="margin:0">${POYASNENIE} Этап, где уже есть счёт, не меняется.</p></div></details>`;
+    }
     if (mozhet(st, "zhrebiy", { ...t, m: ms }) && !zhdut.length) h += `<div class="btns">${kn("zhrebiy", t.id, "Жеребьёвка заново")}</div>`;
   }
   if (zhdut.length) {
@@ -186,6 +193,12 @@ export function bindSchet(root, ctx, id) {
         if (!raw || !(await sprosit("Провести жеребьёвку заново?"))) return;
         const z = zhrebiy(t.vid, t.sostav, { grupp: Object.keys(t.gr || {}).length || 1, krugi: t.krugi }, L.elo);
         return zapisat(opsZhrebiy(id, z, raw._t), "Жеребьёвка проведена заново");
+      }
+      case "seriya": {
+        const t = L.tour(id), raw = ctx.Z && ctx.Z.tours[id], e = b.dataset.st;
+        if (!raw) return toast("Это пробные данные: формат здесь не меняется");
+        if (etapIgrayut(L, t, e)) return toast("В этом этапе уже есть счёт.");
+        return zapisat(opsSerii(raw, chistyeSerii({ ...t.serii, [e]: +b.dataset.n }, etapyTurnira(t))), "Формат этапа изменён");
       }
       case "pravit": {
         const ms = L.matchesOf(id), m = ms.find((y) => y.id === x);

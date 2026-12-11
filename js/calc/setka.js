@@ -6,8 +6,8 @@
 // остальное случай; нечётное число: в туре один отдыхает, в олимпийке сильнейшие проходят первый круг без игры;
 // матч за 3-е место и в олимпийке.
 
-import { loser, STAGES, winner } from "./match.js?v=3cf6d78c";
-import { groupTable } from "./turnir.js?v=3cf6d78c";
+import { loser, STAGES, winner } from "./match.js?v=61029884";
+import { doPobed, groupTable, seriya } from "./turnir.js?v=61029884";
 
 export const VIDY = {
   gp: ["Группы и плей-офф", "Сначала группы, из каждой выходят двое. Дальше на вылет до финала."],
@@ -21,6 +21,27 @@ export const MAX = 32;
 export const BUKVY = "ABCDEFGH";
 // Этап по числу игроков в раунде сетки.
 export const ETAP_SETKI = { 2: "f", 4: "sf", 8: "qf", 16: "r16", 32: "r32" };
+
+// Серии плей-офф (0.8.0): какие этапы есть в турнире и совет автора (до 1/2 один матч, с 1/2 до 2 побед).
+export const SERII_SOVET = { sf: 2, "3rd": 2, f: 2 };
+export const SERII_VAR = [[1, "1 матч"], [2, "До 2 побед"], [3, "До 3 побед"]];
+// Этапы плей-офф по порядку игры. n: участники, grupp: число групп (вид gp).
+export function etapySetki(vid, n, grupp = 1) {
+  if (vid !== "gp" && vid !== "olimp") return [];
+  const P = vid === "gp" ? 2 * grupp : Math.max(2, step2(n));
+  const out = [];
+  for (let k = P; k >= 2; k /= 2) out.push(ETAP_SETKI[k]);
+  // Матч за 3-е место: когда оба полуфинала играются (в олимпийке на троих его нет).
+  if (P >= 4 && (vid === "gp" || n >= 4)) out.splice(out.length - 1, 0, "3rd");
+  return out;
+}
+export const etapyTurnira = (t) => etapySetki(t.vid, (t.sostav || []).length, Object.keys(t.gr || {}).length || 1);
+// Запись в турнир: только этапы турнира и только серии длиннее одного матча.
+export function chistyeSerii(serii, etapy) {
+  const out = {};
+  for (const e of etapy) if (serii && (serii[e] === 2 || serii[e] === 3)) out[e] = serii[e];
+  return out;
+}
 
 export const step2 = (n) => { let p = 1; while (p < n) p *= 2; return p; };
 
@@ -121,6 +142,7 @@ const nazv = (stage) => (STAGES[stage] || "").replace(" финала", "");
 // Полный план турнира из жеребьёвки и сыгранных матчей.
 // tury: [{ n, matches: [fx], otdyh: [id] }]; gruppy: { A: { done, table } }; setka: [{ stage, fxs }]; third: fx; lishnie: [матчи].
 // fx: { stage, g, a, b, la, lb, m, w, lo, bye }. a или b null: соперник ещё не известен, la/lb подсказка.
+// Плей-офф (0.8.0): fx.N до скольких побед, fx.ms матчи серии, fx.pa и fx.pb победы; fx.m есть, когда серия решена.
 export function plan(t, ms) {
   const used = new Set();
   const naiti = (stage, g, a, b) => {
@@ -130,6 +152,18 @@ export function plan(t, ms) {
     return m || null;
   };
   if (t.vid === "bitva") return { ...planBitvy(t, naiti), lishnie: ms.filter((x) => !used.has(x)) };
+  // Серия пары в сетке: матчи по одному, пока у кого-то нет N побед (не больше 2N-1 матчей).
+  const igra = (fx) => {
+    fx.N = doPobed(t, fx.stage);
+    fx.ms = [];
+    let s = seriya(fx.ms, fx.N), m;
+    while (!s.w && fx.ms.length < 2 * fx.N - 1 && (m = naiti(fx.stage, null, fx.a, fx.b))) { fx.ms.push(m); s = seriya(fx.ms, fx.N); }
+    fx.pa = s.wins.get(fx.a) || 0;
+    fx.pb = s.wins.get(fx.b) || 0;
+    fx.w = s.w;
+    fx.lo = s.lo;
+    fx.m = fx.N === 1 ? fx.ms[0] || null : s.w ? fx.ms[fx.ms.length - 1] : null;
+  };
   const gr = gruppyTurnira(t);
   const krugi = t.vid === "krug" ? t.krugi || 1 : 1;
   const tury = [], gruppy = {};
@@ -183,10 +217,8 @@ export function plan(t, ms) {
     const fxs = raund.map(([x, y]) => {
       const fx = { stage, a: x.id, b: y.id, la: x.l || "", lb: y.l || "", m: null, w: null, lo: null };
       if (x.bye || y.bye) { fx.bye = true; fx.w = x.bye ? y.id : x.id; return fx; }
-      if (fx.a && fx.b) {
-        fx.m = naiti(stage, null, fx.a, fx.b);
-        if (fx.m) { fx.w = winner(fx.m); fx.lo = loser(fx.m); }
-      }
+      fx.N = doPobed(t, stage);
+      if (fx.a && fx.b) igra(fx);
       return fx;
     });
     setka.push({ stage, fxs });
@@ -201,8 +233,8 @@ export function plan(t, ms) {
   let third = null;
   const sf = setka.find((r) => r.stage === "sf");
   if (sf && !sf.fxs.some((f) => f.bye)) {
-    third = { stage: "3rd", a: sf.fxs[0].lo, b: sf.fxs[1].lo, la: "Проигравший 1/2 №1", lb: "Проигравший 1/2 №2", m: null, w: null };
-    if (third.a && third.b) { third.m = naiti("3rd", null, third.a, third.b); if (third.m) third.w = winner(third.m); }
+    third = { stage: "3rd", a: sf.fxs[0].lo, b: sf.fxs[1].lo, la: "Проигравший 1/2 №1", lb: "Проигравший 1/2 №2", m: null, w: null, N: doPobed(t, "3rd") };
+    if (third.a && third.b) igra(third);
   }
   // Номер матча по порядку игры: туры, потом сетка; матч за 3-е место перед финалом.
   let n = 0;

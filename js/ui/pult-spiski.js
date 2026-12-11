@@ -2,10 +2,10 @@
 // Любое действие можно отменить: удалённое лежит в блоке «Удалённые», кнопка «Вернуть».
 // Клуб можно выключить: данные целы, клуб не виден никому, кроме организатора (подписка не оплачена).
 
-import { esc, icon, toast } from "./vid.js?v=3cf6d78c";
-import { fld, oshibkaTekst, sprosit } from "./forma.js?v=3cf6d78c";
-import { zapis } from "../fb.js?v=3cf6d78c";
-import { mozhet, opsIgrokUdalit, opsKlubPravka } from "../deystviya.js?v=3cf6d78c";
+import { esc, icon, toast } from "./vid.js?v=61029884";
+import { fld, oshibkaTekst, sprosit } from "./forma.js?v=61029884";
+import { zapis } from "../fb.js?v=61029884";
+import { mozhet, opsIgrokUdalit, opsKlubPravka } from "../deystviya.js?v=61029884";
 
 const udalit = (act, id, text) => `<button class="btn bd" type="button" data-act="${act}" data-id="${esc(id)}">${text}</button>`;
 const vernut = (act, id, name, sub) => `<div class="ryad vern"><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
