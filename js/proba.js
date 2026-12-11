@@ -51,7 +51,7 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
-import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=98140023";
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=40c28294";
 
 export function makeProba() {
   const r = rng(SEED);
@@ -176,6 +176,5 @@ export function makeProba() {
   // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
   const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
   // Заявка игрока другого клуба ждёт админа Jumma.
-  const zayavki = [{ id: "t-jumma-z2_" + players.find((p) => p.club !== "jumma").id, tour: "t-jumma-z2", club: "jumma", player: players.find((p) => p.club !== "jumma").id }];
-  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, zayavki, me: ME };
+  return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, me: ME };
 }

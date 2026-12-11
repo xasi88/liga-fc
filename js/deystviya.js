@@ -7,7 +7,7 @@
 //   админ клуба: турниры и игроки своего клуба, вносит и подтверждает счёт, закрывает турнир, зовёт судей;
 //   судья клуба: только вносит счёт в открытые турниры своего клуба, счёт ждёт подтверждения админа.
 
-import { STAGES } from "./calc/match.js?v=98140023";
+import { STAGES } from "./calc/match.js?v=40c28294";
 
 export const SUTKI = 24 * 3600 * 1000;
 export const BOT = "ligafc2026bot";
@@ -137,12 +137,13 @@ export function opsImya(id, name) {
 
 // Турнир. С жеребьёвкой (0.4.0): vid (gp, olimp, krug), sostav, и gr, posev или krugi.
 // Вид (0.4.2, только организатор): club, league, cl (Лига чемпионов), battle (Битва чемпионов: home, guest, guestClub).
-// zayavka (0.5.3): запись открыта, жеребьёвки ещё нет, участники в zapis.
+// zayavka (0.5.3): запись открыта, жеребьёвки ещё нет, участники в zapis. time (0.9.0): время начала, "18:00".
 // serii (0.8.0): до скольких побед играют этапы плей-офф, { sf: 2, "3rd": 2, f: 2 }.
 const estSerii = (serii) => !!serii && Object.keys(serii).length > 0;
-export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub, zayavka, serii }) {
+export function opsTurnir(id, { name, club, season, date, kind = "club", vid, sostav, gr, posev, krugi, home, guest, guestClub, zayavka, serii, time }) {
   const data = { name, club, season, date, kind, m: [] };
   if (zayavka) Object.assign(data, { zayavka: true, zapis: [] });
+  if (time && /^\d\d:\d\d$/.test(time)) data.time = time;
   if (vid) Object.assign(data, { vid, sostav }, gr ? { gr } : {}, posev ? { posev } : {}, krugi ? { krugi } : {}, estSerii(serii) ? { serii } : {});
   if (kind === "battle") Object.assign(data, { home, guest, guestClub });
   return [{ path: "tours/" + id, data, est: false }];
@@ -197,16 +198,10 @@ export function opsUdalit(tourId, zhdutIds = []) {
   return [{ path: "tours/" + tourId, data: { del: true }, chast: true }, ...zhdutIds.map((id) => ({ path: "scores/" + id, data: { del: true }, chast: true }))];
 }
 
-// Запись на турнир (0.5.3). Заявка игрока: код <турнир>_<игрок>.
-export function opsZayavka(t, player, me) {
-  return [{ path: `zayavki/${t.id}_${player}`, data: { tour: t.id, club: t.club, player, ot: me } }];
-}
-export function opsZayavkaUbrat(zId) {
-  return [{ path: "zayavki/" + zId, data: { del: true }, chast: true }];
-}
-// Админ принимает заявку или сам добавляет игрока (и из другого клуба).
-export function opsZapisat(tourId, player, zId = null) {
-  return [{ path: "tours/" + tourId, dob: { zapis: [player] } }, ...(zId ? opsZayavkaUbrat(zId) : [])];
+// Запись на турнир (0.9.0, решение автора 2026-12-11): игроков записывает только админ клуба
+// и организатор, сами игроки заявок не подают. Игрок и из другого клуба.
+export function opsZapisat(tourId, player) {
+  return [{ path: "tours/" + tourId, dob: { zapis: [player] } }];
 }
 export function opsVypisat(tourRaw, player) {
   return [{ path: "tours/" + tourRaw.id, data: { zapis: (tourRaw.zapis || []).filter((x) => x !== player) }, chast: true, t: tourRaw._t }];

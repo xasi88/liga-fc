@@ -4,16 +4,16 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=98140023";
-import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=98140023";
-import { pokazTurnira } from "./setka.js?v=98140023";
-import { SOST } from "../sostoyanie.js?v=98140023";
-import { zapis } from "../fb.js?v=98140023";
-import { BITVA, chistyeSerii, etapySetki, MAX, MIN, sovetGrupp, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=98140023";
-import { nastroika, seriiChernovika } from "./serii.js?v=98140023";
-import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=98140023";
-import { bezChempiona } from "./sezon.js?v=98140023";
-import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=98140023";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=40c28294";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=40c28294";
+import { pokazTurnira } from "./setka.js?v=40c28294";
+import { SOST } from "../sostoyanie.js?v=40c28294";
+import { zapis } from "../fb.js?v=40c28294";
+import { BITVA, chistyeSerii, etapySetki, MAX, MIN, sovetGrupp, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=40c28294";
+import { nastroika, seriiChernovika } from "./serii.js?v=40c28294";
+import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=40c28294";
+import { bezChempiona } from "./sezon.js?v=40c28294";
+import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=40c28294";
 
 const segodnya = segodnyaMestnoe;
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -42,7 +42,8 @@ function shag1(L) {
   return `<form class="forma pan" data-forma="shag1">${net}
     ${vid}${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name)}">`)}
     ${fld("Дата", `<input name="date" type="date" required value="${esc(W.date)}">`)}${klub}
-    ${W.kind === "club" && !W.tourId ? `<label class="galka"><input type="checkbox" name="zayavka" ${W.zayavka ? "checked" : ""}><span>Сначала открыть запись: игроки подают заявки, жеребьёвка потом</span></label>` : ""}
+    ${W.kind === "club" && !W.tourId ? `<label class="galka"><input type="checkbox" name="zayavka" ${W.zayavka ? "checked" : ""}><span>Сначала открыть запись: админ добавляет игроков, жеребьёвка потом</span></label>
+    <label class="fld vremya"><span>Время начала</span><input name="time" type="time" value="${esc(W.time || "18:00")}"></label>` : ""}
     <button class="btn b1" type="submit">Дальше</button></form>`;
 }
 
@@ -130,6 +131,7 @@ export function bindNovyi(root, ctx) {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(f1));
     W.zayavka = !!d.zayavka;
+    W.time = d.time || "";
     W.name = (d.name || "").trim();
     W.date = d.date;
     if (d.club && d.club !== W.club) { W.club = d.club; W.sostav = []; }
@@ -148,7 +150,7 @@ export function bindNovyi(root, ctx) {
       const id = novyiId("t");
       f1.querySelector("button[type=submit]").disabled = true;
       try {
-        await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: "club", zayavka: true }));
+        await zapis(opsTurnir(id, { name: W.name, club: W.club, season: sezonPoDate(W.date).id, date: W.date, kind: "club", zayavka: true, time: W.time }));
         toast("Турнир создан, запись открыта");
         W = null;
         await ctx.obnovit();

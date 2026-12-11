@@ -7,14 +7,14 @@
 // scores: счёт, который внёс судья и ещё не подтвердил админ. В расчёты не идёт.
 // Удалённое помечено полем del: true, чтобы запас на телефоне тоже его убрал.
 
-import { izmeneniya, LS } from "./fb.js?v=98140023";
+import { izmeneniya, LS } from "./fb.js?v=40c28294";
 
 // Запас v2 (шаг 3): у документов есть _t, время записи. Старый запас без _t не берём.
 const ZAPAS = "liga-fc-baza2";
-export const KOLLEKCII = ["clubs", "players", "tours", "seasons", "scores", "zayavki"];
+export const KOLLEKCII = ["clubs", "players", "tours", "seasons", "scores"];
 
 function pustoi() {
-  return { since: {}, clubs: {}, players: {}, tours: {}, seasons: {}, scores: {}, zayavki: {} };
+  return { since: {}, clubs: {}, players: {}, tours: {}, seasons: {}, scores: {} };
 }
 
 export function zapas() {
@@ -29,14 +29,14 @@ export function zapas() {
 // Время последнего изменения своё у каждой коллекции: не прочиталась одна, другие не теряют своё.
 // scores (счёт, ждёт админа) не обязателен: без него лига всё равно открывается.
 // kol (0.5.5): какие коллекции догружать. Тихая догрузка берёт только то, что меняется во время турнира.
-export const ZHIVYE = ["clubs", "players", "tours", "scores", "zayavki"];
+export const ZHIVYE = ["clubs", "players", "tours", "scores"];
 // Удалённые клубы и игроки остаются в запасе с пометкой (0.7.0): их имена нужны сыгранным матчам,
 // и организатор может вернуть удалённое. С экранов их убирает js/calc/liga.js.
 const HRANIM = ["clubs", "players"];
 export async function obnovit(z = zapas(), kol = KOLLEKCII) {
   if (typeof z.since !== "object") z.since = {};
   const prishlo = await Promise.all(kol.map((c) =>
-    izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores" || c === "zayavki") return []; throw e; })));
+    izmeneniya(c, z.since[c]).catch((e) => { if (c === "scores") return []; throw e; })));
   let n = 0;
   prishlo.forEach((docs, i) => {
     const c = kol[i];
@@ -68,7 +68,6 @@ export function vDb(z, me = null) {
     players: Object.values(z.players).map(bez),
     // Запись на турнир (0.5.3): open и signed, как у пробных данных.
     tours: tours.map(bez).map((t) => (t.zayavka ? { ...t, open: true, signed: (t.zapis || []).length } : t)),
-    zayavki: Object.values(z.zayavki || {}).map(bez),
     matches,
     seasons: Object.values(z.seasons).map(bez).sort((a, b) => (a.from < b.from ? -1 : 1)),
     // Счёт ждёт подтверждения админа: виден на экране счёта, в таблицы не идёт.

@@ -1,6 +1,6 @@
 // Общее для экранов с записью: поле формы, список выбора, вопрос «вы уверены?», ошибка базы простыми словами.
 
-import { esc } from "./vid.js?v=98140023";
+import { esc } from "./vid.js?v=40c28294";
 
 export const fld = (label, input) => `<label class="fld"><span>${esc(label)}</span>${input}</label>`;
 export const vybor = (name, opts, val) =>

@@ -1,40 +1,32 @@
-// Запись на турнир (0.5.3, решения автора 2026-12-10).
-// Админ создаёт турнир с открытой записью. Игрок любого клуба с привязанным профилем подаёт заявку,
-// админ принимает. Админ сам добавляет игроков, и из других клубов. До жеребьёвки все видят только,
-// сколько человек записано: имена появятся после жеребьёвки, чтобы сохранить интригу.
+// Запись на турнир (0.5.3, решения автора 2026-12-10 и 2026-12-11).
+// Админ создаёт турнир с открытой записью, датой и временем. Все видят «Запись открыта», число записанных
+// и обратный отсчёт. Игроков добавляет только админ клуба и организатор, и из других клубов (0.9.0):
+// сами игроки заявок не подают. До жеребьёвки все видят только число: имена откроются после жеребьёвки.
 
-import { esc, toast } from "./vid.js?v=98140023";
-import { SOST } from "../sostoyanie.js?v=98140023";
-import { uid, zapis } from "../fb.js?v=98140023";
-import { mozhet, opsVypisat, opsZapisat, opsZayavka, opsZayavkaUbrat } from "../deystviya.js?v=98140023";
-import { izmenilos, oshibkaTekst } from "./pult.js?v=98140023";
+import { dateLong, esc, toast } from "./vid.js?v=40c28294";
+import { SOST } from "../sostoyanie.js?v=40c28294";
+import { zapis } from "../fb.js?v=40c28294";
+import { mozhet, opsVypisat, opsZapisat } from "../deystviya.js?v=40c28294";
+import { otschet } from "./otschet.js?v=40c28294";
+import { izmenilos, oshibkaTekst } from "./pult.js?v=40c28294";
 
 const kn = (d, x, text, cls = "b2") => `<button class="btn ${cls}" type="button" data-z="${d}" data-x="${esc(x)}">${text}</button>`;
-const zayavkiTurnira = (L, t) => (L.db.zayavki || []).filter((z) => z.tour === t.id);
-const zId = (t, p) => `${t.id}_${p}`;
 
 // Панель записи: на экране турнира и на экране счёта (там у админа управление).
 export function zapisTurnira(L, t) {
   const st = { rol: SOST.rol, klub: SOST.klub };
   const spisok = t.zapis || [];
-  const zhdut = zayavkiTurnira(L, t).filter((z) => !spisok.includes(z.player));
   const vedet = mozhet(st, "zapis", t);
-  let h = `<div class="pan" style="display:block"><div class="lbl">Запись открыта</div><b>Записано: ${spisok.length}</b>
-    <p class="sub" style="margin:var(--s2) 0 0">${vedet ? "Игроки видят только число записавшихся. Имена откроются после жеребьёвки." : "Кто участвует, станет видно после жеребьёвки."}</p>`;
-  const ya = SOST.igrok;
+  let h = `<div class="pan" style="display:block"><div class="lbl">Запись открыта</div>
+    <b>${esc(dateLong(t.date))}${t.time ? ", " + esc(t.time) : ""}</b>${otschet(t)}<b>Записано: ${spisok.length}</b>
+    <p class="sub" style="margin:var(--s2) 0 0">${vedet ? "Игроки видят только число записанных. Имена откроются после жеребьёвки." : "Кто участвует, станет видно после жеребьёвки."}</p>`;
   if (!vedet) {
-    if (ya && spisok.includes(ya)) h += '<p style="margin:var(--s3) 0 0"><b>Вы записаны.</b></p>';
-    else if (ya && zhdut.some((z) => z.player === ya)) h += `<p style="margin:var(--s3) 0 var(--s2)">Заявка отправлена, ждёт админа клуба.</p>${kn("otozvat", t.id, "Отозвать заявку")}`;
-    else if (ya) h += `<div class="btns" style="margin-top:var(--s3)">${kn("podat", t.id, "Подать заявку", "b1")}</div>`;
-    else h += '<p class="sub" style="margin:var(--s3) 0 0">Чтобы записаться, попросите у админа клуба ссылку для своего профиля.</p>';
+    if (SOST.igrok && spisok.includes(SOST.igrok)) h += '<p style="margin:var(--s3) 0 0"><b>Вы записаны.</b></p>';
+    else h += '<p class="sub" style="margin:var(--s3) 0 0">Чтобы попасть на турнир, скажите админу клуба: он добавит вас в список.</p>';
     return h + "</div>";
   }
   // Админ клуба и организатор видят имена: им вести запись.
   const imya = (p) => esc((L.player(p) || { name: "?" }).name) + (L.player(p) && L.player(p).club !== t.club ? ` <small>${esc((L.club(L.player(p).club) || { name: "" }).name)}</small>` : "");
-  if (zhdut.length) {
-    h += '<div class="lbl" style="margin-top:var(--s4)">Заявки</div>' + zhdut.map((z) =>
-      `<div class="ryad"><span>${imya(z.player)}</span><div class="kn">${kn("prinyat", z.player, "Принять", "b1")}${kn("otklonit", z.player, "Нет")}</div></div>`).join("");
-  }
   if (spisok.length) {
     h += '<div class="lbl" style="margin-top:var(--s4)">Записаны</div>' + spisok.map((p) =>
       `<div class="ryad"><span>${imya(p)}</span><div class="kn">${kn("vypisat", p, "Убрать")}</div></div>`).join("");
@@ -70,15 +62,11 @@ export function bindZapis(root, ctx) {
     if (SOST.rezhim === "proba") return toast("Это пробные данные: запись здесь не работает");
     const t = tour(), x = b.dataset.x, raw = ctx.Z.tours[t.id];
     const ops = {
-      podat: () => opsZayavka(t, SOST.igrok, uid()),
-      otozvat: () => opsZayavkaUbrat(zId(t, SOST.igrok)),
-      prinyat: () => opsZapisat(t.id, x, zId(t, x)),
-      otklonit: () => opsZayavkaUbrat(zId(t, x)),
-      dobavit: () => opsZapisat(t.id, x, (ctx.L.db.zayavki || []).some((z) => z.tour === t.id && z.player === x) ? zId(t, x) : null),
+      dobavit: () => opsZapisat(t.id, x),
       vypisat: () => opsVypisat(raw, x),
     }[b.dataset.z];
     if (!ops) return;
-    const text = { podat: "Заявка отправлена", otozvat: "Заявка отозвана", prinyat: "Игрок записан", otklonit: "Заявка отклонена", dobavit: "Игрок записан", vypisat: "Игрок убран" }[b.dataset.z];
+    const text = { dobavit: "Игрок записан", vypisat: "Игрок убран" }[b.dataset.z];
     b.disabled = true;
     try {
       await zapis(ops());
