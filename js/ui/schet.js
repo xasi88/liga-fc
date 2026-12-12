@@ -2,16 +2,16 @@
 // Судья вносит, счёт ждёт подтверждения админа. Админ вносит сразу и подтверждает счёт судьи.
 // Закрытый турнир меняет только организатор (правила игры, п. 6).
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=40c28294";
-import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=40c28294";
-import { SOST } from "../sostoyanie.js?v=40c28294";
-import { uid, zapis } from "../fb.js?v=40c28294";
-import { STAGES, scoreText } from "../calc/match.js?v=40c28294";
-import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSerii, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=40c28294";
-import { POYASNENIE, vyborSerii } from "./serii.js?v=40c28294";
-import { pokazTurnira } from "./setka.js?v=40c28294";
-import { zapisTurnira } from "./zapis.js?v=40c28294";
-import { chistyeSerii, etapyTurnira, mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=40c28294";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=4a4fc587";
+import { fld, netSvyazi, oshibkaTekst, sprosit, vybor } from "./forma.js?v=4a4fc587";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
+import { uid, zapis } from "../fb.js?v=4a4fc587";
+import { STAGES, scoreText } from "../calc/match.js?v=4a4fc587";
+import { mozhet, opsOtklonit, opsPodtverdit, opsSchet, opsSerii, opsSpisok, opsUdalit, opsZakryt, opsZhrebiy, proverkaMatcha } from "../deystviya.js?v=4a4fc587";
+import { POYASNENIE, vyborSerii } from "./serii.js?v=4a4fc587";
+import { pokazTurnira } from "./setka.js?v=4a4fc587";
+import { zapisTurnira } from "./zapis.js?v=4a4fc587";
+import { chistyeSerii, etapyTurnira, mozhnoPravit, plan, vseSygrany, zhrebiy } from "../calc/setka.js?v=4a4fc587";
 
 const ETAPY = [["group", "Группа"], ["qf", "1/4 финала"], ["sf", "1/2 финала"], ["3rd", "Матч за 3-е место"], ["f", "Финал"]];
 const GRUPPY = ["A", "B", "C", "D"].map((g) => [g, "Группа " + g]);
@@ -87,7 +87,7 @@ export function schet(L, id) {
   // Все матчи сыграны: подсказка закрыть турнир.
   if (t.vid && !t.closed && !okno && ms.length && vseSygrany(plan(t, ms)) && mozhet(st, "zakryt", t)) {
     h += `<div class="pan goldp" style="display:block"><div class="lbl">Все матчи сыграны</div>
-      <p style="color:#3A2C08;margin:var(--s2) 0">Проверьте счёт и закройте турнир. После этого счёт меняет только организатор.</p>${kn("zakryt", t.id, "Закрыть турнир", "b1")}</div>`;
+      <p style="color:var(--on-gold-2);margin:var(--s2) 0">Проверьте счёт и закройте турнир. После этого счёт меняет только организатор.</p>${kn("zakryt", t.id, "Закрыть турнир", "b1")}</div>`;
   }
   if (!mozhet(st, "schet", t)) {
     h += `<p class="sub">${t.closed ? "Турнир закрыт: счёт меняет только организатор." : "Вносить счёт в этот турнир может админ или судья его клуба."}</p>`;

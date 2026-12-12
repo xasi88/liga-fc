@@ -1,10 +1,10 @@
 // Экран «Смотреть как» (0.5.4): выбор в пульте организатора и полоса «Вы смотрите как ...» над каждым экраном.
 // Логика: js/kak.js.
 
-import { esc, icon, toast } from "./vid.js?v=40c28294";
-import { ROLI } from "./profil.js?v=40c28294";
-import { SOST } from "../sostoyanie.js?v=40c28294";
-import { nastoyashiyOrg, vklyuchit, vyiti } from "../kak.js?v=40c28294";
+import { esc, icon, toast } from "./vid.js?v=4a4fc587";
+import { ROLI } from "./profil.js?v=4a4fc587";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
+import { nastoyashiyOrg, vklyuchit, vyiti } from "../kak.js?v=4a4fc587";
 
 const opt = (v, t, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`;
 
@@ -48,7 +48,7 @@ export function bindKak(root, ctx) {
       const o = vklyuchit(f.rol.value, f.klub.value, f.igrok.value, p ? p.club : null);
       if (o) return toast(o);
       SOST.kakImya = imya(L);
-      ctx.perestroit(f.rol.value === "igrok" ? "#/profil" : f.rol.value === "sudya" ? "#/pult" : "#/klub");
+      ctx.perestroit(f.rol.value === "igrok" ? "#/ya" : f.rol.value === "sudya" ? "#/pult" : "#/glavnaya");
     });
   }
 }

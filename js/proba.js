@@ -51,7 +51,7 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
-import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=40c28294";
+import { krugovoi, zhrebiyGrupp } from "./calc/setka.js?v=4a4fc587";
 
 export function makeProba() {
   const r = rng(SEED);
@@ -173,8 +173,9 @@ export function makeProba() {
     if (ga === gb) m.pw = a;
     matches.push(m);
   });
-  // Счёт судьи, который ждёт подтверждения админа: для снимков экрана «Счёт турнира».
-  const pending = [{ id: "s-proba", tour: "t-jumma-z1", club: "jumma", stage: "group", g: "A", a: "p01", b: "p02", ga: 2, gb: 1, ot: "proba" }];
+  // Счёт судьи, который ждёт подтверждения админа (1.0.0: в турнире с жеребьёвкой, вторая пара последнего тура группы A).
+  const [sa, sb] = krugovoi(gt.gr.A)[2].pary[1];
+  const pending = [{ id: "s-proba", tour: gt.id, club: "jumma", stage: "group", g: "A", a: sa, b: sb, ga: 2, gb: 1, ot: "proba" }];
   // Заявка игрока другого клуба ждёт админа Jumma.
   return { clubs: CLUBS, players, tours, matches, seasons: SEASONS, pending, me: ME };
 }

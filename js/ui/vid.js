@@ -1,22 +1,34 @@
-// Общие кусочки экранов: значки, шапка, имена, даты. Вид по docs/Брендбук.md.
+// Общие кусочки экранов: значки, шапка, меню, знак игрока, имена, даты. Вид по docs/Брендбук.md.
 // Значки свои: линия 2, скруглённые концы, 24 точки. Без звёзд и крестов (общий запрет).
 
-import { SOST } from "../sostoyanie.js?v=40c28294";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const P = {
-  klub: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  tablicy: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  // Меню
+  glavnaya: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   turniry: '<path d="M3 5h5v6H3M3 13h5v6H3M8 8h4v8h-4M12 12h9"/>',
-  profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  pult: '<circle cx="9" cy="14" r="5"/><path d="M13 11l7-4v4h-6M9 9V6"/>',
+  reiting: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  ya: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  // Действия
   share: '<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   vs: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  // Ачивки
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  ok: '<path d="M5 12l5 5 9-10"/>',
+  metka: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+  cel: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  lupa: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+  lyudi: '<circle cx="9" cy="9" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 6a3 3 0 0 1 0 6M18 14.5a5.5 5.5 0 0 1 3.5 5.5"/>',
+  chasy: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  rost: '<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>',
+  // Ачивки и события
   flag: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>',
   cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
   cups: '<path d="M4 5h7v4a3.5 3.5 0 0 1-7 0zM13 5h7v4a3.5 3.5 0 0 1-7 0zM7.5 12.5V17M16.5 12.5V17M4 20h16"/>',
@@ -49,12 +61,26 @@ export function dateLong(iso) {
   return `${+d} ${MONTHS_FULL[+m - 1]}`;
 }
 
-// Шапка экрана: знак, «Лига FC», кнопка назад по желанию.
-export function bar(back) {
-  const b = back ? `<a class="back" href="${back}" aria-label="Назад">${icon("back")}</a>` : "";
+// Буквы знака: «Адам Т.» даёт «АТ», одно слово даёт одну букву.
+export function bukvy(name) {
+  const w = String(name || "?").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().split(/\s+/).filter(Boolean);
+  return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase();
+}
+// Знак игрока. cls: sm, lg, me (я), gd (чемпион).
+export const av = (name, cls = "") => `<span class="av ${cls}" aria-hidden="true">${esc(bukvy(name))}</span>`;
+export const mono = (name) => `<span class="mono" aria-hidden="true">${esc(String(name || "?").trim()[0] || "?")}</span>`;
+
+// Шапка экрана. Без back: главный экран, в шапке переключатель клуба (SOST.vidKlub ставит app.js).
+// С back: вложенный экран, стрелка назад и «Лига FC». dop: кнопка справа (HTML).
+export function bar(back, dop = "") {
   // Пометка «Пробные данные» только в пробном режиме: с настоящей базой её быть не должно.
   const metka = SOST.rezhim !== "proba" ? "" : '<span class="proba">Пробные данные</span>';
-  return `<div class="bar">${b}<img src="brand/znak.svg" alt="" width="28" height="28"><span>Лига FC</span>${metka}</div>`;
+  const k = SOST.vidKlub;
+  if (back) return `<div class="bar"><a class="back" href="${back}" aria-label="Назад">${icon("back")}</a><span class="bar-t">Лига FC</span>${metka}${dop}</div>`;
+  const levo = k
+    ? `<button class="klub-btn" type="button" data-open="kluby" aria-label="Выбрать клуб">${mono(k.name)}<span class="kb"><b>${esc(k.name)}</b><small>${esc(k.town || "Лига FC")}</small></span>${icon("down", 18)}</button>`
+    : '<img class="znak" src="brand/znak.svg" alt="" width="32" height="32"><span class="bar-t">Лига FC</span>';
+  return `<div class="bar">${levo}${metka}${dop}</div>`;
 }
 
 export function title(h, sub) {
@@ -81,12 +107,13 @@ export function formDots(form) {
   return `<span class="form">${form.map((r) => `<i class="f-${r}" title="${t[r]}"></i>`).join("")}</span>`;
 }
 
-// Нижнее меню: Клуб, Таблицы, Турниры, Профиль (брендбук, раздел 6).
-export const TABS = [["klub", "Клуб"], ["tablicy", "Таблицы"], ["turniry", "Турниры"], ["profil", "Профиль"]];
+// Нижнее меню: Главная, Турниры, Рейтинг, Профиль. У организатора, админа и судьи в середине «Пульт».
+export const TABS = [["glavnaya", "Главная"], ["turniry", "Турниры"], ["pult", "Пульт"], ["reiting", "Рейтинг"], ["ya", "Профиль"]];
 
 export function nav(active) {
-  return TABS.map(([id, name]) =>
-    `<a href="#/${id}" class="${id === active ? "on" : ""}" ${id === active ? 'aria-current="page"' : ""}>${icon(id)}<span>${name}</span></a>`).join("");
+  const rab = ["org", "admin", "sudya"].includes(SOST.rol);
+  return TABS.filter(([id]) => id !== "pult" || rab).map(([id, name]) =>
+    `<a href="#/${id}" class="${id === "pult" ? "rab " : ""}${id === active ? "on" : ""}" ${id === active ? 'aria-current="page"' : ""}>${icon(id)}<span>${name}</span></a>`).join("");
 }
 
 // Короткое сообщение внизу экрана, без окон поверх.

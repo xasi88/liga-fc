@@ -3,12 +3,12 @@
 // и обратный отсчёт. Игроков добавляет только админ клуба и организатор, и из других клубов (0.9.0):
 // сами игроки заявок не подают. До жеребьёвки все видят только число: имена откроются после жеребьёвки.
 
-import { dateLong, esc, toast } from "./vid.js?v=40c28294";
-import { SOST } from "../sostoyanie.js?v=40c28294";
-import { zapis } from "../fb.js?v=40c28294";
-import { mozhet, opsVypisat, opsZapisat } from "../deystviya.js?v=40c28294";
-import { otschet } from "./otschet.js?v=40c28294";
-import { izmenilos, oshibkaTekst } from "./pult.js?v=40c28294";
+import { dateLong, esc, icon, toast } from "./vid.js?v=4a4fc587";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
+import { zapis } from "../fb.js?v=4a4fc587";
+import { mozhet, opsVypisat, opsZapisat } from "../deystviya.js?v=4a4fc587";
+import { otschet } from "./otschet.js?v=4a4fc587";
+import { izmenilos, oshibkaTekst } from "./pult.js?v=4a4fc587";
 
 const kn = (d, x, text, cls = "b2") => `<button class="btn ${cls}" type="button" data-z="${d}" data-x="${esc(x)}">${text}</button>`;
 
@@ -21,7 +21,7 @@ export function zapisTurnira(L, t) {
     <b>${esc(dateLong(t.date))}${t.time ? ", " + esc(t.time) : ""}</b>${otschet(t)}<b>Записано: ${spisok.length}</b>
     <p class="sub" style="margin:var(--s2) 0 0">${vedet ? "Игроки видят только число записанных. Имена откроются после жеребьёвки." : "Кто участвует, станет видно после жеребьёвки."}</p>`;
   if (!vedet) {
-    if (SOST.igrok && spisok.includes(SOST.igrok)) h += '<p style="margin:var(--s3) 0 0"><b>Вы записаны.</b></p>';
+    if (L.me && spisok.includes(L.me)) h += '<p style="margin:var(--s3) 0 0"><b>Вы записаны.</b></p>';
     else h += '<p class="sub" style="margin:var(--s3) 0 0">Чтобы попасть на турнир, скажите админу клуба: он добавит вас в список.</p>';
     return h + "</div>";
   }
@@ -31,7 +31,13 @@ export function zapisTurnira(L, t) {
     h += '<div class="lbl" style="margin-top:var(--s4)">Записаны</div>' + spisok.map((p) =>
       `<div class="ryad"><span>${imya(p)}</span><div class="kn">${kn("vypisat", p, "Убрать")}</div></div>`).join("");
   }
-  h += `<div class="lbl" style="margin-top:var(--s4)">Добавить игрока</div>
+  // Игроки клуба одним нажатием (1.0.0): клавиатура нужна только для гостя из другого клуба.
+  const svoi = L.clubPlayers(t.club).filter((p) => !spisok.includes(p.id)).sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  if (svoi.length) {
+    h += `<div class="lbl" style="margin-top:var(--s4)">Игроки клуба: нажмите, чтобы записать</div><div class="zchips">${svoi.map((p) =>
+      `<button class="chip" type="button" data-z="dobavit" data-x="${esc(p.id)}">${icon("plus", 16)}${esc(p.name)}</button>`).join("")}</div>`;
+  }
+  h += `<div class="lbl" style="margin-top:var(--s4)">Игрок из другого клуба</div>
     <input class="zpoisk" type="search" placeholder="Имя, любой клуб" autocomplete="off"><div class="znaid"></div>`;
   const min = 2;
   h += `<div class="btns" style="margin-top:var(--s4)">${spisok.length >= min ? `<a class="btn b1" href="#/novyi/zapis/${esc(t.id)}">Провести жеребьёвку</a>` : ""}</div>`;
@@ -59,7 +65,6 @@ export function bindZapis(root, ctx) {
   root.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-z]");
     if (!b) return;
-    if (SOST.rezhim === "proba") return toast("Это пробные данные: запись здесь не работает");
     const t = tour(), x = b.dataset.x, raw = ctx.Z.tours[t.id];
     const ops = {
       dobavit: () => opsZapisat(t.id, x),

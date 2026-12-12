@@ -1,11 +1,27 @@
 // Части карточки игрока: золотая карточка, паутинка, строка ачивок и сетка ачивок.
 // Правило показа ачивок (спецификация): значки одного размера, в карточке 6 последних и кнопка «Все ачивки (N)».
 
-import { esc, icon } from "./vid.js?v=40c28294";
-import { AXES } from "../calc/igrok.js?v=40c28294";
-import { earned, LEVEL_NAMES } from "../calc/achivki.js?v=40c28294";
+import { bukvy, esc, icon } from "./vid.js?v=4a4fc587";
+import { AXES } from "../calc/igrok.js?v=4a4fc587";
+import { earned, LEVEL_NAMES } from "../calc/achivki.js?v=4a4fc587";
 
 export const ACH_IN_ROW = 6;
+
+// Уровень карточки игрока (1.0.0) по общему рейтингу. Мало матчей: стальная, без уровня.
+export const UROVNI = [[75, "gold", "Золотая карточка"], [60, "silver", "Серебряная карточка"], [0, "bronze", "Бронзовая карточка"]];
+export const uroven = (s) => (s.few ? ["", "steel", "Новичок"] : UROVNI.find(([ot]) => s.rating >= ot));
+
+// Карточка игрока: рейтинг, имя, клуб и три главные цифры. ch: рост Эло за неделю.
+export function karta(L, id, s, ch = 0) {
+  const p = L.player(id), k = L.club(p.club);
+  const [, cls, imyaUrovnya] = uroven(s);
+  const rost = ch ? `<i class="${ch < 0 ? "dn" : "up"}">${ch > 0 ? "+" : ""}${ch}</i>` : "";
+  const cifra = (v, t) => `<span><b class="num">${v}</b>${t}</span>`;
+  return `<div class="fk ${cls}"><div class="fk-v"><div class="fk-rt"><b class="num">${s.rating}</b><span>${s.few ? "Мало матчей" : "Рейтинг"}</span></div>
+    <span class="fk-av" aria-hidden="true">${esc(bukvy(p.name))}</span></div>
+    <div class="fk-nm">${esc(p.name)}</div><div class="fk-kl">${esc(k ? k.name : "")}${k && k.town ? " · " + esc(k.town) : ""} · ${esc(imyaUrovnya.toLowerCase())}</div>
+    <div class="fk-st">${cifra(s.main.elo + rost, "Эло")}${cifra(s.main.rank || "-", "Место в лиге")}${cifra(s.matches.p, "Матчи")}${cifra(s.matches.pct + "%", "Победы")}</div></div>`;
+}
 
 export function goldCard(L, id, s, sub) {
   const p = L.player(id);

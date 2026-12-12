@@ -1,8 +1,8 @@
 // Экран «Регламент»: правила лиги простыми словами. Источник: docs/Спецификация.md, «Правила игры».
 // Правило изменилось в спецификации: изменить и здесь.
 
-import { bar, icon, title } from "./vid.js?v=40c28294";
-import { BEST_OF_SEASON, POINTS } from "../calc/turnir.js?v=40c28294";
+import { bar, icon, title } from "./vid.js?v=4a4fc587";
+import { BEST_OF_SEASON, POINTS } from "../calc/turnir.js?v=4a4fc587";
 
 const blk = (name, punkty, open) => `<details class="blk" ${open ? "open" : ""}><summary>${name}${icon("down")}</summary>
   <ul class="regl">${punkty.map((x) => `<li>${x}</li>`).join("")}</ul></details>`;

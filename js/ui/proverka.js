@@ -1,9 +1,9 @@
 // Служебный экран для проверки вида: карточка с N ачивками (0, 1, 6, 40).
 // Адрес: #/proverka/40. В меню его нет. Правило: спецификация, «Как ачивки видны на экране», п. 6.
 
-import { bar, title } from "./vid.js?v=40c28294";
-import { achGrid, achRow } from "./karta.js?v=40c28294";
-import { ACHIVKI } from "../calc/achivki.js?v=40c28294";
+import { bar, title } from "./vid.js?v=4a4fc587";
+import { achGrid, achRow } from "./karta.js?v=4a4fc587";
+import { ACHIVKI } from "../calc/achivki.js?v=4a4fc587";
 
 export function proverkaAchivok(L, n) {
   const tiers = ["bronze", "silver", "gold"];
@@ -13,5 +13,5 @@ export function proverkaAchivok(L, n) {
     const has = i < n;
     list.push({ def, level: has ? 1 : 0, tier: has ? tiers[i % 3] : null, date: has ? `2026-12-${String(1 + (i % 28)).padStart(2, "0")}` : null, value: 0 });
   }
-  return bar("#/profil") + title(`Проверка: ${n} ачивок`) + achRow(L.me, list) + achGrid(list);
+  return bar("#/ya") + title(`Проверка: ${n} ачивок`) + achRow(L.me, list) + achGrid(list);
 }

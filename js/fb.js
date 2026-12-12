@@ -3,7 +3,7 @@
 // по нему роль узнаёт этот же человек при следующем открытии.
 // Работает в браузере и в Node (тесты, скрипты): нужен только fetch.
 
-import { FIREBASE } from "./firebase-config.js?v=40c28294";
+import { FIREBASE } from "./firebase-config.js?v=4a4fc587";
 
 const KEY = FIREBASE.apiKey;
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -145,7 +145,12 @@ export function zapisi(ops) {
 }
 
 // Вход живёт час (0.5.5): приложение открыто дольше, перед записью берём новый по ключу обновления.
+// Пробная лига (1.0.0): запись идёт в память вкладки, а не в базу (js/proba-baza.js).
+let podmena = null;
+export const podmenitZapis = (fn) => { podmena = fn; };
+
 export async function zapis(ops) {
+  if (podmena) return podmena(ops);
   if (!auth) throw new Error("нет входа");
   const a = await vhodBylo();
   if (!a) throw new Error("нет входа");

@@ -127,7 +127,8 @@ a.pan.ryad{padding:var(--s3) var(--s4);border:0}
 .vidt.on b{color:var(--act)}
 .galka{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:var(--s2);min-height:52px;border-bottom:1px solid var(--line)}
 .galka:last-child{border-bottom:0}
-.galka input{width:24px;height:24px;accent-color:var(--act)}
+/* Галочку нажимают всей строкой .galka высотой 52: сам квадрат маленький. */
+.galka input{/* не кнопка */width:24px;height:24px;accent-color:var(--act)}
 .galka small{display:block;color:var(--text-2);font-size:12px}
 .galka i{font-style:normal;color:var(--text-2);font-size:var(--fs-small)}
 .uch{padding-top:var(--s1);padding-bottom:var(--s1)}

@@ -4,18 +4,18 @@
 // Организатор видит все разделы, админ клуба первые три, судья только турниры своего клуба.
 // Права: js/deystviya.js (экран) и firestore.rules (база).
 
-import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=40c28294";
-import { ROLI } from "./profil.js?v=40c28294";
-import { SOST } from "../sostoyanie.js?v=40c28294";
-import { uid, zapis } from "../fb.js?v=40c28294";
-import { sezonPulta } from "./sezon.js?v=40c28294";
-import { segodnyaMestnoe } from "../calc/sezony.js?v=40c28294";
-import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsKlubPravka, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=40c28294";
-import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./forma.js?v=40c28294";
-import { deystvieSpiska, igrokiRazdel, klubyRazdel } from "./pult-spiski.js?v=40c28294";
+import { bar, dateShort, esc, icon, title, toast } from "./vid.js?v=4a4fc587";
+import { ROLI } from "./profil.js?v=4a4fc587";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
+import { uid, zapis } from "../fb.js?v=4a4fc587";
+import { sezonPulta } from "./sezon.js?v=4a4fc587";
+import { segodnyaMestnoe } from "../calc/sezony.js?v=4a4fc587";
+import { kod, mozhet, novyiId, opsIgrok, opsImya, opsKlub, opsKlubPravka, opsPriglashenie, ssylka, ssylkaSait } from "../deystviya.js?v=4a4fc587";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./forma.js?v=4a4fc587";
+import { deystvieSpiska, igrokiRazdel, klubyRazdel } from "./pult-spiski.js?v=4a4fc587";
 
 // Другие экраны берут эти кусочки отсюда.
-export { fld, imyaZanyato, izmenilos, netSvyazi, oshibkaTekst, vybor } from "./forma.js?v=40c28294";
+export { fld, imyaZanyato, izmenilos, netSvyazi, oshibkaTekst, vybor } from "./forma.js?v=4a4fc587";
 
 // Клубы, где вошедший может действовать: организатор во всех, остальные в своём.
 const moiKluby = (L) => (SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub));
@@ -43,8 +43,8 @@ function turniryKluba(L) {
 function stroki(L, list) {
   return list.map((t) => {
     const zhdut = (L.db.pending || []).filter((s) => s.tour === t.id).length;
-    const status = t.closed ? "закрыт" : zhdut ? `ждут подтверждения: ${zhdut}` : L.finished(t.id) ? "сыгран" : "идёт";
-    return `<a class="pan ryad" href="#/schet/${esc(t.id)}"><div><div class="lbl" style="margin:0">${esc(L.club(t.club) ? L.club(t.club).name : "")} · ${dateShort(t.date)} · ${status}</div>
+    const status = t.zayavka ? "запись открыта" : t.closed ? "закрыт" : zhdut ? `ждут подтверждения: ${zhdut}` : L.finished(t.id) ? "сыгран" : "идёт";
+    return `<a class="pan ryad" href="#/turnir/${esc(t.id)}"><div><div class="lbl" style="margin:0">${esc(L.club(t.club) ? L.club(t.club).name : "")} · ${dateShort(t.date)} · ${status}</div>
       <b class="ttl">${esc(t.name)}</b></div>${icon("next")}</a>`;
   }).join("");
 }
@@ -68,9 +68,10 @@ function priglasit(L, s) {
 // razdel: часть адреса после #/pult/. dop: { roli, kak }: блоки из js/ui/lyudi.js и js/ui/kak.js.
 export function pult(L, razdel, dop = {}) {
   const s = { rol: SOST.rol, klub: SOST.klub };
-  if (!mozhet(s, "pult")) return bar("#/profil") + title("Пульт") + '<div class="empty">Пульт есть у организатора, админа и судьи клуба.</div>';
+  if (!mozhet(s, "pult")) return bar("#/ya") + title("Пульт") + '<div class="empty">Пульт есть у организатора, админа и судьи клуба.</div>';
   const c = SOST.klub && L.club(SOST.klub);
-  let h = bar("#/profil") + title("Пульт", SOST.rol === "org" ? "Организатор лиги" : `${ROLI[SOST.rol].replace(/^./, (x) => x.toUpperCase())}, ${c ? c.name : "клуб не найден"}`);
+  // Пульт с 1.0.0 стоит в нижнем меню: это главный экран, стрелка «назад» не нужна.
+  let h = bar() + title("Пульт", SOST.rol === "org" ? "Организатор лиги" : `${ROLI[SOST.rol].replace(/^./, (x) => x.toUpperCase())}, ${c ? c.name : "клуб не найден"}`);
   if (SOST.rol !== "org" && L.vyklyuchen(SOST.klub)) return h + '<div class="pan"><div class="lbl">Клуб выключен</div><p>Пульт клуба сейчас закрыт. Данные клуба сохранены. Обратитесь к организатору лиги.</p></div>';
   const moi = moiRazdely(s);
   const r = moi.some(([id]) => id === razdel) ? razdel : "turniry";
@@ -99,7 +100,7 @@ const pokazSsylku = (k) => {
     <input class="ssylka" readonly value="${esc(url)}">
     <div class="btns"><a class="btn b2" href="${esc(share)}" data-tg="1">Отправить в Telegram</a>
     <button class="btn b2" type="button" data-copy="${esc(url)}">Скопировать</button></div>
-    <p class="sub" style="color:#3A2C08;margin:var(--s2) 0 0">Не открывается в Telegram: ${esc(ssylkaSait(k))}</p></div>`;
+    <p class="sub" style="color:var(--on-gold-2);margin:var(--s2) 0 0">Не открывается в Telegram: ${esc(ssylkaSait(k))}</p></div>`;
 };
 
 // ctx: { L, obnovit } от app.js. obnovit: догрузить базу и перерисовать экран.

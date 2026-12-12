@@ -4,16 +4,16 @@
 // Организатор (0.4.2) выбирает на шаге 1 вид: турнир клуба, турнир лиги, Лига чемпионов, Битва чемпионов.
 // Лига чемпионов: чемпионы залов отмечены сразу. Битва: ровно два чемпиона, шаги 2 и 4 пропускаются, жеребьёвки нет.
 
-import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=40c28294";
-import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=40c28294";
-import { pokazTurnira } from "./setka.js?v=40c28294";
-import { SOST } from "../sostoyanie.js?v=40c28294";
-import { zapis } from "../fb.js?v=40c28294";
-import { BITVA, chistyeSerii, etapySetki, MAX, MIN, sovetGrupp, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=40c28294";
-import { nastroika, seriiChernovika } from "./serii.js?v=40c28294";
-import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=40c28294";
-import { bezChempiona } from "./sezon.js?v=40c28294";
-import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=40c28294";
+import { bar, dateLong, esc, icon, title, toast } from "./vid.js?v=4a4fc587";
+import { fld, imyaZanyato, izmenilos, oshibkaTekst, vybor } from "./pult.js?v=4a4fc587";
+import { pokazTurnira } from "./setka.js?v=4a4fc587";
+import { SOST } from "../sostoyanie.js?v=4a4fc587";
+import { zapis } from "../fb.js?v=4a4fc587";
+import { BITVA, chistyeSerii, etapySetki, MAX, MIN, sovetGrupp, variantyGrupp, VIDY, zhrebiy } from "../calc/setka.js?v=4a4fc587";
+import { nastroika, seriiChernovika } from "./serii.js?v=4a4fc587";
+import { mozhet, novyiId, opsIgrok, opsTurnir, opsZhrebiyZapisi } from "../deystviya.js?v=4a4fc587";
+import { bezChempiona } from "./sezon.js?v=4a4fc587";
+import { oknoLCh, segodnyaMestnoe, sezonPoDate, vOkneLCh } from "../calc/sezony.js?v=4a4fc587";
 
 const segodnya = segodnyaMestnoe;
 let W = null; // черновик: { shag, name, date, club, kind, vid, sostav: [], grupp, krugi, z, poisk }
@@ -34,13 +34,15 @@ const serii = () => chistyeSerii(seriiChernovika(W), etapySetki(W.vid, W.sostav.
 
 function shag1(L) {
   const kluby = SOST.rol === "org" ? L.db.clubs : L.db.clubs.filter((c) => c.id === SOST.klub);
-  if (!W.club && kluby[0]) W.club = kluby[0].id;
+  // Клуб по умолчанию (1.0.0): тот, что выбран в шапке, если в нём можно проводить.
+  const vid0 = SOST.vidKlub && kluby.some((c) => c.id === SOST.vidKlub.id) ? SOST.vidKlub.id : null;
+  if (!W.club && kluby[0]) W.club = vid0 || kluby[0].id;
   const org = SOST.rol === "org";
   const vid = org ? fld("Что проводим", vybor("kind", KINDY, W.kind)) : "";
   const klub = kluby.length > 1 ? fld(org ? "Клуб или зал-хозяин" : "Клуб", vybor("club", kluby.map((c) => [c.id, c.name]), W.club)) : "";
   const net = "";
   return `<form class="forma pan" data-forma="shag1">${net}
-    ${vid}${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name)}">`)}
+    ${vid}${fld("Название", `<input name="name" maxlength="40" required placeholder="Кубок недели" value="${esc(W.name || "Турнир " + dateLong(W.date))}">`)}
     ${fld("Дата", `<input name="date" type="date" required value="${esc(W.date)}">`)}${klub}
     ${W.kind === "club" && !W.tourId ? `<label class="galka"><input type="checkbox" name="zayavka" ${W.zayavka ? "checked" : ""}><span>Сначала открыть запись: админ добавляет игроков, жеребьёвка потом</span></label>
     <label class="fld vremya"><span>Время начала</span><input name="time" type="time" value="${esc(W.time || "18:00")}"></label>` : ""}
@@ -111,11 +113,11 @@ function shag5(L) {
 
 export function novyi(L) {
   const s = { rol: SOST.rol, klub: SOST.klub };
-  if (!mozhet(s, "turnir")) return bar("#/pult") + title("Новый турнир") + '<div class="empty">Турнир создаёт админ клуба или организатор.</div>';
+  if (!mozhet(s, "turnir")) return bar("#/turniry") + title("Новый турнир") + '<div class="empty">Турнир создаёт админ клуба или организатор.</div>';
   if (!W) W = nachalo();
   const zag = ["", "Название и дата", "Вид турнира", "Участники", "Настройка", W.vid === "bitva" ? "Проверка" : "Жеребьёвка"][W.shag];
-  // Стрелка «назад» на шагах 2-5 ведёт на шаг назад, на шаге 1 в пульт.
-  const b = bar("#/pult");
+  // Стрелка «назад» на шагах 2-5 ведёт на шаг назад, на шаге 1 к списку турниров.
+  const b = bar("#/turniry");
   let h = (W.shag > 1 ? b.replace('<a class="back"', '<a class="back" data-do="nazad"') : b) + title("Новый турнир", W.shag > 1 ? `${W.name}${nazvVida() ? ", " + nazvVida().toLowerCase() : ""}` : "") + shagi(W.shag) + `<div class="stage">${zag}</div>`;
   h += [null, shag1, shag2, shag3, shag4, shag5][W.shag](L);
   return h;
@@ -146,7 +148,6 @@ export function bindNovyi(root, ctx) {
     if (W.kind === "cl" && !W.sostav.length) W.sostav = troyki(L());
     // Запись открыта (0.5.3): турнир создаётся сразу, без участников и жеребьёвки.
     if (W.kind === "club" && W.zayavka) {
-      if (SOST.rezhim === "proba") return toast("Это пробные данные: турнир здесь не создаётся");
       const id = novyiId("t");
       f1.querySelector("button[type=submit]").disabled = true;
       try {
@@ -154,7 +155,7 @@ export function bindNovyi(root, ctx) {
         toast("Турнир создан, запись открыта");
         W = null;
         await ctx.obnovit();
-        location.hash = "#/schet/" + id;
+        location.hash = "#/turnir/" + id;
       } catch (e) {
         toast(oshibkaTekst(e));
         f1.querySelector("button[type=submit]").disabled = false;
@@ -204,7 +205,7 @@ export function bindNovyi(root, ctx) {
     switch (b.dataset.do) {
       case "nazad": {
         W.z = null;
-        if (W.tourId && W.shag === 2) { const t = W.tourId; W = null; location.hash = "#/schet/" + t; return; }
+        if (W.tourId && W.shag === 2) { const t = W.tourId; W = null; location.hash = "#/turnir/" + t; return; }
         if (W.vid === "bitva" && (W.shag === 3 || W.shag === 5)) return idti(W.shag - 2);
         return W.shag > 1 ? idti(W.shag - 1) : null;
       }
@@ -233,7 +234,7 @@ export function bindNovyi(root, ctx) {
           toast(W.tourId ? "Жеребьёвка проведена" : "Турнир создан");
           W = null;
           await ctx.obnovit();
-          location.hash = "#/schet/" + tid;
+          location.hash = "#/turnir/" + tid;
         } catch (e) {
           toast(oshibkaTekst(e));
           b.disabled = false;
